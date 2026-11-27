@@ -1,0 +1,448 @@
+# Daily Puzzle — Design
+
+## Goals
+
+- Daily, hand-crafted tactical puzzle (generated later, maybe).
+- Difficult but human-solvable: 10–30 minutes.
+- Chess-puzzle feel: many options, only a few sensible lines worth thinking through.
+- Difficulty comes from clever combos and interleaving hero actions.
+- Unique solution is a nice-to-have, not a requirement.
+- High fantasy theme.
+- Mobile first, playable on desktop.
+
+## Design Principles
+
+- Fewer, richer, stronger rules. "X happens when Y. Always." No exceptions.
+- No two actions do the same job (e.g. Blind must not be a second Frozen).
+
+## Player Experience
+
+- Unlimited retries and undo.
+- Pass/fail, no score (possibly solve time).
+- No share card for now.
+
+## Board
+
+- Grid, 5 columns × 6 rows (may scale later).
+- Full information, no randomness.
+
+## Heroes
+
+- Up to 5 heroes, typically 3.
+- Classes are flavour and a baseline for designing actions, not fixed kits.
+  Each puzzle hands out its own action loadout (e.g. a longsword Fighter differs from a sword-and-shield Fighter).
+- Each hero has a set of actions; each action is usable once per turn.
+- Any hero may use any of their available actions at any time, one action at a time.
+  - Example: Soldier Move → Cleric Bless → Soldier Charge.
+- Move is an action. Movement and pushes go one tile at a time; everything (alchemy, reactions, reaction shots)
+  resolves after each step before continuing.
+- A push stops dead at the first obstacle (unit, wall, edge); no damage.
+- Movement is rook-like as a rule of thumb for designing actions. The player chooses the path (tapping 1 tile at a time).
+- Resolution after each step: all alchemy → statuses whose token is gone end → all reactions → nothing else.
+  - Reactions see the board after alchemy (e.g. Darkness carried onto a Hallowed tile cancels Radiance before it strikes).
+  - Reactions have explicit triggers (e.g. "a hero entered a tile in my line").
+  - Reactions can trigger further reactions (chain explosions, pushed into an archer's line), resolved in initiative order.
+  - Alchemy never triggers reactions.
+  - A reaction may instead trigger at the end of an action (after its last step resolves).
+- Multiple reactions resolve in monster index order; monsters before heroes.
+  Puzzles should be designed so the order does not matter.
+- Any unit can be inspected (long press on mobile) for a detailed description, including initiative order.
+- Actions may chain simple effects (e.g. Charge = move + attack).
+- Heroes have no HP and no facing.
+  - Any harm to an unprotected hero fails the puzzle.
+  - Protection comes only from actions (e.g. Guard), never a global rule.
+
+### Classes
+
+- **Elementalist**: magic; little damage; places tokens; token-based non-damage effects (freeze, burn-down, reveal).
+- **Rogue**: sneaking, Darkness; high mobility; high damage with the right setup.
+- **Ranger**: ranged damage; grants Radiance to tiles.
+- **Fighter**: melee; defensive actions; distinct actions per weapon; pushes.
+- **Lynxian Marksman**: guns (rapier & flintlock); heavy movement — enemy pushes, side-steps.
+- **Priest**: boosts others, support.
+- **Commander**: grants movement; mostly gives other heroes actions.
+- **Bard**: stronger the more light (Radiance) around.
+
+First set to design: Elementalist, Rogue, Fighter, Priest.
+
+## Actions
+
+Each action is small and composable; complexity comes from interactions, not ability text.
+
+Actions can:
+
+- Add tokens/statuses to tiles, heroes or monsters.
+- Consume tokens to produce an effect.
+- Move, push, damage, stun, etc.
+- Refresh a used action (e.g. Haste). An action cannot refresh itself unless it pays a cost.
+
+Targeting uses straight lines: rook (orthogonal) or queen (orthogonal + diagonal).
+
+### Vocabulary
+
+- **Cost N**: paid from yourself (tile you stand on first, then your reserve).
+- **Cost all X (minimum 1)**: pays every X you have; cannot be used with none.
+- **Consume**: taken from the target.
+- **Remove**: destroyed with no effect.
+- **Visible / in line**: rook's move, until line of sight is broken.
+- **Reachable**: in line, and every tile between you and it is free.
+- **You have X**: counts X on you and on your tile.
+- **Adjacent**: orthogonal (4 tiles).
+- **Attack**: any action that deals damage.
+- **Connected**: linked through a chain of adjacent tiles holding the named token.
+- **Element**: any token of Earth, Ice, Fire or Storm. Bold keyword; each token icon in its details is tappable.
+- Attacks and pushes always need a visible target, on top of their other constraints, unless the action says otherwise
+  (matters once statuses like Blinded or Invisible exist).
+
+Action verbs are bold in action text; tapping one shows its details. **Gain** and **Put** are bold but have no details.
+Tokens in action text show as their icon; tapping one shows the token's details.
+
+- **Move**: go to the target tile one step at a time; everything resolves after each step.
+- **Damage** for N: deal N damage to the target.
+- **Push N**: move the unit N tiles away from you in a straight line. Stops dead at the first obstacle; no damage.
+- **Teleport**: go straight to the target tile; the tiles in between trigger nothing.
+
+### Elementalist (draft)
+
+General:
+
+- **Absorb**: take all visible elemental tokens to yourself.
+- **Elemental Walk**: move 2; take elemental tokens from the walked tiles to yourself.
+- **Magic Missile**: cost 1 elemental token; put the same element on a target unit.
+
+Fire:
+
+- **Kindle**: place Fire on each tile in a line, stopping at the first non-visible tile or the board edge.
+- **Spread Fire**: cost 1 Fire; choose a tile with Fire; add 1 Fire to each adjacent tile.
+- **Scorch**: cost 2 Fire; choose a unit with at least 3 Fire; consume all its Fire; deal 1 damage. (Weak; buff later.)
+- **Burn Down**: choose a tile with Fire; remove all tokens from the tile and the unit on it (including Fire).
+- **Steam**: cost 1 Fire; choose a tile; all its Ice becomes Darkness; tile gains Steam status (blocks line of sight).
+- **Fan the Flames**: cost 1 Storm; double the Fire on a target unit or tile.
+- **Combust**: consume all Fire on a unit; put 1 Fire on each adjacent tile.
+
+Earth:
+
+- **Rampart**: cost 1 Earth; an adjacent tile gains Wall status (blocks movement and line of sight). Removed when the tile has no Earth.
+
+### Rogue (draft)
+
+- **Sneak**: cost 1 Darkness; teleport to any tile with Darkness in a straight line.
+- **Backstab**: consume all Darkness on yourself; deal that much damage to an adjacent monster.
+- **Blind**: put all your Darkness on a target monster; it gains Blinded (cannot react; removed when it has no Darkness).
+  Blinded does not count as neutralised.
+- **Skulk**: move 1; then, if you have Darkness, pay 1 Darkness and refresh this action (mandatory).
+- **Dust Bomb**: cost 1 Earth; put 1 Darkness on a visible tile.
+- **Flank**: if a hero is adjacent on the opposite side of an adjacent monster, deal 3 damage to it.
+
+### Fighter (draft)
+
+#### General
+
+##### Wind Up
+
+**Target:** Self.  
+**Effect:** **Gain** 2 Sword.
+
+##### Move
+
+**Target:** A free reachable tile up to 2 tiles away.  
+**Effect:** **Move** to it.
+
+##### Charge
+
+**Target:** A visible, reachable monster at least 2 tiles away.  
+**Effect:** **Move** to the tile next to it; **Damage** it for 1, then **Push 1**.
+
+##### Guard
+
+**Target:** Self, with at least 1 Shield.  
+**Effect:** **Gain** **Blocking** status.
+
+##### Stand Ground
+
+**Target:** Self, with at least 1 Shield.  
+**Effect:** **Put** 1 Shield on each adjacent tile; **gain** **Blocking Area** status.
+
+#### Longsword
+
+##### Sweep
+
+**Cost:** 1 Sword.  
+**Target:** All monsters on the 8 surrounding tiles (need not be visible).  
+**Effect:** **Damage** them for 1.
+
+#### Sword and shield
+
+##### Shield Bash
+
+**Cost:** All your Shields (minimum 1).  
+**Target:** An adjacent visible monster.  
+**Effect:** **Push N**, where N is the Shields paid.
+
+#### Token Combos
+
+##### Elemental Blade
+
+**Target:** Self.  
+**Effect:** **Gain** Swords equal to your most numerous **Element**. Does not consume it.
+
+##### Smite
+
+**Cost:** 1 Sword.  
+**Target:** Self, with at least 1 Radiance.  
+**Effect:** **Gain** **Holy** status.
+
+##### Flaming Slash
+
+**Cost:** 1 Fire.  
+**Target:** Self, with at least 2 Fire.  
+**Effect:** **Gain** **Flaming Blade** status.
+
+##### Shadow Blade
+
+**Cost:** 1 Darkness.  
+**Target:** An adjacent visible monster whose tile on the opposite side from you is free.  
+**Effect:** **Damage** it for 1, then **Teleport** to the tile on its opposite side.
+
+##### Pound
+
+**Cost:** 1 Earth.  
+**Target:** An adjacent visible monster.  
+**Effect:** **Push 1**; if the push is blocked, **Damage** it for 2 instead.
+
+##### Sliding Shove
+
+**Cost:** 1 Ice.  
+**Target:** An adjacent visible unit.  
+**Effect:** **Push 1**; it keeps sliding while it lands on Ice.
+
+##### Zap
+
+**Cost:** 1 Storm.  
+**Target:** An adjacent visible tile with Storm.  
+**Effect:** **Damage** each monster on a tile connected to it through Storm for 1 (the chain need not be visible).
+
+### Priest (draft)
+
+Every Priest target must be visible; your own tile and yourself count as visible.
+
+General:
+
+- **Move**: move up to 2 tiles diagonally in a straight line (like a bishop).
+- **Pray**: gain 2 Radiance.
+- **Bless**: choose a visible tile; put 1 Radiance on it and each adjacent tile. A tile holding a unit gives the Radiance to the unit instead.
+- **Haste**: cost 1 Radiance; choose a visible hero with Storm and a used action; the player picks 1 of their used actions to refresh;
+  they gain Hasted status: each time they **Move** (the keyword, so not teleports or pushes), they then move 1 extra tile in the
+  same direction (stops at obstacles, like a push). Removed when they have no Storm.
+- **Ward**: cost 1 Radiance; a visible hero with Shields gains Blocking (as Guard).
+
+Combos:
+
+- **Holy Fire**: choose a visible tile with Fire; put 1 Radiance on each tile connected to it through Fire.
+- **Blessed Water**: choose a visible tile with Ice and Radiance; consume all its Radiance; remove all statuses from the tile and the unit on it.
+- **Hallowed Ground**: cost 1 Radiance; choose a visible empty tile with Earth; put 3 Radiance on it; it gains Hallowed status
+  (the first tile status): whenever a monster enters it, the monster takes damage equal to the Radiance on the tile (after the
+  monster's tokens mix with the tile). Removed when the tile has no Radiance.
+
+## Monsters
+
+- Never take a turn; their passive traits and reactions make them puzzle pieces.
+  - e.g. explodes on death, shoots along a line when a hero crosses it, armour.
+- One gimmick per monster kind, so each feels distinct (an Ogre must not play like a Bat).
+- Small integer HP (1–3); each kind has a default, adjustable per placement in a level.
+- No facing; direction-like tricks come from tokens.
+- A monster reacting against an unprotected hero fails the puzzle.
+- Gimmicks are statuses the level gives the monster; most end when their token is gone, so stripping tokens disarms them.
+  A monster given a token-ending status must start with that token.
+
+### Roster (draft)
+
+#### Ogre: Retaliate (3 HP)
+
+**Effect:** When an attack damages you and you survive: if the attacker is visible and adjacent, **Cost** 1 Sword; **Damage** it for 1.  
+**Ends:** When you have no Swords.
+
+#### Goblin: Overwatch (2 HP)
+
+**Effect:** When a hero enters a tile visible to you and then has Radiance (on itself or its tile), **Cost** 1 Arrow;
+**Damage** that hero for 1.  
+**Ends:** When you have no Arrows.
+
+#### Imp: Fire Burst (1 HP)
+
+**Effect:** When you die, **Damage** each adjacent unit for 3.  
+**Ends:** When you have no Fire.
+
+#### Rat: Evasive (1 HP)
+
+**Effect:** At the end of a hero's action, if that hero is adjacent, **Move** 1 tile directly away from them
+(never sideways; if that tile is blocked, nothing happens).  
+**Ends:** Never.
+
+## Win Condition
+
+All monsters are killed or unable to act (e.g. Stunned, Frozen) at the end of the round.
+
+## Tokens
+
+Tokens are the backbone of the puzzle.
+
+- On a unit: readiness/preparation (e.g. winding up a swing grants a sword token).
+- On a tile: the tile is altered to favour actions of that type.
+- Tokens are inert: they do nothing on their own, only actions read or consume them.
+- Unit tokens move with the unit; tile tokens stay on the tile.
+- Tokens stack (units and tiles). An action's strength may scale with the number consumed, or be fixed.
+- Tokens persist until consumed or manipulated by an action.
+- Each action defines which tokens it reads/consumes and from where (self, target, tile). Tokens have no inherent beneficiary.
+- Consuming actions either:
+  - cost a fixed amount: taken from the tile you stand on first, then from your own reserve; or
+  - use **all** available matching tokens, tile and reserve (no holding back, for now); needs at least 1.
+- The same consumption rules apply to monsters (reactions draw from their tile first).
+- Tokens are not freely transferable; only specific actions grant tokens to other units (e.g. Bless).
+- Monster tokens fuel reactions (e.g. explodes only with a fire token; each reaction shot spends an arrow token).
+  Stripping tokens disarms reactions.
+- Small vocabulary (4–6 types), each with a clear icon.
+- Best combos: one hero places a token, another consumes it.
+- Tokens can also be positional state (e.g. a monster's armour depends on a nearby shield token; pushing it away removes the defense).
+
+### Statuses
+
+- Tokens are inert; statuses are active.
+- Statuses apply to tiles (terrain, e.g. Steam blocks line of sight) and units (e.g. Stunned).
+- All statuses are applied by actions, or given to monsters by the level. No stacking, no expiry.
+- A status may carry a removal condition depending on tokens.
+  - e.g. **Frozen**: unit is unable to act. Removed when the unit has no Ice tokens.
+- Actions only name the status they apply ("Gain **Blocking** status"); tapping it shows its description.
+
+Defined statuses are written as Effect / Ends:
+
+#### Blocking
+
+**Effect:** Damage to you consumes 1 Shield instead of failing the puzzle.  
+**Ends:** When you have no Shields.
+
+#### Blocking Area
+
+**Effect:** As **Blocking**, and heroes on adjacent tiles may consume Shield from their tile instead of failing.  
+**Ends:** When you have no Shields or leave your tile (even when pushed).
+
+#### Holy
+
+**Effect:** Your attacks deal double damage and each costs all your Radiance.  
+**Ends:** When you have no Radiance.
+
+#### Flaming Blade
+
+**Effect:** Your attacks deal extra damage equal to the Fire the target has (on it and its tile).  
+**Ends:** When you have no Fire.
+
+### Alchemy
+
+Token types:
+
+- Elemental: Earth, Ice, Fire, Storm
+- Physical: Sword, Arrow, Shield
+- Abstract: Radiance, Darkness
+
+A puzzle uses only a subset of the vocabulary.
+
+Opposing tokens cancel each other out:
+
+- Automatically, the moment they end up together.
+- 1:1 (3 Fire + 2 Ice → 1 Fire).
+- Unit tokens and tile tokens cancel each other too (a unit's tokens cancel with the tile it stands on).
+- A token arriving where both the tile and its unit hold an opposite cancels the tile's first (like costs).
+- Priority when ambiguous: Shield cancels Arrows first, then Swords ("shields stop arrows").
+- An action placing several tokens places them one at a time, in the order its text lists them.
+- Alchemy happens whenever the situation changes: a token is introduced to a unit or tile, or a unit enters a tile.
+- Shield conflicts with Sword/Arrow everywhere (stance). A sword-and-shield fighter swaps between them via actions
+  (e.g. "turn all Swords into Shields").
+- Shield is fragile (two opposites) — accepted.
+
+Pairs:
+
+- Fire ↔ Ice
+- Earth ↔ Storm
+- Sword ↔ Shield
+- Arrow ↔ Shield
+- Radiance ↔ Darkness
+
+## Authoring Guidelines
+
+- Avoid decoy actions; ideally the solution uses every action.
+- Do not over-equip heroes with refresh effects.
+- Keep the sensible first moves few.
+
+## Open Questions
+
+- Fighter Shield source: nothing creates Shields since Brace was removed (only puzzle setup). Revisit with Brace.
+- Do units/walls block line targeting?
+- Terrain (pits, hazards) in v1? Terrain = tile statuses. Walls exist: permanent, they act exactly like the board edge.
+- Token vocabulary.
+- Later: statuses ending on non-token conditions (e.g. "next attack").
+- Does Darkness hide heroes from monster reactions (reaction text reading Darkness)? Leaning no for plain Darkness; revisit.
+- Later: Provoke and boxing monsters in as neutralisation.
+- Later: special days / challenge rule twists.
+- Later (special mechanics): tokens with innate effects (e.g. fire tile burns whoever enters).
+- Later (special mechanics): derived statuses (true while a token condition holds, e.g. Lit while it has Radiance).
+
+## Rejected Options
+
+Shield vs Sword+Arrow ambiguity (which attack token a Shield cancels):
+
+- Player chooses: extra tap on mobile, adds non-combo branching.
+- Oldest first (ordered stack): player must track arrival order.
+- One Shield cancels one of each: breaks 1:1, surprising.
+- Strict pairs only: loses arrows eroding armour.
+- Tokens remember their source: hidden state.
+
+Unit/tile alchemy breaking cover:
+
+- Alchemy only on token placement, not movement: kills push-into-tile combos.
+- Shield exempt from unit↔tile alchemy: an exception to remember.
+
+Elementalist actions:
+
+- First pass (Frost, Freeze, Transmute, Displace, Tremor, Flare): not combo-y enough.
+- Cauterize (remove Ice from a hero): alchemy already makes Fire clear Ice.
+
+Rogue actions:
+
+- Shroud (Darkness on your tile and adjacent): plain placer.
+- Steal (take all of one token type from adjacent unit): cut.
+- Gather Shadows (take all visible Darkness): duplicate of Absorb.
+- Blind as neutralisation: duplicate of Frozen.
+
+Fighter actions:
+
+- Guard v1 (Shield on adjacent hero): depends on undefined protection.
+- Global rule "harm consumes 1 Shield": extra rule; protection is an action instead.
+- Brace (turn all your Swords into Shields): removed for now.
+- Draw (Shields back to Swords): reverse of Brace; dropped with it.
+- Charge usable as a plain move: Move is the versatile option; Charge must commit.
+- Slide (Rogue: movement continues over Ice): second movement extender; became Sliding Shove.
+- Ground Slam alternatives (Pound picked as the only distinct one):
+  - Shockwave (push each adjacent monster 1): up to four simultaneous pushes; push-only, overlaps Charge.
+  - Earthshatter (consume tile Earth, damage around it): second area damage beside Sweep.
+  - Fault Line (1 damage to monsters on Earth in a line): ranged for a melee class; heavy Earth setup.
+  - Stagger (stun while tile has Earth): same job as Frozen.
+
+Monsters:
+
+- Facing: dropped; token trickery covers it.
+- Bat (Nocturnal: not visible unless it has Radiance): cut for now.
+- Imp Fire Burst scaling with consumed Fire: flat 3 damage instead.
+- Rat fleeing after each step: a plain Move next to it would always fail; it flees at the end of the action instead.
+- Ogre Stoneskin (attacks deal 1 less while it has Earth): pure wall, same job as Retaliate.
+- Imp Blink (swap with a surviving attack's attacker): hard to read.
+
+Tokens:
+
+- Speed: no action used it once Haste ran on Storm.
+
+Priest actions:
+
+- Channel (move tokens of one type between heroes): generic; bypasses setup.
+- Intercede (swap places with a visible hero): cut.
+- Dispel (remove a status): Blessed Water covers it.
+- Shove (push adjacent 1, continues over Ice): cut; Charge covers pushing.

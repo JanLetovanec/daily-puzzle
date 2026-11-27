@@ -1,0 +1,30 @@
+.description,
+.hint {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.tokenName,
+.inlineLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: bottom;
+}
+
+.inlineLink {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.inlineIcon {
+  width: 1.4em;
+  height: 1.4em;
+}

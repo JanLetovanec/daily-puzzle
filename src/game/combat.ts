@@ -1,0 +1,158 @@
+import { adjacentPositions, samePosition, type Position } from "./board";
+import { canPay, payCost, tokensYouHave, type Cost } from "./costs";
+import type { Monster } from "./monsters";
+import { getHero, getUnit, setTileTokens, tokensOnTile, unitAt, visibleTiles, type PuzzleState } from "./puzzle";
+import { endStatusesWithoutTokens, hasStatus, type MonsterStatusId } from "./statuses";
+import { checkpoint } from "./steps";
+import { addCount, countOf } from "./tokens";
+
+export type HarmResult = { state: PuzzleState; failed: boolean };
+
+type Hit = { monsterId: string; amount: number };
+
+type StrikingGimmick = "retaliate" | "overwatch";
+
+const ONE_SHIELD: Cost = { type: "shield", count: 1 };
+const ALL_RADIANCE: Cost = { type: "radiance", count: "all" };
+const FIRE_BURST_DAMAGE = 3;
+const STRIKE_COSTS: Record<StrikingGimmick, Cost> = {
+  retaliate: { type: "sword", count: 1 },
+  overwatch: { type: "arrow", count: 1 },
+};
+
+function isNextTo(position: Position) {
+  return (unit: { position: Position }) =>
+    adjacentPositions(position).some((neighbour) => samePosition(neighbour, unit.position));
+}
+
+function damageMonsters(state: PuzzleState, hits: Hit[]): { state: PuzzleState; died: Monster[] } {
+  const damageTo = (monster: Monster) =>
+    hits.filter((hit) => hit.monsterId === monster.id).reduce((total, hit) => total + hit.amount, 0);
+  const hit = state.monsters.map((monster) => ({ ...monster, hp: monster.hp - damageTo(monster) }));
+  return {
+    state: { ...state, monsters: hit.filter((monster) => monster.hp > 0) },
+    died: state.monsters.filter((monster) => damageTo(monster) >= monster.hp),
+  };
+}
+
+function failedBy(state: PuzzleState, heroId: string, monster: Monster, gimmick: MonsterStatusId): PuzzleState {
+  return state.failure ? state : { ...state, failure: { heroId, monsterName: monster.name, gimmick } };
+}
+
+function harmHeroBy(state: PuzzleState, heroId: string, monster: Monster, gimmick: MonsterStatusId): PuzzleState {
+  const { state: harmed, failed } = harmHero(state, heroId);
+  return failed ? failedBy(harmed, heroId, monster, gimmick) : harmed;
+}
+
+function fireBurst(state: PuzzleState, imp: Monster): PuzzleState {
+  if (!hasStatus(imp, "fireBurst")) {
+    return state;
+  }
+  const isAround = isNextTo(imp.position);
+  const hits = state.monsters.filter(isAround).map(({ id }) => ({ monsterId: id, amount: FIRE_BURST_DAMAGE }));
+  const { state: burnt, died } = damageMonsters(state, hits);
+  const harmed = state.heroes
+    .filter(isAround)
+    .reduce((current, hero) => harmHeroBy(current, hero.id, imp, "fireBurst"), burnt);
+  return burstDeaths(checkpoint(harmed, { kind: "burst", position: imp.position }), died);
+}
+
+function burstDeaths(state: PuzzleState, died: Monster[]): PuzzleState {
+  return died.reduce(fireBurst, state);
+}
+
+export function damage(state: PuzzleState, monsterId: string, amount: number): PuzzleState {
+  const { state: damaged, died } = damageMonsters(state, [{ monsterId, amount }]);
+  return burstDeaths(checkpoint(damaged, { kind: "attack" }), died);
+}
+
+function strike(state: PuzzleState, monster: Monster, heroId: string, gimmick: StrikingGimmick): PuzzleState {
+  const cost = STRIKE_COSTS[gimmick];
+  if (!canPay(state, monster, cost)) {
+    return state;
+  }
+  const paid = payCost(state, monster.id, cost).state;
+  const target = getHero(paid, heroId).position;
+  const harmed = harmHeroBy(paid, heroId, monster, gimmick);
+  return checkpoint(endStatusesWithoutTokens(harmed), { kind: "strike", unitId: monster.id, target });
+}
+
+function sees(state: PuzzleState, monster: Monster, position: Position) {
+  return visibleTiles(state, monster.position).some((seen) => samePosition(seen, position));
+}
+
+function currentMonster(state: PuzzleState, monsterId: string) {
+  return state.monsters.find((monster) => monster.id === monsterId);
+}
+
+function retaliate(state: PuzzleState, monsterId: string, attackerId: string): PuzzleState {
+  const ogre = currentMonster(state, monsterId);
+  if (!ogre || !hasStatus(ogre, "retaliate")) {
+    return state;
+  }
+  const attacker = getHero(state, attackerId);
+  return isNextTo(ogre.position)(attacker) && sees(state, ogre, attacker.position)
+    ? strike(state, ogre, attackerId, "retaliate")
+    : state;
+}
+
+export function overwatch(state: PuzzleState, heroId: string): PuzzleState {
+  const hero = getHero(state, heroId);
+  if (tokensYouHave(state, hero, "radiance") === 0) {
+    return state;
+  }
+  return state.monsters.reduce((current, { id }) => {
+    const goblin = currentMonster(current, id);
+    return goblin && hasStatus(goblin, "overwatch") && sees(current, goblin, hero.position)
+      ? strike(current, goblin, heroId, "overwatch")
+      : current;
+  }, state);
+}
+
+export function attack(state: PuzzleState, attackerId: string, monsterIds: string[], amount: number): PuzzleState {
+  if (monsterIds.length === 0) {
+    return state;
+  }
+  const settled = endStatusesWithoutTokens(state);
+  const attacker = getHero(settled, attackerId);
+  const holy = hasStatus(attacker, "holy");
+  const flamingBlade = hasStatus(attacker, "flamingBlade");
+  const hits = monsterIds.map((monsterId) => {
+    const extra = flamingBlade ? tokensYouHave(settled, getUnit(settled, monsterId), "fire") : 0;
+    return { monsterId, amount: (amount + extra) * (holy ? 2 : 1) };
+  });
+  const { state: damaged, died } = damageMonsters(settled, hits);
+  const paid = holy ? endStatusesWithoutTokens(payCost(damaged, attackerId, ALL_RADIANCE).state) : damaged;
+  return settled.monsters
+    .filter((monster) => monsterIds.includes(monster.id))
+    .reduce(
+      (current, monster) =>
+        died.includes(monster) ? fireBurst(current, monster) : retaliate(current, monster.id, attackerId),
+      checkpoint(paid, { kind: "attack" }),
+    );
+}
+
+function coveredByBlockingArea(state: PuzzleState, heroId: string) {
+  const { position } = getHero(state, heroId);
+  return (
+    countOf(tokensOnTile(state, position), "shield") > 0 &&
+    adjacentPositions(position).some((neighbour) => {
+      const unit = unitAt(state, neighbour);
+      return unit !== undefined && hasStatus(unit, "blockingArea");
+    })
+  );
+}
+
+export function harmHero(state: PuzzleState, heroId: string): HarmResult {
+  const hero = getHero(state, heroId);
+  const blocking = hasStatus(hero, "blocking") || hasStatus(hero, "blockingArea");
+  if (blocking && canPay(state, hero, ONE_SHIELD)) {
+    return { state: endStatusesWithoutTokens(payCost(state, heroId, ONE_SHIELD).state), failed: false };
+  }
+  if (coveredByBlockingArea(state, heroId)) {
+    const tileTokens = tokensOnTile(state, hero.position);
+    const shielded = setTileTokens(state, hero.position, addCount(tileTokens, "shield", -1));
+    return { state: endStatusesWithoutTokens(shielded), failed: false };
+  }
+  return { state, failed: true };
+}

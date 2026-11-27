@@ -1,0 +1,103 @@
+.board {
+  display: block;
+  flex: none;
+  width: 100%;
+  max-width: 480px;
+  aspect-ratio: 5 / 6;
+}
+
+.tileLight,
+.tileDark {
+  stroke: #a3936f;
+  stroke-width: 1;
+  cursor: pointer;
+}
+
+.tileLight {
+  fill: #d9cdb4;
+}
+
+.tileDark {
+  fill: #c2b393;
+}
+
+.unit {
+  transition: transform var(--step-duration) ease-out;
+}
+
+.shoved {
+  transition-duration: var(--push-duration);
+  transition-timing-function: cubic-bezier(0.1, 0.9, 0.3, 1);
+}
+
+.teleporting {
+  transition: none;
+}
+
+.scalesFromCentre {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unit {
+    transition: none;
+  }
+}
+
+.hallowed {
+  fill: rgba(255, 255, 255, 0.3);
+  stroke: #f2c53d;
+  stroke-width: 4;
+  stroke-dasharray: 10 6;
+  pointer-events: none;
+}
+
+.target {
+  fill: #2f7de1;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.hero,
+.heroSelected {
+  fill: #9aa3ad;
+  stroke-width: 6;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.hero {
+  stroke: #3b4148;
+}
+
+.heroSelected {
+  stroke: #f5c400;
+}
+
+.selectedTile {
+  fill: none;
+  stroke: #f5c400;
+  stroke-width: 4;
+  pointer-events: none;
+}
+
+.monster {
+  fill: #b5735f;
+  stroke: #3b2420;
+  stroke-width: 6;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.wallBrick {
+  fill: #6e6352;
+  stroke: #463e33;
+  stroke-width: 3;
+}
+
+.wall {
+  stroke: #3a332a;
+  stroke-width: 1;
+  cursor: pointer;
+}

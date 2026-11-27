@@ -1,0 +1,343 @@
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 1200px;
+  min-height: 0;
+  flex: 1;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.title {
+  margin-right: 8px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.input,
+.button,
+.mode,
+.modeActive {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+
+.button,
+.mode,
+.modeActive {
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.modeSwitch {
+  display: flex;
+}
+
+.mode,
+.modeActive {
+  border-radius: 0;
+}
+
+.mode:first-child,
+.modeActive:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.mode:last-child,
+.modeActive:last-child {
+  border-left: none;
+  border-radius: 0 8px 8px 0;
+}
+
+.modeActive {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.pasteBox {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.pasteArea {
+  flex: 1;
+  min-height: 120px;
+  padding: 8px;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 12px;
+}
+
+.notices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.info,
+.warning,
+.error {
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.info {
+  background: rgba(47, 125, 225, 0.15);
+}
+
+.warning {
+  background: rgba(245, 196, 0, 0.2);
+}
+
+.error {
+  background: rgba(220, 60, 60, 0.2);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 480px) 440px;
+  justify-content: center;
+  align-items: start;
+  gap: 16px;
+}
+
+.boardColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.palette,
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.paletteGroup,
+.panelSection {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sectionTitle {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+}
+
+.panelTitle {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.paletteItem,
+.paletteItemActive {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: rgba(127, 127, 127, 0.1);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.paletteItemActive {
+  border-color: #f5c400;
+  background: rgba(245, 196, 0, 0.15);
+}
+
+.paletteIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+.paletteIcon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.paletteText {
+  display: flex;
+  flex-direction: column;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.heroIcon {
+  fill: #9aa3ad;
+  stroke: #3b4148;
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+
+.monsterIcon {
+  fill: #b5735f;
+  stroke: #3b2420;
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+
+.wallSwatch {
+  width: 22px;
+  height: 22px;
+  border: 2px solid #463e33;
+  border-radius: 3px;
+  background: repeating-linear-gradient(0deg, #6e6352 0 5px, #463e33 5px 7px);
+}
+
+.twoColumns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.counters {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+}
+
+.counter,
+.counterOwned {
+  display: grid;
+  grid-template-columns: 22px 24px 1fr 24px;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.counterOwned {
+  background: rgba(127, 127, 127, 0.15);
+  font-weight: 600;
+}
+
+.counter .counterIcon {
+  opacity: 0.5;
+}
+
+.counterIcon {
+  width: 22px;
+  height: 22px;
+}
+
+.hpLabel {
+  font-size: 12px;
+  text-align: center;
+}
+
+.counterCount {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.counterButton {
+  height: 24px;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.counterButton:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.nameButton,
+.iconButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: help;
+}
+
+.nameButton:hover {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.actionIcon {
+  width: 22px;
+  height: 22px;
+}
+
+.detailsBox {
+  align-self: stretch;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(127, 127, 127, 0.1);
+}
+
+.playArea {
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+  flex: 1;
+}

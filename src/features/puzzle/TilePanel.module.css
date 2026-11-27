@@ -1,0 +1,198 @@
+.panel {
+  --chip-height: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 480px;
+  flex: 1;
+  min-height: 0;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sectionRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--chip-height);
+}
+
+.sectionTitle {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.rule {
+  flex: none;
+  border: none;
+  border-top: 1px solid rgba(127, 127, 127, 0.3);
+}
+
+.chip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--chip-height);
+  padding: 0 8px 0 4px;
+  border: none;
+  border-radius: 16px;
+  background: rgba(127, 127, 127, 0.15);
+  color: inherit;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.statusChip {
+  composes: chip;
+  padding-right: 12px;
+  font-family: inherit;
+  font-size: 13px;
+  box-shadow: inset 0 0 0 2px #f5c400;
+}
+
+.chipIcon {
+  width: 22px;
+  height: 22px;
+}
+
+.hint {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.details {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.details > :first-child {
+  flex: 1;
+}
+
+.close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 16px;
+  background: rgba(127, 127, 127, 0.15);
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.hint {
+  color: var(--muted);
+}
+
+.actionsSection {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+}
+
+.actions > :first-child {
+  margin-left: auto;
+}
+
+.actions > :last-child {
+  margin-right: auto;
+}
+
+.action,
+.actionSelected {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  min-width: 64px;
+  padding: 4px;
+  scroll-snap-align: start;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.cannotPay,
+.noTarget {
+  opacity: 0.35;
+}
+
+.used .actionIcon {
+  filter: grayscale(1);
+  opacity: 0.3;
+}
+
+.used span {
+  text-decoration: line-through;
+}
+
+.actionIcon {
+  width: 44px;
+  height: 44px;
+}
+
+.actionSelected .actionIcon {
+  filter: drop-shadow(0 0 2px #f5c400) drop-shadow(0 0 2px #f5c400);
+}
+
+.actionSelected.used .actionIcon {
+  filter: grayscale(1) drop-shadow(0 0 2px #f5c400) drop-shadow(0 0 2px #f5c400);
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.choiceOption {
+  composes: chip;
+  gap: 6px;
+  padding-right: 12px;
+  font-family: inherit;
+  font-size: 13px;
+  box-shadow: inset 0 0 0 2px #2f7de1;
+}
+
+.choiceOption .actionIcon {
+  width: 26px;
+  height: 26px;
+}

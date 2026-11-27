@@ -1,0 +1,321 @@
+"use client";
+
+import { useId, useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { BOARD_COLUMNS, BOARD_ROWS, adjacentPositions, allPositions, samePosition, type Position } from "@/game/board";
+import type { Monster, MonsterKind } from "@/game/monsters";
+import { getUnit, tokensOnTile, unitAt, type PuzzleState } from "@/game/puzzle";
+import type { StepCause } from "@/game/steps";
+import {
+  SHAKE,
+  VANISH,
+  decreased,
+  useAnimateOnChange,
+  useEnterAnimation,
+  useExitAnimation,
+  useStepMotion,
+} from "./animations";
+import styles from "./Board.module.css";
+import { FireBurst } from "./FireBurst";
+import { HERO_ICONS, MONSTER_ICONS } from "./icons";
+import { TeleportCloud } from "./TeleportCloud";
+import { HealthBadge, StatusMarks, TileTokenMarks, UnitTokenMarks } from "./TokenMarks";
+import { usePresence, type Presence } from "./usePresence";
+import { BURST_DURATION_MS, PUSH_DURATION_MS, STEP_DURATION_MS, TELEPORT_DURATION_MS } from "./useStepPlayback";
+
+const TILE_SIZE = 100;
+const UNIT_ICON_SIZE = TILE_SIZE * 0.53;
+const BRICK_SIZE = TILE_SIZE / 2;
+const BOARD_POSITIONS = allPositions();
+const BRICK_OFFSETS = [
+  { x: 0, y: 0 },
+  { x: -BRICK_SIZE / 2, y: BRICK_SIZE / 2 },
+  { x: BRICK_SIZE / 2, y: BRICK_SIZE / 2 },
+];
+
+function tileCentre({ column, row }: Position) {
+  return {
+    x: column * TILE_SIZE + TILE_SIZE / 2,
+    y: row * TILE_SIZE + TILE_SIZE / 2,
+  };
+}
+
+const TILE_ORIGIN: Position = { column: 0, row: 0 };
+
+const UNIT_ICON_BOX = {
+  x: tileCentre(TILE_ORIGIN).x - TILE_SIZE * 0.02 - UNIT_ICON_SIZE / 2,
+  y: tileCentre(TILE_ORIGIN).y - TILE_SIZE * 0.1 - UNIT_ICON_SIZE / 2,
+  width: UNIT_ICON_SIZE,
+  height: UNIT_ICON_SIZE,
+};
+
+const SLIDE_CLASSES: Record<StepCause["kind"], string> = {
+  walk: styles.unit,
+  push: `${styles.unit} ${styles.shoved}`,
+  teleport: `${styles.unit} ${styles.teleporting}`,
+  blocked: styles.unit,
+  pay: styles.unit,
+  attack: styles.unit,
+  effect: styles.unit,
+  strike: styles.unit,
+  burst: styles.unit,
+};
+
+function causedBy(unitId: string, cause: StepCause | undefined) {
+  return cause && "unitId" in cause && cause.unitId === unitId ? cause : undefined;
+}
+
+function tileKey({ column, row }: Position) {
+  return `${column}-${row}`;
+}
+
+function UnitOnTile({
+  unitId,
+  position,
+  cause,
+  children,
+}: {
+  unitId: string;
+  position: Position;
+  cause: StepCause | undefined;
+  children: ReactNode;
+}) {
+  const motionRef = useRef<SVGGElement>(null);
+  const ownCause = causedBy(unitId, cause);
+  useStepMotion(motionRef, ownCause, position, TILE_SIZE, TELEPORT_DURATION_MS);
+  const x = position.column * TILE_SIZE;
+  const y = position.row * TILE_SIZE;
+  return (
+    <g className={SLIDE_CLASSES[ownCause?.kind ?? "walk"]} style={{ transform: `translate(${x}px, ${y}px)` }}>
+      <g ref={motionRef} className={styles.scalesFromCentre}>
+        {children}
+      </g>
+    </g>
+  );
+}
+
+function isStruck(position: Position, cause: StepCause | undefined) {
+  switch (cause?.kind) {
+    case "strike":
+      return samePosition(cause.target, position);
+    case "burst":
+      return adjacentPositions(cause.position).some((tile) => samePosition(tile, position));
+    default:
+      return false;
+  }
+}
+
+function newlyStruck(previous: StepCause | undefined, next: StepCause | undefined) {
+  return next !== undefined && next !== previous;
+}
+
+function StruckFigure({ position, cause, children }: { position: Position; cause: StepCause | undefined; children: ReactNode }) {
+  const ref = useRef<SVGGElement>(null);
+  useAnimateOnChange(ref, isStruck(position, cause) ? cause : undefined, newlyStruck, SHAKE);
+  return <g ref={ref}>{children}</g>;
+}
+
+function MonsterFigure({ kind, hp }: { kind: MonsterKind; hp: number }) {
+  const ref = useRef<SVGGElement>(null);
+  const MonsterIcon = MONSTER_ICONS[kind];
+  useAnimateOnChange(ref, hp, decreased, SHAKE);
+  return (
+    <g ref={ref}>
+      <MonsterIcon className={styles.monster} {...UNIT_ICON_BOX} />
+    </g>
+  );
+}
+
+function monsterKey(monster: Monster) {
+  return monster.id;
+}
+
+function MonsterOnTile({
+  presence: { item: monster, key, phase },
+  cause,
+  onExited,
+}: {
+  presence: Presence<Monster>;
+  cause: StepCause | undefined;
+  onExited: (key: string) => void;
+}) {
+  const ref = useRef<SVGGElement>(null);
+  useEnterAnimation(ref, phase);
+  useExitAnimation(ref, phase, key, onExited, VANISH);
+  const hp = phase === "leaving" ? 0 : monster.hp;
+  return (
+    <UnitOnTile unitId={monster.id} position={monster.position} cause={cause}>
+      <g ref={ref} className={styles.scalesFromCentre}>
+        <MonsterFigure kind={monster.kind} hp={hp} />
+        <HealthBadge position={TILE_ORIGIN} tileSize={TILE_SIZE} hp={hp} />
+        <StatusMarks position={TILE_ORIGIN} tileSize={TILE_SIZE} statuses={monster.statuses} belowHealth />
+        <UnitTokenMarks position={TILE_ORIGIN} tileSize={TILE_SIZE} tokens={monster.tokens} />
+      </g>
+    </UnitOnTile>
+  );
+}
+
+function BrickPattern({ id }: { id: string }) {
+  return (
+    <pattern id={id} width={BRICK_SIZE} height={BRICK_SIZE} patternUnits="userSpaceOnUse">
+      {BRICK_OFFSETS.map(({ x, y }) => (
+        <rect key={`${x}-${y}`} className={styles.wallBrick} x={x} y={y} width={BRICK_SIZE} height={BRICK_SIZE / 2} />
+      ))}
+    </pattern>
+  );
+}
+
+type BoardProps = {
+  state: PuzzleState;
+  selectedTile?: Position;
+  selectedUnitId?: string;
+  targets?: Position[];
+  cause?: StepCause;
+  onTileClick: (position: Position) => void;
+  onTileRightClick?: (position: Position) => void;
+};
+
+export function Board({
+  state,
+  selectedTile,
+  selectedUnitId,
+  targets = [],
+  cause,
+  onTileClick,
+  onTileRightClick,
+}: BoardProps) {
+  const boardClipId = useId();
+  const brickPatternId = useId();
+  const { heroes } = state;
+  const monsters = usePresence(state.monsters, monsterKey);
+  const rightClickHandler = (position: Position) =>
+    onTileRightClick &&
+    ((event: MouseEvent) => {
+      event.preventDefault();
+      onTileRightClick(position);
+    });
+
+  return (
+    <svg
+      className={styles.board}
+      style={
+        {
+          "--step-duration": `${STEP_DURATION_MS}ms`,
+          "--teleport-duration": `${TELEPORT_DURATION_MS}ms`,
+          "--push-duration": `${PUSH_DURATION_MS}ms`,
+          "--burst-duration": `${BURST_DURATION_MS}ms`,
+        } as CSSProperties
+      }
+      viewBox={`0 0 ${BOARD_COLUMNS * TILE_SIZE} ${BOARD_ROWS * TILE_SIZE}`}
+      role="grid"
+      aria-label="Puzzle board"
+    >
+      <defs>
+        <clipPath id={boardClipId}>
+          <rect width={BOARD_COLUMNS * TILE_SIZE} height={BOARD_ROWS * TILE_SIZE} rx={TILE_SIZE * 0.08} />
+        </clipPath>
+        <BrickPattern id={brickPatternId} />
+      </defs>
+      <g clipPath={`url(#${boardClipId})`}>
+        {BOARD_POSITIONS.map((position) => (
+          <rect
+            key={tileKey(position)}
+            className={(position.column + position.row) % 2 === 0 ? styles.tileLight : styles.tileDark}
+            x={position.column * TILE_SIZE}
+            y={position.row * TILE_SIZE}
+            width={TILE_SIZE}
+            height={TILE_SIZE}
+            data-column={position.column}
+            data-row={position.row}
+            onClick={() => onTileClick(position)}
+            onContextMenu={rightClickHandler(position)}
+          />
+        ))}
+        {state.tileStatuses.map(({ position, status }) => (
+          <rect
+            key={`${status}-${tileKey(position)}`}
+            className={styles.hallowed}
+            x={position.column * TILE_SIZE + 4}
+            y={position.row * TILE_SIZE + 4}
+            width={TILE_SIZE - 8}
+            height={TILE_SIZE - 8}
+            rx={TILE_SIZE * 0.08}
+          />
+        ))}
+        {state.walls.map((wall) => (
+          <rect
+            key={`wall-${tileKey(wall)}`}
+            className={styles.wall}
+            fill={`url(#${brickPatternId})`}
+            x={wall.column * TILE_SIZE}
+            y={wall.row * TILE_SIZE}
+            width={TILE_SIZE}
+            height={TILE_SIZE}
+            data-column={wall.column}
+            data-row={wall.row}
+            onClick={() => onTileClick(wall)}
+            onContextMenu={rightClickHandler(wall)}
+          />
+        ))}
+      </g>
+      {selectedTile && (
+        <rect
+          className={styles.selectedTile}
+          x={selectedTile.column * TILE_SIZE + 2}
+          y={selectedTile.row * TILE_SIZE + 2}
+          width={TILE_SIZE - 4}
+          height={TILE_SIZE - 4}
+        />
+      )}
+      {BOARD_POSITIONS.map((position) => (
+        <TileTokenMarks
+          key={`tokens-${tileKey(position)}`}
+          position={position}
+          tileSize={TILE_SIZE}
+          tokens={tokensOnTile(state, position)}
+          isOccupied={
+            unitAt(state, position) !== undefined ||
+            monsters.present.some(({ item }) => samePosition(item.position, position))
+          }
+        />
+      ))}
+      {heroes.map((hero) => {
+        const HeroIcon = HERO_ICONS[hero.heroClass];
+        return (
+          <UnitOnTile key={hero.id} unitId={hero.id} position={hero.position} cause={cause}>
+            <StruckFigure position={hero.position} cause={cause}>
+              <HeroIcon className={hero.id === selectedUnitId ? styles.heroSelected : styles.hero} {...UNIT_ICON_BOX} />
+            </StruckFigure>
+            <UnitTokenMarks position={TILE_ORIGIN} tileSize={TILE_SIZE} tokens={hero.tokens} />
+            <StatusMarks position={TILE_ORIGIN} tileSize={TILE_SIZE} statuses={hero.statuses} belowHealth={false} />
+          </UnitOnTile>
+        );
+      })}
+      {monsters.present.map((presence) => (
+        <MonsterOnTile key={presence.key} presence={presence} cause={cause} onExited={monsters.finishLeaving} />
+      ))}
+      {cause?.kind === "teleport" && (
+        <TeleportCloud
+          key={`${cause.unitId}-${cause.from.column}-${cause.from.row}`}
+          from={cause.from}
+          to={getUnit(state, cause.unitId).position}
+          tileSize={TILE_SIZE}
+        />
+      )}
+      {cause?.kind === "burst" && (
+        <FireBurst key={`burst-${tileKey(cause.position)}`} position={cause.position} tileSize={TILE_SIZE} />
+      )}
+      {targets.map((target) => {
+        const { x, y } = tileCentre(target);
+        return (
+          <circle
+            key={`target-${tileKey(target)}`}
+            className={styles.target}
+            cx={x}
+            cy={y}
+            r={TILE_SIZE * 0.18}
+          />
+        );
+      })}
+    </svg>
+  );
+}

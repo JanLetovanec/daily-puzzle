@@ -1,0 +1,87 @@
+import type { StatusId, TileStatusId } from "./statuses";
+
+// Rule text markup: {token} shows a tappable token, [[term]] or [[term|label]] a tappable term, **text** plain bold.
+export type RuleText = string;
+
+export type TermId =
+  | "move"
+  | "damage"
+  | "push"
+  | "teleport"
+  | "element"
+  | "visible"
+  | StatusId
+  | TileStatusId;
+
+export type Term = { name: string; text: RuleText } | { name: string; effect: RuleText; ends: RuleText };
+
+export const TERMS: Record<TermId, Term> = {
+  move: { name: "Move", text: "Go to the target tile one step at a time; everything resolves after each step." },
+  damage: { name: "Damage N", text: "Deal N damage to the target." },
+  push: {
+    name: "Push N",
+    text: "Move the unit N tiles away from you in a straight line. Stops dead at the first obstacle; no damage.",
+  },
+  teleport: { name: "Teleport", text: "Go straight to the target tile; the tiles in between trigger nothing." },
+  element: { name: "Element", text: "Any token of {earth}, {ice}, {fire} or {storm}." },
+  visible: {
+    name: "Visible",
+    text: "Your own tile, or a tile in a straight line (rook's move) up to and including the first unit or wall in the way.",
+  },
+  blocking: {
+    name: "Blocking",
+    effect: "Damage to you consumes 1 {shield} instead of failing the puzzle.",
+    ends: "When you have no {shield}.",
+  },
+  blockingArea: {
+    name: "Blocking Area",
+    effect: "As [[blocking]], and heroes on adjacent tiles may consume {shield} from their tile instead of failing.",
+    ends: "When you have no {shield} or leave your tile (even when pushed).",
+  },
+  holy: {
+    name: "Holy",
+    effect: "Your attacks deal double damage and each costs all your {radiance}.",
+    ends: "When you have no {radiance}.",
+  },
+  flamingBlade: {
+    name: "Flaming Blade",
+    effect: "Your attacks deal extra damage equal to the {fire} the target has (on it and its tile).",
+    ends: "When you have no {fire}.",
+  },
+  hasted: {
+    name: "Hasted",
+    effect: "Each time you [[move]], you then move 1 extra tile in the same direction (stops at obstacles, like a [[push|push]]).",
+    ends: "When you have no {storm}.",
+  },
+  retaliate: {
+    name: "Retaliate",
+    effect:
+      "When an attack damages you and you survive: if the attacker is [[visible|visible]] and adjacent, **Cost** 1 {sword}; " +
+      "[[damage|Damage]] it for 1.",
+    ends: "When you have no {sword}.",
+  },
+  overwatch: {
+    name: "Overwatch",
+    effect:
+      "When a hero enters a tile [[visible|visible]] to you and then has {radiance} (on itself or its tile), " +
+      "**Cost** 1 {arrow}; [[damage|Damage]] that hero for 1.",
+    ends: "When you have no {arrow}.",
+  },
+  fireBurst: {
+    name: "Fire Burst",
+    effect: "When you die, [[damage|Damage]] each adjacent unit for 3.",
+    ends: "When you have no {fire}.",
+  },
+  evasive: {
+    name: "Evasive",
+    effect:
+      "At the end of a hero's action, if that hero is adjacent, [[move]] 1 tile directly away from them " +
+      "(never sideways; if that tile is blocked, nothing happens).",
+    ends: "Never.",
+  },
+  hallowed: {
+    name: "Hallowed",
+    effect: "Whenever a monster enters this tile, it takes damage equal to the {radiance} on the tile.",
+    ends: "When the tile has no {radiance}.",
+  },
+};

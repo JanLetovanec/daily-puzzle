@@ -1,0 +1,41 @@
+import type { PuzzleState } from "../puzzle";
+import { aFighter, aMonster, aPriest, aPuzzle, aTile, at } from "../testing/testFactory";
+import { tokenTestPuzzle } from "./tokenTestPuzzle";
+
+const SCENARIOS: Record<string, PuzzleState> = {
+  blockedPound: aPuzzle({
+    heroes: [aFighter(at(2, 3), { earth: 1, sword: 1, storm: 1 })],
+    monsters: [aMonster("ogre", at(2, 4), 3), aMonster("rat", at(2, 5), 1)],
+  }),
+  monsters: aPuzzle({
+    heroes: [aFighter(at(2, 3), { sword: 1 })],
+    monsters: [
+      { ...aMonster("ogre", at(2, 1), 3, { sword: 1 }, ["retaliate"]), name: "Ogre" },
+      { ...aMonster("goblin", at(1, 0), 2, { arrow: 2 }, ["overwatch"]), name: "Goblin" },
+      { ...aMonster("imp", at(1, 4), 1, { fire: 1 }, ["fireBurst"]), name: "Imp" },
+      { ...aMonster("rat", at(3, 2), 2, {}, ["evasive"]), name: "Rat" },
+      { ...aMonster("cornered-rat", at(0, 4), 1, {}, ["evasive"]), kind: "rat", name: "Rat" },
+    ],
+    tiles: [aTile(at(1, 3), { radiance: 1 })],
+  }),
+  priest: aPuzzle({
+    heroes: [aPriest(at(2, 3), { radiance: 3 }), { ...aFighter(at(2, 1), { storm: 1, earth: 1 }), usedActionIds: ["windUp"] }],
+    monsters: [aMonster("ogre", at(3, 4), 3)],
+    tiles: [aTile(at(3, 3), { earth: 1 })],
+  }),
+  teleport: aPuzzle({
+    heroes: [aFighter(at(2, 3), { darkness: 1 })],
+    monsters: [aMonster("ogre", at(2, 2), 3)],
+  }),
+};
+
+export function startingPuzzle(scenario: string | undefined): PuzzleState {
+  if (process.env.NODE_ENV !== "development" || scenario === undefined) {
+    return tokenTestPuzzle;
+  }
+  const puzzle = SCENARIOS[scenario];
+  if (!puzzle) {
+    throw new Error(`Unknown scenario "${scenario}". Known: ${Object.keys(SCENARIOS).join(", ")}.`);
+  }
+  return puzzle;
+}

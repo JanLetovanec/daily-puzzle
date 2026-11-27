@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-55 -55 110 110">
+  <path d="M -36 -18 L -50 -50 L -18 -34 C -6 -39 6 -39 18 -34 L 50 -50 L 36 -18 C 46 4 40 32 0 48 C -40 32 -46 4 -36 -18 Z" />
+  <g fill="#1c1f23" stroke="none">
+    <path d="M -28 -6 L -6 4 L -24 12 Z" />
+    <path d="M 28 -6 L 6 4 L 24 12 Z" />
+    <rect x="-16" y="24" width="32" height="7" rx="3.5" />
+  </g>
+</svg>

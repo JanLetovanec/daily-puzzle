@@ -1,0 +1,45 @@
+.badge {
+  fill: #1c1f23;
+  pointer-events: none;
+}
+
+.count,
+.badgeCount,
+.overflow {
+  fill: #ffffff;
+  font-family: var(--font-geist-mono), monospace;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.count {
+  stroke: #1c1f23;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.overflow {
+  text-anchor: middle;
+}
+
+.statusBadge {
+  fill: #1c1f23;
+  stroke: #f5c400;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.statusIcon {
+  pointer-events: none;
+}
+
+.scalesFromCentre {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.health {
+  fill: #b3261e;
+  pointer-events: none;
+}
