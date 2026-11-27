@@ -13,7 +13,7 @@ import { TilePanel, type Choice, type Detail } from "./TilePanel";
 import { useStepPlayback } from "./useStepPlayback";
 
 function failureText(state: PuzzleState, { heroId, monsterName, gimmick }: Failure) {
-  return `${monsterName}'s ${TERMS[gimmick].name} hit the ${getHero(state, heroId).name}. Undo to try again.`;
+  return `The ${getHero(state, heroId).name} was slain by the ${monsterName}'s ${TERMS[gimmick].name}. Undo to try again.`;
 }
 
 type Selection = { tile: Position; actionId?: ActionId; detail?: Detail; pendingTarget?: Position };

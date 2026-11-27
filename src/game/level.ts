@@ -2,7 +2,7 @@ import { isOnBoard, samePosition, type Position } from "./board";
 import { HERO_TEMPLATES, type ActionId, type HeroClass } from "./heroes";
 import { MAX_MONSTER_HP, MONSTER_TEMPLATES, type MonsterKind } from "./monsters";
 import { setTileTokens, tokensOnTile, type PuzzleState, type TileTokens } from "./puzzle";
-import { HERO_STATUS_IDS, tokenNeededFor, type StatusId } from "./statuses";
+import { HERO_STATUS_IDS, endStatusesWithoutTokens, tokenNeededFor, type StatusId } from "./statuses";
 import { TERMS } from "./terms";
 import { TOKEN_INFO, addCount, countOf, type Token, type TokenType } from "./tokens";
 
@@ -41,7 +41,7 @@ export function classActionIds(heroClass: HeroClass): ActionId[] {
 }
 
 export function puzzleFromLevel(level: Level): PuzzleState {
-  return {
+  return endStatusesWithoutTokens({
     heroes: level.heroes.map(({ heroClass, position, tokens, statuses, actions }) => ({
       ...HERO_TEMPLATES[heroClass],
       actions: HERO_TEMPLATES[heroClass].actions.filter((action) => actions.includes(action.id)),
@@ -62,7 +62,7 @@ export function puzzleFromLevel(level: Level): PuzzleState {
     tiles: level.tiles,
     walls: level.walls,
     tileStatuses: [],
-  };
+  });
 }
 
 function isAt(position: Position) {

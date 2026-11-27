@@ -207,7 +207,7 @@ describe("levelProblems", () => {
 describe("puzzleFromLevel", () => {
   it("builds monsters from their template with an id per tile", () => {
     // Arrange
-    const level = aLevel({ monsters: [aPlacedMonster("ogre", at(2, 4), { fire: 1 })] });
+    const level = aLevel({ monsters: [aPlacedMonster("ogre", at(2, 4), { sword: 1 })] });
 
     // Act
     const puzzle = puzzleFromLevel(level);
@@ -215,9 +215,20 @@ describe("puzzleFromLevel", () => {
     // Assert
     expect(getUnit(puzzle, "ogre-2-4")).toMatchObject({
       name: "Ogre",
-      tokens: [{ type: "fire", count: 1 }],
+      tokens: [{ type: "sword", count: 1 }],
       statuses: ["retaliate"],
     });
+  });
+
+  it("ends a gimmick whose token is missing before play starts", () => {
+    // Arrange
+    const level = aLevel({ monsters: [aPlacedMonster("goblin", at(2, 4))] });
+
+    // Act
+    const puzzle = puzzleFromLevel(level);
+
+    // Assert
+    expect(getUnit(puzzle, "goblin-2-4").statuses).toEqual([]);
   });
 
   it("uses the placement's HP over the template's", () => {

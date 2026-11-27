@@ -77,6 +77,7 @@ export function LevelEditor() {
       case "place":
         setLevel(placePiece(level, tool.piece, position));
         setSelectedTile(position);
+        setTool({ kind: "select" });
     }
   };
 

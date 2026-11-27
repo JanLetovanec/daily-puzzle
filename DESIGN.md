@@ -49,7 +49,8 @@
 - Any unit can be inspected (long press on mobile) for a detailed description, including initiative order.
 - Actions may chain simple effects (e.g. Charge = move + attack).
 - Heroes have no HP and no facing.
-  - Any harm to an unprotected hero fails the puzzle.
+  - Any harm to an unprotected hero fails the puzzle: the hero is slain, no further actions can be taken,
+    and the player must undo or reset.
   - Protection comes only from actions (e.g. Guard), never a global rule.
 
 ### Classes
@@ -240,6 +241,7 @@ Combos:
 
 - **Holy Fire**: choose a visible tile with Fire; put 1 Radiance on each tile connected to it through Fire.
 - **Blessed Water**: choose a visible tile with Ice and Radiance; consume all its Radiance; remove all statuses from the tile and the unit on it.
+  This includes a monster's gimmick, which disarms it for good.
 - **Hallowed Ground**: cost 1 Radiance; choose a visible empty tile with Earth; put 3 Radiance on it; it gains Hallowed status
   (the first tile status): whenever a monster enters it, the monster takes damage equal to the Radiance on the tile (after the
   monster's tokens mix with the tile). Removed when the tile has no Radiance.
