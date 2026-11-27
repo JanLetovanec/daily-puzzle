@@ -1,5 +1,5 @@
 import type { Position } from "../board";
-import { dummyFighter, dummyPriest, type Hero, type HeroClass } from "../heroes";
+import { dummyFighter, dummyPriest, type ActionId, type Hero, type HeroClass } from "../heroes";
 import { classActionIds, emptyLevel, type Level, type PlacedHero, type PlacedMonster } from "../level";
 import { MONSTER_TEMPLATES, type Monster, type MonsterKind } from "../monsters";
 import { getUnit, tokensOnTile, type PuzzleState, type TileTokens } from "../puzzle";
@@ -72,6 +72,10 @@ export function aPlacedHero(
   statuses: StatusId[] = [],
 ): PlacedHero {
   return { heroClass, position, tokens: tokens(owned), statuses, actions: classActionIds(heroClass) };
+}
+
+export function withActions(hero: PlacedHero, actions: ActionId[]): PlacedHero {
+  return { ...hero, actions };
 }
 
 export function aPlacedMonster(

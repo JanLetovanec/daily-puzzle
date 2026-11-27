@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "screenshot": "node scripts/screenshot.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "puzzle": "node --import ./scripts/typescript-hooks.mjs scripts/puzzle.mts"
   },
   "dependencies": {
     "next": "16.4.6",

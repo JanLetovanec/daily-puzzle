@@ -1,0 +1,97 @@
+import { DIAGONAL_DIRECTIONS, ROOK_DIRECTIONS, samePosition, type Position } from "../board";
+import type { ActionId } from "../heroes";
+import type { TokenType } from "../tokens";
+import { describeStep, directionName, type SequenceStep } from "./sequence";
+
+export type ActionAim = "self" | "line" | "diagonal" | "anyone";
+
+export type ActionTraits = { aim: ActionAim; attacks: boolean; needs: TokenType[] };
+
+export const ACTION_TRAITS: Record<ActionId, ActionTraits> = {
+  move: { aim: "line", attacks: false, needs: [] },
+  diagonalMove: { aim: "diagonal", attacks: false, needs: [] },
+  pray: { aim: "self", attacks: false, needs: [] },
+  bless: { aim: "line", attacks: false, needs: [] },
+  haste: { aim: "anyone", attacks: false, needs: ["storm"] },
+  ward: { aim: "anyone", attacks: false, needs: ["shield"] },
+  holyFire: { aim: "line", attacks: false, needs: ["fire"] },
+  blessedWater: { aim: "line", attacks: false, needs: ["ice", "radiance"] },
+  hallowedGround: { aim: "line", attacks: false, needs: ["earth"] },
+  windUp: { aim: "self", attacks: false, needs: [] },
+  elementalBlade: { aim: "self", attacks: false, needs: ["earth", "ice", "fire", "storm"] },
+  charge: { aim: "line", attacks: true, needs: [] },
+  guard: { aim: "self", attacks: false, needs: ["shield"] },
+  standGround: { aim: "self", attacks: false, needs: ["shield"] },
+  smite: { aim: "self", attacks: false, needs: ["radiance"] },
+  flamingSlash: { aim: "self", attacks: false, needs: ["fire"] },
+  sweep: { aim: "self", attacks: true, needs: [] },
+  shieldBash: { aim: "line", attacks: false, needs: [] },
+  shadowBlade: { aim: "line", attacks: true, needs: [] },
+  pound: { aim: "line", attacks: true, needs: [] },
+  slidingShove: { aim: "line", attacks: false, needs: ["ice"] },
+  zap: { aim: "line", attacks: true, needs: ["storm"] },
+};
+
+export const AIM_DIRECTIONS: Record<ActionAim, Position[]> = {
+  self: [],
+  line: ROOK_DIRECTIONS,
+  diagonal: DIAGONAL_DIRECTIONS,
+  anyone: ROOK_DIRECTIONS,
+};
+
+const AIM_TEXT: Record<ActionAim, string> = {
+  self: "it targets the hero itself",
+  line: "it aims north, east, south or west",
+  diagonal: "it aims diagonally",
+  anyone: "it aims north, east, south or west",
+};
+
+function directionProblems(steps: SequenceStep[]) {
+  return steps.flatMap((step, index) => {
+    const { aim } = ACTION_TRAITS[step.actionId];
+    const { direction } = step;
+    if (!direction || AIM_DIRECTIONS[aim].some((allowed) => samePosition(allowed, direction))) {
+      return [];
+    }
+    return [`Step ${index + 1} (${describeStep(step)}) cannot aim ${directionName(direction)}: ${AIM_TEXT[aim]}.`];
+  });
+}
+
+function isSameAction(first: SequenceStep, second: SequenceStep) {
+  return first.heroClass === second.heroClass && first.actionId === second.actionId;
+}
+
+function repeatProblems(steps: SequenceStep[]) {
+  return steps.flatMap((step, index) => {
+    const earlier = steps.slice(0, index);
+    const previous = earlier.findLastIndex((other) => isSameAction(other, step));
+    const isHastedInBetween = earlier.slice(previous + 1).some(({ actionId }) => actionId === "haste");
+    if (previous === -1 || isHastedInBetween) {
+      return [];
+    }
+    return [`Step ${index + 1} repeats ${describeStep(step)} with no Haste in between; each action is once per turn.`];
+  });
+}
+
+function hasteProblems(steps: SequenceStep[]) {
+  const [first] = steps;
+  return first?.actionId === "haste" ? [`Step 1 (${describeStep(first)}) has nothing to refresh yet.`] : [];
+}
+
+function finishProblems(steps: SequenceStep[]) {
+  const last = steps.at(-1);
+  if (!last || ACTION_TRAITS[last.actionId].attacks) {
+    return [];
+  }
+  const isHallowedInPlay = steps.slice(0, -1).some(({ actionId }) => actionId === "hallowedGround");
+  return isHallowedInPlay
+    ? []
+    : [
+        `It ends on ${describeStep(last)}, which cannot kill: the last step must be an attack ` +
+          "unless an earlier Hallowed Ground is in play.",
+      ];
+}
+
+export function sequenceProblems(steps: SequenceStep[]): string[] {
+  return [...directionProblems(steps), ...repeatProblems(steps), ...hasteProblems(steps), ...finishProblems(steps)];
+}

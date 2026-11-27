@@ -281,6 +281,10 @@ export function parseLevel(json: string): Level {
   } catch {
     throw new Error("Not a level: this is not valid JSON.");
   }
+  return levelFromValue(value);
+}
+
+export function levelFromValue(value: unknown): Level {
   ensure(isRecord(value), "expected a JSON object.");
   const date = value.date;
   ensure(typeof date === "string" && DATE_FORMAT.test(date), '"date" must look like 2026-11-26.');

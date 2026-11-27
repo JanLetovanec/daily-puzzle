@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { checkSequence } from "../solver/verify";
+import { parseSequence } from "../solver/sequence";
+import { aLevel, aPlacedHero, aPlacedMonster, at, withActions } from "../testing/testFactory";
+import { parseArchive, withArchived, type ArchivedPuzzle } from "./archive";
+import { ARCHIVE } from "./archivedPuzzles";
+
+const level = aLevel({
+  heroes: [withActions(aPlacedHero("Fighter", at(2, 5)), ["charge"])],
+  monsters: [aPlacedMonster("goblin", at(2, 1), { arrow: 1 }, 1)],
+});
+
+const entry = { addedOn: "2026-11-27", solution: "Fighter Charge north", level };
+
+describe("every archived puzzle", () => {
+  it("has a unique id", () => {
+    // Act
+    const ids = ARCHIVE.map(({ id }) => id);
+
+    // Assert
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  for (const { id, solution, level: archivedLevel } of ARCHIVE) {
+    it(`#${id} is still solved by its solution, needing every step: ${solution}`, () => {
+      // Act
+      const { problem, unneededSteps } = checkSequence(archivedLevel, parseSequence(solution));
+
+      // Assert
+      expect(problem).toBeUndefined();
+      expect(unneededSteps).toEqual([]);
+    });
+  }
+});
+
+describe("parseArchive", () => {
+  it("refuses an entry whose solution is not a sequence", () => {
+    // Arrange
+    const archived = [{ id: "1", ...entry, solution: "Fighter juggle north" }];
+
+    // Act
+    const parse = () => parseArchive(archived);
+
+    // Assert
+    expect(parse).toThrow(/no action "juggle"/);
+  });
+});
+
+describe("withArchived", () => {
+  it("gives a new puzzle the next id", () => {
+    // Arrange
+    const archive: ArchivedPuzzle[] = [{ id: "4", ...entry, solution: "Fighter Charge east" }];
+
+    // Act
+    const { puzzle, isNew } = withArchived(archive, entry);
+
+    // Assert
+    expect(isNew).toBe(true);
+    expect(puzzle.id).toBe("5");
+  });
+
+  it("does not archive the same board and solution twice", () => {
+    // Arrange
+    const archive: ArchivedPuzzle[] = [{ id: "1", ...entry }];
+
+    // Act
+    const { puzzle, isNew } = withArchived(archive, { ...entry, addedOn: "2026-12-01" });
+
+    // Assert
+    expect(isNew).toBe(false);
+    expect(puzzle.id).toBe("1");
+  });
+});

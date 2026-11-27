@@ -1,0 +1,78 @@
+import { actionChoices, actionTargets, isActionAvailable, performAction } from "../actions";
+import type { Position } from "../board";
+import { HERO_TEMPLATES, type ActionId, type Hero } from "../heroes";
+import type { PuzzleState } from "../puzzle";
+import type { Token } from "../tokens";
+
+export type Move = { heroId: string; actionId: ActionId; target: Position; choice?: ActionId };
+
+export function movesOnto(state: PuzzleState, hero: Hero, actionId: ActionId, target: Position): Move[] {
+  const move = { heroId: hero.id, actionId, target };
+  const choices = actionChoices(state, actionId, target);
+  return choices ? choices.map((choice) => ({ ...move, choice })) : [move];
+}
+
+export function legalMoves(state: PuzzleState): Move[] {
+  return state.heroes.flatMap((hero) =>
+    hero.actions
+      .filter(({ id }) => isActionAvailable(state, hero, id))
+      .flatMap(({ id }) => actionTargets(state, hero, id).flatMap((target) => movesOnto(state, hero, id, target))),
+  );
+}
+
+export function applyMove(state: PuzzleState, { heroId, actionId, target, choice }: Move) {
+  return performAction(state, heroId, actionId, target, choice);
+}
+
+export function isWon(state: PuzzleState) {
+  return !state.failure && state.monsters.length === 0;
+}
+
+export function sameMove(first: Move, second: Move) {
+  return moveKey(first) === moveKey(second);
+}
+
+export function moveKey({ heroId, actionId, target, choice }: Move) {
+  return `${heroId}:${actionId}@${target.column},${target.row}${choice ? `:${choice}` : ""}`;
+}
+
+export function actionName(hero: Pick<Hero, "heroClass">, actionId: ActionId) {
+  return HERO_TEMPLATES[hero.heroClass].actions.find(({ id }) => id === actionId)?.name ?? actionId;
+}
+
+function anyHeroActionName(actionId: ActionId) {
+  const templates = Object.values(HERO_TEMPLATES);
+  return templates.flatMap(({ actions }) => actions).find(({ id }) => id === actionId)?.name ?? actionId;
+}
+
+export function describeMove(state: PuzzleState, move: Move) {
+  const hero = state.heroes.find(({ id }) => id === move.heroId);
+  if (!hero) {
+    return moveKey(move);
+  }
+  const refreshed = move.choice ? ` (refresh ${anyHeroActionName(move.choice)})` : "";
+  return `${hero.name} ${actionName(hero, move.actionId)} ${move.target.column},${move.target.row}${refreshed}`;
+}
+
+export function describeLine(state: PuzzleState, line: Move[]) {
+  return line.map((move) => describeMove(state, move)).join(" → ");
+}
+
+const positionKey = ({ column, row }: Position) => `${column}${row}`;
+const tokensKey = (tokens: Token[]) => tokens.map(({ type, count }) => `${type}${count}`).sort().join();
+const sortedKey = (items: string[]) => [...items].sort().join();
+
+export function stateKey(state: PuzzleState) {
+  return [
+    ...state.heroes.map(
+      (hero) =>
+        `${positionKey(hero.position)}${tokensKey(hero.tokens)}/${sortedKey(hero.statuses)}/${sortedKey(hero.usedActionIds)}`,
+    ),
+    ...state.monsters.map(
+      (monster) =>
+        `${monster.id}${positionKey(monster.position)}h${monster.hp}${tokensKey(monster.tokens)}/${sortedKey(monster.statuses)}`,
+    ),
+    sortedKey(state.tiles.map((tile) => positionKey(tile.position) + tokensKey(tile.tokens))),
+    sortedKey(state.tileStatuses.map((tile) => positionKey(tile.position) + tile.status)),
+  ].join("|");
+}

@@ -1,0 +1,59 @@
+import { levelFromValue, type Level } from "../level";
+import { parseSequence } from "../solver/sequence";
+
+export type ArchivedPuzzle = { id: string; addedOn: string; solution: string; level: Level };
+
+export type ArchiveAddition = { archive: ArchivedPuzzle[]; puzzle: ArchivedPuzzle; isNew: boolean };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function textAt(record: Record<string, unknown>, key: string, index: number) {
+  const value = record[key];
+  if (typeof value !== "string") {
+    throw new Error(`Archive entry ${index + 1}: "${key}" must be text.`);
+  }
+  return value;
+}
+
+function parseEntry(value: unknown, index: number): ArchivedPuzzle {
+  if (!isRecord(value)) {
+    throw new Error(`Archive entry ${index + 1} must be an object.`);
+  }
+  const solution = textAt(value, "solution", index);
+  parseSequence(solution);
+  return {
+    id: textAt(value, "id", index),
+    addedOn: textAt(value, "addedOn", index),
+    solution,
+    level: levelFromValue(value.level),
+  };
+}
+
+export function parseArchive(value: unknown): ArchivedPuzzle[] {
+  if (!Array.isArray(value)) {
+    throw new Error("The archive must be a list.");
+  }
+  return value.map(parseEntry);
+}
+
+function boardKey({ heroes, monsters, tiles, walls }: Level) {
+  return JSON.stringify({ heroes, monsters, tiles, walls });
+}
+
+export function withArchived(archive: ArchivedPuzzle[], entry: Omit<ArchivedPuzzle, "id">): ArchiveAddition {
+  const existing = archive.find(
+    (puzzle) => puzzle.solution === entry.solution && boardKey(puzzle.level) === boardKey(entry.level),
+  );
+  if (existing) {
+    return { archive, puzzle: existing, isNew: false };
+  }
+  const id = String(Math.max(0, ...archive.map((puzzle) => Number(puzzle.id) || 0)) + 1);
+  const puzzle = { id, ...entry };
+  return { archive: [...archive, puzzle], puzzle, isNew: true };
+}
+
+export function archiveText(archive: ArchivedPuzzle[]) {
+  return `${JSON.stringify(archive, null, 2).replaceAll("\n", "\r\n")}\r\n`;
+}

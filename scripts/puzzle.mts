@@ -1,0 +1,280 @@
+import { access, mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { BOARD_COLUMNS, BOARD_ROWS, type Position } from "../src/game/board";
+import { HERO_TEMPLATES, type HeroClass } from "../src/game/heroes";
+import { emptyLevel, hasWall, heroAt, levelJson, parseLevel, placedMonsterAt, type Level } from "../src/game/level";
+import { MONSTER_TEMPLATES } from "../src/game/monsters";
+import { tokensOnTile } from "../src/game/puzzle";
+import { addToArchive } from "../src/game/puzzles/archiveFile";
+import { DEFAULT_MAX_MONSTERS, commonestRejections, fillLevel, fillOptionsFor } from "../src/game/solver/fill";
+import { generateSequences } from "../src/game/solver/generate";
+import { actionName } from "../src/game/solver/moves";
+import { verificationReport } from "../src/game/solver/report";
+import { describeSequence, describeStep, parseSequence, type SequenceStep } from "../src/game/solver/sequence";
+import { verifySolution } from "../src/game/solver/verify";
+import type { Token } from "../src/game/tokens";
+
+const LEVELS_DIRECTORY = path.join(process.cwd(), "src", "game", "puzzles", "levels");
+const FLAGS = new Set(["save", "force", "fill", "archive"]);
+const SHOWN_REJECTIONS = 6;
+
+const USAGE = `Usage:
+  npm run puzzle -- check <date | level.json> "<sequence>" [--time <seconds>] [--archive]
+  npm run puzzle -- fill "<sequence>" [--from <date | level.json>] [--date <yyyy-mm-dd>] [--seed <n>]
+                         [--monsters <n>] [--time <seconds>] [--save] [--force] [--archive]
+  npm run puzzle -- generate [--steps <n | min-max>] [--must "<steps>"] [--heroes Fighter,Priest] [--count <n>]
+                             [--seed <n>] [--fill [--time <seconds per sequence>] [--monsters <n>] [--archive]]
+
+A sequence is "<hero> <action> [direction]" steps separated by commas,
+e.g. "Priest move northwest, Fighter charge north".
+--archive adds every puzzle that passes to src/game/puzzles/archive.json, with its solution.`;
+
+type Arguments = { positional: string[]; options: Map<string, string> };
+
+function parseArguments(args: string[]): Arguments {
+  const positional: string[] = [];
+  const options = new Map<string, string>();
+  for (let index = 0; index < args.length; index++) {
+    const argument = args[index];
+    if (!argument.startsWith("--")) {
+      positional.push(argument);
+      continue;
+    }
+    const name = argument.slice(2);
+    const value = args[index + 1];
+    if (FLAGS.has(name) || value === undefined || value.startsWith("--")) {
+      options.set(name, "true");
+      continue;
+    }
+    options.set(name, value);
+    index++;
+  }
+  return { positional, options };
+}
+
+function numberOption(options: Map<string, string>, name: string, fallback: number) {
+  const text = options.get(name);
+  const value = text === undefined ? fallback : Number(text);
+  if (!Number.isFinite(value)) {
+    throw new Error(`--${name} must be a number, not "${text}".`);
+  }
+  return value;
+}
+
+function randomSeed() {
+  return Math.floor(Math.random() * 2 ** 31);
+}
+
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function levelPath(reference: string) {
+  return reference.endsWith(".json") ? path.resolve(reference) : path.join(LEVELS_DIRECTORY, `${reference}.json`);
+}
+
+async function loadLevel(reference: string) {
+  return parseLevel(await readFile(levelPath(reference), "utf8"));
+}
+
+async function exists(file: string) {
+  return access(file).then(
+    () => true,
+    () => false,
+  );
+}
+
+function tokensText(tokens: Token[]) {
+  return tokens.map(({ type, count }) => `${type} ${count}`).join(", ") || "none";
+}
+
+function at({ column, row }: Position) {
+  return `${column},${row}`;
+}
+
+function cellSymbol(level: Level, position: Position) {
+  const hero = heroAt(level, position);
+  const monster = placedMonsterAt(level, position);
+  if (hero) {
+    return hero.heroClass[0];
+  }
+  if (monster) {
+    return `${monster.kind[0]}${monster.hp}`;
+  }
+  if (hasWall(level, position)) {
+    return "##";
+  }
+  return tokensOnTile(level, position).length > 0 ? "+" : ".";
+}
+
+function printBoard(level: Level) {
+  const columns = Array.from({ length: BOARD_COLUMNS }, (_, column) => column);
+  console.log(`\n    ${columns.map((column) => String(column).padEnd(4)).join("")}`);
+  for (let row = 0; row < BOARD_ROWS; row++) {
+    const cells = columns.map((column) => cellSymbol(level, { column, row }).padEnd(4));
+    console.log(`${String(row).padStart(2)}  ${cells.join("")}`);
+  }
+  console.log();
+  for (const hero of level.heroes) {
+    const actions = hero.actions.map((id) => actionName(hero, id)).join(", ");
+    const statuses = hero.statuses.length > 0 ? `  statuses: ${hero.statuses.join(", ")}` : "";
+    console.log(`  ${hero.heroClass} ${at(hero.position)}  actions: ${actions}  tokens: ${tokensText(hero.tokens)}${statuses}`);
+  }
+  for (const monster of level.monsters) {
+    const { name } = MONSTER_TEMPLATES[monster.kind];
+    console.log(`  ${name} ${at(monster.position)}  ${monster.hp} HP  tokens: ${tokensText(monster.tokens)}`);
+  }
+  for (const tile of level.tiles) {
+    console.log(`  Tile ${at(tile.position)}  tokens: ${tokensText(tile.tokens)}`);
+  }
+  if (level.walls.length > 0) {
+    console.log(`  Walls ${level.walls.map(at).join("  ")}`);
+  }
+  console.log();
+}
+
+async function archive(level: Level, steps: SequenceStep[]) {
+  const { puzzle, isNew } = await addToArchive({ addedOn: today(), solution: describeSequence(steps), level });
+  return isNew ? `archived as #${puzzle.id}` : `already archived as #${puzzle.id}`;
+}
+
+async function verifyAndReport(level: Level, steps: SequenceStep[], options: Map<string, string>) {
+  const verification = verifySolution(level, steps, numberOption(options, "time", 20) * 1000);
+  for (const line of verificationReport(verification, steps)) {
+    console.log(line);
+  }
+  console.log(verification.passed ? "\nPASSED" : "\nFAILED");
+  if (options.has("archive")) {
+    console.log(verification.passed ? `\n${await archive(level, steps)}.` : "\nNot archived: it did not pass.");
+  }
+  return verification.passed;
+}
+
+async function check({ positional, options }: Arguments) {
+  const [reference, ...sequenceWords] = positional;
+  if (!reference || sequenceWords.length === 0) {
+    throw new Error(USAGE);
+  }
+  const level = await loadLevel(reference);
+  const steps = parseSequence(sequenceWords.join(" "));
+  printBoard(level);
+  return verifyAndReport(level, steps, options);
+}
+
+async function save(level: Level, force: boolean) {
+  const file = levelPath(level.date);
+  if (!force && (await exists(file))) {
+    throw new Error(`${path.relative(process.cwd(), file)} already exists; add --force to overwrite it.`);
+  }
+  await mkdir(LEVELS_DIRECTORY, { recursive: true });
+  await writeFile(file, `${levelJson(level).replaceAll("\n", "\r\n")}\r\n`);
+  console.log(`Saved ${path.relative(process.cwd(), file)}.`);
+}
+
+function fillOptions(base: Level, seed: number, options: Map<string, string>, defaultSeconds: number) {
+  const timeLimitMs = numberOption(options, "time", defaultSeconds) * 1000;
+  return fillOptionsFor(base, seed, timeLimitMs, numberOption(options, "monsters", DEFAULT_MAX_MONSTERS));
+}
+
+async function fill({ positional, options }: Arguments) {
+  const steps = parseSequence(positional.join(" "));
+  const from = options.get("from");
+  const base = from ? await loadLevel(from) : emptyLevel(today());
+  const date = options.get("date") ?? base.date;
+  const seed = numberOption(options, "seed", randomSeed());
+  console.log(`Filling a board for ${steps.map(describeStep).join(" → ")} (seed ${seed})…`);
+  const result = fillLevel(steps, fillOptions({ ...base, date }, seed, options, 60));
+  for (const problem of result.problems) {
+    console.log(`✗ ${problem}`);
+  }
+  if (!result.level) {
+    if (result.attempts > 0) {
+      console.log(`\n✗ No board found in ${result.attempts} attempts. Most common reasons:`);
+      for (const [reason, count] of commonestRejections(result).slice(0, SHOWN_REJECTIONS)) {
+        console.log(`  ${String(count).padStart(6)}× ${reason}`);
+      }
+    }
+    return false;
+  }
+  console.log(`Found after ${result.attempts} attempts.`);
+  printBoard(result.level);
+  const passed = await verifyAndReport(result.level, steps, options);
+  if (options.has("save")) {
+    await save(result.level, options.has("force"));
+  } else {
+    console.log(`\nAdd --seed ${seed} --save to write it to src/game/puzzles/levels/${date}.json.`);
+  }
+  return passed;
+}
+
+function parseStepCount(text: string) {
+  const [min, max = min] = text.split("-").map(Number);
+  if (!Number.isInteger(min) || !Number.isInteger(max) || min < 1 || max < min) {
+    throw new Error(`--steps must look like 4 or 3-5, not "${text}".`);
+  }
+  return { minSteps: min, maxSteps: max };
+}
+
+function parseHeroClasses(text: string | undefined): HeroClass[] {
+  const known = Object.keys(HERO_TEMPLATES) as HeroClass[];
+  if (text === undefined) {
+    return known;
+  }
+  return text.split(",").map((name) => {
+    const heroClass = known.find((candidate) => candidate.toLowerCase() === name.trim().toLowerCase());
+    if (!heroClass) {
+      throw new Error(`Unknown hero "${name.trim()}". Known: ${known.join(", ")}.`);
+    }
+    return heroClass;
+  });
+}
+
+async function generate({ options }: Arguments) {
+  const seed = numberOption(options, "seed", randomSeed());
+  const must = options.get("must");
+  const { sequences, attempts } = generateSequences({
+    ...parseStepCount(options.get("steps") ?? "4"),
+    heroClasses: parseHeroClasses(options.get("heroes")),
+    mustUse: must ? parseSequence(must) : [],
+    count: numberOption(options, "count", 5),
+    seed,
+    maxAttempts: 100_000,
+  });
+  console.log(`Generated ${sequences.length} sequences in ${attempts} attempts (seed ${seed}).\n`);
+  const shouldFill = options.has("fill");
+  let filled = 0;
+  for (const [index, steps] of sequences.entries()) {
+    const text = describeSequence(steps);
+    console.log(`${String(index + 1).padStart(2)}. ${text}`);
+    if (!shouldFill) {
+      continue;
+    }
+    const fillSeed = seed + index + 1;
+    const result = fillLevel(steps, fillOptions(emptyLevel(today()), fillSeed, options, 5));
+    if (result.level) {
+      filled++;
+      const archived = options.has("archive") ? `, ${await archive(result.level, steps)}` : "";
+      console.log(`    ✓ board found${archived}: npm run puzzle -- fill "${text}" --seed ${fillSeed}`);
+    } else {
+      const [[reason, count] = ["nothing tried", 0]] = commonestRejections(result);
+      console.log(`    ✗ no board in ${result.attempts} attempts, mostly: ${reason} (${count}×)`);
+    }
+  }
+  return shouldFill ? filled > 0 : sequences.length > 0;
+}
+
+const COMMANDS: Record<string, (args: Arguments) => Promise<boolean>> = { check, fill, generate };
+
+const [command = "", ...rest] = process.argv.slice(2);
+const run = COMMANDS[command];
+if (!run) {
+  console.log(USAGE);
+  process.exitCode = 1;
+} else {
+  try {
+    process.exitCode = (await run(parseArguments(rest))) ? 0 : 1;
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  }
+}

@@ -1,0 +1,222 @@
+[
+  {
+    "id": "1",
+    "addedOn": "2026-11-27",
+    "solution": "Fighter Move north, Priest Haste, Priest Move northwest, Fighter Sweep",
+    "level": {
+      "date": "2026-11-27",
+      "heroes": [
+        {
+          "heroClass": "Fighter",
+          "position": {
+            "column": 2,
+            "row": 4
+          },
+          "tokens": [
+            {
+              "type": "earth",
+              "count": 1
+            },
+            {
+              "type": "storm",
+              "count": 1
+            },
+            {
+              "type": "sword",
+              "count": 1
+            }
+          ],
+          "statuses": [],
+          "actions": [
+            "move",
+            "sweep"
+          ]
+        },
+        {
+          "heroClass": "Priest",
+          "position": {
+            "column": 1,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "radiance",
+              "count": 1
+            },
+            {
+              "type": "storm",
+              "count": 2
+            }
+          ],
+          "statuses": [],
+          "actions": [
+            "diagonalMove",
+            "haste"
+          ]
+        }
+      ],
+      "monsters": [
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 3,
+            "row": 2
+          },
+          "hp": 1,
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "imp",
+          "position": {
+            "column": 1,
+            "row": 4
+          },
+          "hp": 1,
+          "tokens": [
+            {
+              "type": "fire",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "position": {
+            "column": 1,
+            "row": 2
+          },
+          "tokens": [
+            {
+              "type": "shield",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 1,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "storm",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "walls": [
+        {
+          "column": 2,
+          "row": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "2",
+    "addedOn": "2026-11-27",
+    "solution": "Fighter Wind Up, Priest Move northwest, Fighter Charge north, Fighter Sweep",
+    "level": {
+      "date": "2026-11-27",
+      "heroes": [
+        {
+          "heroClass": "Fighter",
+          "position": {
+            "column": 4,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "fire",
+              "count": 1
+            }
+          ],
+          "statuses": [],
+          "actions": [
+            "windUp",
+            "charge",
+            "sweep"
+          ]
+        },
+        {
+          "heroClass": "Priest",
+          "position": {
+            "column": 4,
+            "row": 2
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "diagonalMove"
+          ]
+        }
+      ],
+      "monsters": [
+        {
+          "kind": "rat",
+          "position": {
+            "column": 4,
+            "row": 0
+          },
+          "hp": 2,
+          "tokens": []
+        }
+      ],
+      "tiles": [
+        {
+          "position": {
+            "column": 4,
+            "row": 2
+          },
+          "tokens": [
+            {
+              "type": "sword",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 4,
+            "row": 0
+          },
+          "tokens": [
+            {
+              "type": "fire",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 4,
+            "row": 1
+          },
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "walls": [
+        {
+          "column": 2,
+          "row": 1
+        },
+        {
+          "column": 1,
+          "row": 5
+        }
+      ]
+    }
+  }
+]

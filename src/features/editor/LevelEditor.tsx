@@ -15,14 +15,22 @@ import {
 import { Board } from "@/features/puzzle/Board";
 import type { Detail } from "@/features/puzzle/RuleDetails";
 import { PuzzleBoard } from "@/features/puzzle/PuzzleBoard";
+import type { ArchivedPuzzle } from "@/game/puzzles/archive";
+import { parseSequence } from "@/game/solver/sequence";
 import { DetailsBox, EditPanel } from "./EditPanel";
+import { GenerateWorkspace, type NoticeTone, type SolverState } from "./GenerateWorkspace";
 import { loadLevels, saveLevel } from "./levelFiles";
 import styles from "./LevelEditor.module.css";
 import { Palette, type Tool } from "./Palette";
+import { loadArchive } from "./solverRequests";
 
-type Mode = "edit" | "play";
+type Mode = "edit" | "generate" | "play";
 
-type Notice = { tone: "info" | "error"; text: string };
+const MODE_LABELS: Record<Mode, string> = { edit: "Edit", generate: "Generate", play: "Play-test" };
+
+const ARCHIVE_OPTION_PREFIX = "archive:";
+
+type Notice = { tone: NoticeTone; text: string };
 
 function today() {
   const now = new Date();
@@ -45,6 +53,8 @@ export function LevelEditor() {
   const [pastedJson, setPastedJson] = useState<string>();
   const [notice, setNotice] = useState<Notice>();
   const [detail, setDetail] = useState<Detail>();
+  const [solver, setSolver] = useState<SolverState>({ steps: [] });
+  const [archive, setArchive] = useState<ArchivedPuzzle[]>([]);
 
   const problems = levelProblems(level);
   const puzzle = puzzleFromLevel(level);
@@ -55,8 +65,14 @@ export function LevelEditor() {
       .then(setSavedLevels)
       .catch((error: unknown) => setNotice({ tone: "error", text: errorText(error) }));
 
+  const refreshArchive = () =>
+    loadArchive()
+      .then(setArchive)
+      .catch((error: unknown) => setNotice({ tone: "error", text: errorText(error) }));
+
   useEffect(() => {
     refreshSavedLevels();
+    refreshArchive();
   }, []);
 
   const openLevel = (next: Level, date?: string) => {
@@ -115,6 +131,24 @@ export function LevelEditor() {
     }
   };
 
+  const loadArchived = (id: string) => {
+    const archived = archive.find((candidate) => candidate.id === id);
+    if (archived) {
+      openLevel(archived.level);
+      setSolver({ steps: parseSequence(archived.solution) });
+      setNotice({ tone: "info", text: `Loaded archived puzzle #${id}.` });
+    }
+  };
+
+  const load = (value: string) =>
+    value.startsWith(ARCHIVE_OPTION_PREFIX) ? loadArchived(value.slice(ARCHIVE_OPTION_PREFIX.length)) : loadSaved(value);
+
+  const openGeneratedLevel = (generated: Level) => {
+    setLevel(generated);
+    setLoadedDate(undefined);
+    setSelectedTile(undefined);
+  };
+
   return (
     <div className={styles.editor}>
       <header className={styles.toolbar}>
@@ -129,32 +163,41 @@ export function LevelEditor() {
           />
         </label>
         <div className={styles.modeSwitch} role="group" aria-label="Mode">
-          {(["edit", "play"] as Mode[]).map((option) => (
+          {(Object.keys(MODE_LABELS) as Mode[]).map((option) => (
             <button
               key={option}
               type="button"
               className={mode === option ? styles.modeActive : styles.mode}
               onClick={() => setMode(option)}
             >
-              {option === "edit" ? "Edit" : "Play-test"}
+              {MODE_LABELS[option]}
             </button>
           ))}
         </div>
         <div className={styles.spacer} />
         <select
-              className={styles.input}
+              className={`${styles.input} ${styles.loadSelect}`}
               value=""
-              onChange={(event) => loadSaved(event.target.value)}
+              onChange={(event) => load(event.target.value)}
               aria-label="Load a saved level"
             >
               <option value="" disabled>
                 Load saved…
               </option>
-              {savedLevels.map((saved) => (
-                <option key={saved.date} value={saved.date}>
-                  {saved.date}
-                </option>
-              ))}
+              <optgroup label="Levels">
+                {savedLevels.map((saved) => (
+                  <option key={saved.date} value={saved.date}>
+                    {saved.date}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Archive">
+                {archive.map((archived) => (
+                  <option key={archived.id} value={`${ARCHIVE_OPTION_PREFIX}${archived.id}`}>
+                    #{archived.id} · {archived.solution}
+                  </option>
+                ))}
+              </optgroup>
         </select>
         <button type="button" className={styles.button} onClick={save} disabled={problems.length > 0}>
           {overwrites ? `Overwrite ${level.date}` : "Save"}
@@ -196,7 +239,17 @@ export function LevelEditor() {
         </div>
       )}
 
-      {mode === "edit" ? (
+      {mode === "generate" && (
+        <GenerateWorkspace
+          level={level}
+          solver={solver}
+          onSolverChange={setSolver}
+          onLevelGenerated={openGeneratedLevel}
+          onArchived={refreshArchive}
+          onNotice={(tone, text) => setNotice({ tone, text })}
+        />
+      )}
+      {mode === "edit" && (
         <div className={styles.workspace}>
           <Palette level={level} tool={tool} onPick={setTool} />
           <div className={styles.boardColumn}>
@@ -217,7 +270,8 @@ export function LevelEditor() {
             </aside>
           )}
         </div>
-      ) : (
+      )}
+      {mode === "play" && (
         <div className={styles.playArea}>
           <PuzzleBoard startingPuzzle={puzzle}>
             <span className={styles.muted}>Play-testing {level.date}</span>
