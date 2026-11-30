@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { ACTION_TRAITS, sequenceProblems } from "./feasibility";
-import { generateSequences, paddedSequence, withStepInserted, type GenerateOptions } from "./generate";
+import { ACTION_TRAITS, benefitsFrom, sequenceProblems } from "./feasibility";
+import {
+  generateSequences,
+  paddedSequence,
+  withBeneficiaryInserted,
+  withStepInserted,
+  type GenerateOptions,
+} from "./generate";
 import { mulberry32 } from "./random";
 import { parseSequence, type SequenceStep } from "./sequence";
 
@@ -108,6 +114,52 @@ describe("generateSequences", () => {
 
     // Assert
     expect(inserted).toBeUndefined();
+  });
+
+  it("splits the steps evenly between the heroes", () => {
+    // Act
+    const { sequences } = generateSequences({ ...options, minSteps: 10, maxSteps: 10 });
+
+    // Assert
+    const fighterSteps = sequences.map((steps) => steps.filter(({ heroClass }) => heroClass === "Fighter").length);
+    expect(fighterSteps.every((count) => count === 5)).toBe(true);
+  });
+
+  it("pads with the hero that has fewer steps", () => {
+    // Arrange
+    const steps = parseSequence("Fighter wind up, Fighter sweep, Fighter charge");
+
+    // Act
+    const padded = paddedSequence(mulberry32(1), steps, 6, ["Fighter", "Priest"]);
+
+    // Assert
+    expect(padded?.filter(({ heroClass }) => heroClass === "Priest")).toHaveLength(3);
+  });
+
+  it("inserts a step that uses what a support step makes, after it", () => {
+    // Arrange
+    const steps = parseSequence("Fighter wind up, Fighter charge");
+
+    // Act
+    const inserted = withBeneficiaryInserted(mulberry32(1), steps, ["Fighter", "Priest"], 0);
+
+    // Assert
+    const added = inserted?.find((step) => !steps.includes(step));
+    expect(added && benefitsFrom(steps[0], added)).toBe(true);
+    expect(inserted?.indexOf(added ?? steps[0])).toBeGreaterThan(0);
+  });
+
+  it("follows a Haste with a repeat of an earlier step", () => {
+    // Arrange
+    const steps = parseSequence("Fighter charge, Priest haste, Fighter sweep");
+
+    // Act
+    const inserted = withBeneficiaryInserted(mulberry32(1), steps, ["Fighter", "Priest"], 1);
+
+    // Assert
+    const added = inserted?.find((step) => !steps.includes(step));
+    expect(added).toEqual({ heroClass: "Fighter", actionId: "charge" });
+    expect(inserted?.indexOf(added ?? steps[0])).toBeGreaterThan(1);
   });
 
   it("only uses the allowed heroes", () => {

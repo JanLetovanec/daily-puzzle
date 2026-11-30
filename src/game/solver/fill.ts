@@ -21,11 +21,11 @@ import {
   withScenery,
   type Edits,
 } from "./boardEdits";
-import { ACTION_TRAITS, DEFENSIVE_ACTIONS, DISARMING_ACTIONS, sequenceProblems } from "./feasibility";
-import { paddedSequence, withStepInserted } from "./generate";
+import { ACTION_TRAITS, DEFENSIVE_ACTIONS, DISARMING_ACTIONS, GUARDING_ACTIONS, sequenceProblems } from "./feasibility";
+import { paddedSequence, withBeneficiaryInserted, withStepInserted } from "./generate";
 import { interestOf, solutionTiles } from "./interest";
 import { actionName, applyMove, moveKey, sameMove, type Move } from "./moves";
-import { hallowedGroundSetups, stateBefore, type Setup } from "./patterns";
+import { hallowedGroundSetups, stateBefore, threatSetups, type Setup } from "./patterns";
 import { mulberry32, pick, shuffled } from "./random";
 import { describeStep, stepMoves, type SequenceStep } from "./sequence";
 import { checkKit, checkSequence, endOfSequence, lineWithoutStep, type ActionRef, type SequenceRun } from "./verify";
@@ -77,6 +77,7 @@ const DROPPABLE_BEFORE_PADDING = 3;
 const MAX_RESHAPES = 10;
 const STUCK_CLIMBS_BEFORE_SWAP = 3;
 const PROBES_PER_PROPOSAL = 12;
+const THREAT_PROBES = 24;
 const TARGETED_CHANCE = 0.7;
 const HALLOWED_SETUP_CHANCE = 0.35;
 const POLISH_ITERATIONS = 120;
@@ -603,8 +604,10 @@ function withinAskedLength(search: Search, steps: SequenceStep[], keep: Sequence
   if (steps.length <= search.askedSteps) {
     return steps;
   }
+  const stepCount = (heroClass: HeroClass) => steps.filter((step) => step.heroClass === heroClass).length;
   return shuffled(search.edits.random, steps)
     .filter((step) => !keep.includes(step))
+    .sort((first, second) => stepCount(second.heroClass) - stepCount(first.heroClass))
     .map((dropped) => steps.filter((step) => step !== dropped))
     .find((shorter) => keepsEveryHero(steps, shorter) && sequenceProblems(shorter).length === 0);
 }
@@ -651,6 +654,28 @@ function withWantedStep(search: Search, best: Evaluation, hasDisarmed: boolean) 
   return undefined;
 }
 
+function withThreat(search: Search, best: Evaluation): Evaluation | undefined {
+  const { stage } = best;
+  if (stage.kind !== "unneeded" || !GUARDING_ACTIONS.has(search.steps[stage.index].actionId)) {
+    return undefined;
+  }
+  const setups = threatSetups(best.raw, search.steps, best.run.line, stage.index, search.edits);
+  const next = firstImproving(search, best, shuffled(search.edits.random, setups).slice(0, THREAT_PROBES));
+  return next && next.score > best.score ? next : undefined;
+}
+
+function withBeneficiary(search: Search, best: Evaluation): Reshaped | undefined {
+  const { padWith } = search.options;
+  if (!padWith || best.stage.kind !== "unneeded") {
+    return undefined;
+  }
+  const support = search.steps[best.stage.index];
+  const inserted = withBeneficiaryInserted(search.edits.random, search.steps, padWith, best.stage.index);
+  const added = inserted ? inserted.filter((step) => !search.steps.includes(step)) : [];
+  const steps = inserted && withinAskedLength(search, inserted, [...added, support]);
+  return steps ? reshapedTo(search, best, steps) : undefined;
+}
+
 function withStuckStepSwapped(search: Search, best: Evaluation, stuckClimbs: number): Reshaped | undefined {
   const { padWith } = search.options;
   if (!padWith || best.stage.kind !== "stuck" || stuckClimbs < STUCK_CLIMBS_BEFORE_SWAP) {
@@ -659,7 +684,10 @@ function withStuckStepSwapped(search: Search, best: Evaluation, stuckClimbs: num
   const stuck = search.steps[best.stage.index];
   const without = search.steps.filter((step) => step !== stuck);
   const isOther = ({ heroClass, actionId }: SequenceStep) => heroClass !== stuck.heroClass || actionId !== stuck.actionId;
-  const swapped = withStepInserted(search.edits.random, without, padWith, isOther, without.length);
+  const isOtherOfSameHero = (step: SequenceStep) => isOther(step) && step.heroClass === stuck.heroClass;
+  const swapped =
+    withStepInserted(search.edits.random, without, padWith, isOtherOfSameHero, without.length) ??
+    withStepInserted(search.edits.random, without, padWith, isOther, without.length);
   return swapped && keepsEveryHero(search.steps, swapped) ? reshapedTo(search, best, swapped) : undefined;
 }
 
@@ -729,6 +757,17 @@ export function fillLevel(steps: SequenceStep[], options: FillOptions): FillResu
       } else {
         startOver();
       }
+      continue;
+    }
+    const threatened = withThreat(search, best);
+    if (threatened) {
+      reshaped = threatened;
+      continue;
+    }
+    const supported = reshapes < MAX_RESHAPES ? withBeneficiary(search, best) : undefined;
+    if (supported) {
+      reshapes++;
+      switchTo(supported.search, supported.start);
       continue;
     }
     const dropped = withStepDropped(search, best);

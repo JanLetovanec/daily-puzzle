@@ -1,5 +1,5 @@
 import { HERO_TEMPLATES, type HeroClass } from "../heroes";
-import { ACTION_TRAITS, AIM_DIRECTIONS, sequenceProblems } from "./feasibility";
+import { ACTION_TRAITS, AIM_DIRECTIONS, benefitsFrom, sequenceProblems } from "./feasibility";
 import { between, mulberry32, pick, shuffled, type Random } from "./random";
 import { describeSequence, type SequenceStep } from "./sequence";
 
@@ -54,6 +54,28 @@ function unusedActions(heroClasses: HeroClass[], used: SequenceStep[]): Sequence
     .filter((candidate) => !used.some((step) => isSameAction(step, candidate)));
 }
 
+function stepCount(steps: SequenceStep[], heroClass: HeroClass) {
+  return steps.filter((step) => step.heroClass === heroClass).length;
+}
+
+function balancedExtras(random: Random, pool: SequenceStep[], used: SequenceStep[], count: number) {
+  const extras: SequenceStep[] = [];
+  let left = shuffled(random, pool);
+  while (extras.length < count && left.length > 0) {
+    const chosen = [...used, ...extras];
+    const heroes = [...new Set(left.map(({ heroClass }) => heroClass))];
+    const fewest = Math.min(...heroes.map((heroClass) => stepCount(chosen, heroClass)));
+    const hero = pick(random, heroes.filter((heroClass) => stepCount(chosen, heroClass) === fewest));
+    const extra = left.find(({ heroClass }) => heroClass === hero);
+    if (!extra) {
+      break;
+    }
+    extras.push(extra);
+    left = left.filter((step) => step !== extra);
+  }
+  return extras;
+}
+
 function isSound(steps: SequenceStep[]) {
   return sequenceProblems(steps).length === 0 && suitsHallowedGround(steps);
 }
@@ -62,7 +84,7 @@ function randomSequence(random: Random, options: GenerateOptions) {
   const { minSteps, maxSteps, heroClasses, mustUse } = options;
   const length = Math.max(mustUse.length, between(random, minSteps, maxSteps));
   const pool = unusedActions(heroClasses, mustUse);
-  const extras = shuffled(random, pool).slice(0, length - mustUse.length);
+  const extras = balancedExtras(random, pool, mustUse, length - mustUse.length);
   return withDirectionsIfAsked(random, shuffled(random, [...mustUse, ...extras]), options);
 }
 
@@ -89,13 +111,26 @@ export function paddedSequence(random: Random, steps: SequenceStep[], length: nu
     return undefined;
   }
   for (let attempt = 0; attempt < PADDING_ATTEMPTS; attempt++) {
-    const extras = shuffled(random, pool).slice(0, length - steps.length);
+    const extras = balancedExtras(random, pool, steps, length - steps.length);
     const padded = extras.reduce((sequence, extra) => {
       const at = between(random, 0, sequence.length);
       return [...sequence.slice(0, at), extra, ...sequence.slice(at)];
     }, steps);
     if (isSound(padded)) {
       return padded;
+    }
+  }
+  return undefined;
+}
+
+function withOneOfInserted(random: Random, steps: SequenceStep[], extras: SequenceStep[], earliest: number, latest: number) {
+  for (const extra of shuffled(random, extras)) {
+    for (let attempt = 0; attempt < INSERTION_ATTEMPTS; attempt++) {
+      const at = between(random, earliest, latest);
+      const inserted = [...steps.slice(0, at), extra, ...steps.slice(at)];
+      if (isSound(inserted)) {
+        return inserted;
+      }
     }
   }
   return undefined;
@@ -108,14 +143,21 @@ export function withStepInserted(
   isWanted: (step: SequenceStep) => boolean,
   latestIndex: number,
 ) {
-  for (const extra of shuffled(random, unusedActions(heroClasses, steps).filter(isWanted))) {
-    for (let attempt = 0; attempt < INSERTION_ATTEMPTS; attempt++) {
-      const at = between(random, 0, latestIndex);
-      const inserted = [...steps.slice(0, at), extra, ...steps.slice(at)];
-      if (isSound(inserted)) {
-        return inserted;
-      }
-    }
-  }
-  return undefined;
+  return withOneOfInserted(random, steps, unusedActions(heroClasses, steps).filter(isWanted), 0, latestIndex);
+}
+
+function beneficiariesOf(steps: SequenceStep[], supportIndex: number, heroClasses: HeroClass[]): SequenceStep[] {
+  const support = steps[supportIndex];
+  return support.actionId === "haste"
+    ? steps.slice(0, supportIndex).map(({ heroClass, actionId }) => ({ heroClass, actionId }))
+    : unusedActions(heroClasses, steps).filter((step) => benefitsFrom(support, step));
+}
+
+export function withBeneficiaryInserted(
+  random: Random,
+  steps: SequenceStep[],
+  heroClasses: HeroClass[],
+  supportIndex: number,
+) {
+  return withOneOfInserted(random, steps, beneficiariesOf(steps, supportIndex, heroClasses), supportIndex + 1, steps.length);
 }

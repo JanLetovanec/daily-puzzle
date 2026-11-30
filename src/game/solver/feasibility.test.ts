@@ -1,6 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { sequenceProblems } from "./feasibility";
+import { benefitsFrom, sequenceProblems } from "./feasibility";
 import { parseSequence } from "./sequence";
+
+describe("benefitsFrom", () => {
+  it("links a step that makes tokens to the steps that spend or need them", () => {
+    // Arrange
+    const [windUp, sweep, pray, ward, charge] = parseSequence(
+      "Fighter wind up, Fighter sweep, Priest pray, Priest ward, Fighter charge",
+    );
+
+    // Act
+    const benefits = [benefitsFrom(windUp, sweep), benefitsFrom(pray, ward), benefitsFrom(windUp, charge)];
+
+    // Assert
+    expect(benefits).toEqual([true, true, false]);
+  });
+
+  it("links Smite to the same hero's attacks", () => {
+    // Arrange
+    const [smite, charge, bless] = parseSequence("Fighter smite, Fighter charge, Priest bless");
+
+    // Act
+    const benefits = [benefitsFrom(smite, charge), benefitsFrom(smite, bless)];
+
+    // Assert
+    expect(benefits).toEqual([true, false]);
+  });
+});
 
 describe("sequenceProblems", () => {
   it("accepts a sequence that ends on an attack", () => {

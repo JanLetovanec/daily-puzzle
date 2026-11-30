@@ -1,3 +1,4 @@
+import { ACTION_RULES } from "../actions";
 import { DIAGONAL_DIRECTIONS, ROOK_DIRECTIONS, samePosition, type Position } from "../board";
 import type { ActionId } from "../heroes";
 import type { TokenType } from "../tokens";
@@ -42,6 +43,37 @@ export const DISARMING_ACTIONS: ReadonlySet<ActionId> = new Set([
 ]);
 
 export const DEFENSIVE_ACTIONS: ReadonlySet<ActionId> = new Set(["guard", "standGround", "ward"]);
+
+export const GUARDING_ACTIONS: ReadonlySet<ActionId> = new Set(["guard", "standGround", "ward", "blessedWater"]);
+
+const PRODUCED_TOKEN: Partial<Record<ActionId, TokenType>> = {
+  windUp: "sword",
+  elementalBlade: "sword",
+  pray: "radiance",
+  bless: "radiance",
+  holyFire: "radiance",
+  standGround: "shield",
+};
+
+function usesToken(actionId: ActionId, type: TokenType) {
+  return ACTION_RULES[actionId].cost?.type === type || ACTION_TRAITS[actionId].needs.includes(type);
+}
+
+export function benefitsFrom(support: SequenceStep, step: SequenceStep) {
+  const produced = PRODUCED_TOKEN[support.actionId];
+  if (produced) {
+    return usesToken(step.actionId, produced);
+  }
+  switch (support.actionId) {
+    case "smite":
+    case "flamingSlash":
+      return step.heroClass === support.heroClass && ACTION_TRAITS[step.actionId].attacks;
+    case "hallowedGround":
+      return ACTION_TRAITS[step.actionId].pushes;
+    default:
+      return false;
+  }
+}
 
 export const AIM_DIRECTIONS: Record<ActionAim, Position[]> = {
   self: [],

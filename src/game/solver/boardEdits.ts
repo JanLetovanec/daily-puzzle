@@ -28,7 +28,7 @@ const MAX_SCENERY_MONSTERS = 2;
 const HERO_TOKEN_BUDGET = 1;
 const UNIT_TOKEN_CHANCE = 0.2;
 const NEARBY_RADIUS = 2;
-const MONSTER_KINDS = Object.keys(MONSTER_TEMPLATES) as MonsterKind[];
+export const MONSTER_KINDS = Object.keys(MONSTER_TEMPLATES) as MonsterKind[];
 const TOKEN_TYPES = Object.keys(TOKEN_INFO) as TokenType[];
 
 export function isTaken(level: Level, position: Position) {
@@ -78,11 +78,15 @@ function withGimmickUnder(level: Level, kind: MonsterKind, position: Position, r
   return gimmickToken ? changeTileTokens(level, position, gimmickToken, between(random, 1, 2)) : level;
 }
 
-export function withMonsterAt(level: Level, { random }: Edits, position: Position | undefined) {
+export function withMonsterAt(
+  level: Level,
+  { random }: Edits,
+  position: Position | undefined,
+  kind = MONSTER_KINDS[between(random, 0, MONSTER_KINDS.length - 1)],
+) {
   if (!position) {
     return undefined;
   }
-  const kind = MONSTER_KINDS[between(random, 0, MONSTER_KINDS.length - 1)];
   const monster: PlacedMonster = { kind, position, hp: MAX_MONSTER_HP, tokens: [] };
   return withGimmickUnder({ ...level, monsters: [...level.monsters, monster] }, kind, position, random);
 }
@@ -191,21 +195,24 @@ const addMonster: Mutation = (level, edits, focus) =>
   withMonsterAt(level, edits, pick(edits.random, freePositions(level, focus)));
 
 const removeMonster: Mutation = (level, edits, focus) => {
-  const removable = level.monsters.filter(({ position }) => isIn(focus, position) && !isFixed(edits, position));
-  const monster = pick(edits.random, removable);
+  const monster = pick(edits.random, editableMonsters(level, edits, focus));
   return monster && { ...level, monsters: level.monsters.filter((other) => other !== monster) };
 };
 
-const swapMonsterKind: Mutation = (level, edits, focus) => {
-  const swappable = level.monsters.filter(({ position }) => isIn(focus, position) && !isFixed(edits, position));
-  const monster = pick(edits.random, swappable);
-  const kind = monster && pick(edits.random, MONSTER_KINDS.filter((other) => other !== monster.kind));
-  if (!monster || !kind) {
-    return undefined;
-  }
+export function withMonsterKind(level: Level, monster: PlacedMonster, kind: MonsterKind, random: Random) {
   const swapped = { ...monster, kind, tokens: [] };
   const withSwapped = { ...level, monsters: level.monsters.map((other) => (other === monster ? swapped : other)) };
-  return withGimmickUnder(withSwapped, kind, monster.position, edits.random);
+  return withGimmickUnder(withSwapped, kind, monster.position, random);
+}
+
+export function editableMonsters(level: Level, edits: Edits, focus = allPositions()) {
+  return level.monsters.filter(({ position }) => isIn(focus, position) && !isFixed(edits, position));
+}
+
+const swapMonsterKind: Mutation = (level, edits, focus) => {
+  const monster = pick(edits.random, editableMonsters(level, edits, focus));
+  const kind = monster && pick(edits.random, MONSTER_KINDS.filter((other) => other !== monster.kind));
+  return monster && kind && withMonsterKind(level, monster, kind, edits.random);
 };
 
 const moveUnit: Mutation = (level, edits, focus) => {

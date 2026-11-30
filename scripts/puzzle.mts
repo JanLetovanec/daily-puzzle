@@ -1,5 +1,8 @@
+import { once } from "node:events";
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
+import { availableParallelism } from "node:os";
 import path from "node:path";
+import { Worker } from "node:worker_threads";
 import { BOARD_COLUMNS, BOARD_ROWS, type Position } from "../src/game/board";
 import { HERO_TEMPLATES, type HeroClass } from "../src/game/heroes";
 import { emptyLevel, hasWall, heroAt, levelJson, parseLevel, placedMonsterAt, type Level } from "../src/game/level";
@@ -14,12 +17,16 @@ import { verificationReport } from "../src/game/solver/report";
 import { describeSequence, describeStep, parseSequence, type SequenceStep } from "../src/game/solver/sequence";
 import { verifySolution } from "../src/game/solver/verify";
 import type { Token } from "../src/game/tokens";
+import type { HarvestJob, HarvestResult } from "./harvestWorker.mts";
 
 const LEVELS_DIRECTORY = path.join(process.cwd(), "src", "game", "puzzles", "levels");
 const FLAGS = new Set(["save", "force", "fill", "archive", "directions", "pad"]);
 const SHOWN_REJECTIONS = 6;
+const HARVEST_SEQUENCES = 1000;
 
 const USAGE = `Usage:
+  npm run puzzle [-- --count <n>] [--steps <n | min-max>] [--heroes Fighter,Priest] [--time <seconds per sequence>]
+                 [--seed <n>]
   npm run puzzle -- check <date | level.json> "<sequence>" [--time <seconds>] [--archive]
   npm run puzzle -- fill "<sequence>" [--from <date | level.json>] [--date <yyyy-mm-dd>] [--seed <n>]
                          [--pad [--heroes Fighter,Priest]] [--min-steps <n>] [--time <seconds>]
@@ -32,7 +39,9 @@ A sequence is "<hero> <action> [direction]" steps separated by commas,
 e.g. "Priest move northwest, Fighter charge north".
 --pad lets the filler swap steps that turn out not to matter for random actions of those heroes, keeping the length;
 generate always does. --min-steps accepts a shorter solution, down to that many steps, when the full length is not found.
---archive adds every puzzle that passes to src/game/puzzles/archive.json, with its solution.`;
+--archive adds every puzzle that passes to src/game/puzzles/archive.json, with its solution.
+With no command it fills random sequences (10 steps, all heroes, 60s each) on every core, padding like generate, and
+archives every puzzle that passes until it has --count of them (5 by default).`;
 
 type Arguments = { positional: string[]; options: Map<string, string> };
 
@@ -292,9 +301,80 @@ async function generate({ options }: Arguments) {
   return shouldFill ? filled > 0 : sequences.length > 0;
 }
 
-const COMMANDS: Record<string, (args: Arguments) => Promise<boolean>> = { check, fill, generate };
+async function filledBy(worker: Worker, job: HarvestJob): Promise<HarvestResult | undefined> {
+  const settled = new AbortController();
+  worker.postMessage(job);
+  try {
+    const [result] = await Promise.race([
+      once(worker, "message", { signal: settled.signal }),
+      once(worker, "exit", { signal: settled.signal }).then(() => [undefined]),
+    ]);
+    return result;
+  } finally {
+    settled.abort();
+  }
+}
 
-const [command = "", ...rest] = process.argv.slice(2);
+async function harvest({ options }: Arguments) {
+  const wanted = numberOption(options, "count", 5);
+  const seed = numberOption(options, "seed", randomSeed());
+  const heroClasses = parseHeroClasses(options.get("heroes"));
+  const timeLimitMs = numberOption(options, "time", 60) * 1000;
+  const { sequences } = generateSequences({
+    ...parseStepCount(options.get("steps") ?? "10"),
+    heroClasses,
+    mustUse: [],
+    count: HARVEST_SEQUENCES,
+    seed,
+    maxAttempts: 100_000,
+  });
+  const workers = Array.from({ length: availableParallelism() }, () => new Worker(new URL("./harvestWorker.mts", import.meta.url)));
+  const stopWorkers = () => Promise.all(workers.map((worker) => worker.terminate()));
+  console.log(`Looking for ${wanted} puzzles on ${workers.length} cores, ${timeLimitMs / 1000}s per sequence (seed ${seed})…\n`);
+  const startedAt = Date.now();
+  const queue = sequences.entries();
+  let found = 0;
+  let tried = 0;
+  let archiving = Promise.resolve();
+  const harvestWith = async (worker: Worker) => {
+    for (let next = queue.next(); !next.done && found < wanted; next = queue.next()) {
+      const [index, steps] = next.value;
+      const jobStartedAt = Date.now();
+      const result = await filledBy(worker, { steps, base: emptyLevel(today()), seed: seed + index + 1, timeLimitMs, padWith: heroClasses });
+      if (!result || found >= wanted) {
+        return;
+      }
+      tried++;
+      const label = `${String(index + 1).padStart(3)}. ${((Date.now() - jobStartedAt) / 1000).toFixed(1).padStart(5)}s`;
+      if (!result.found) {
+        console.log(`${label} ✗ ${result.reason}`);
+        continue;
+      }
+      found++;
+      if (found >= wanted) {
+        void stopWorkers();
+      }
+      archiving = archiving.then(async () => {
+        const archived = await archive(result.level, result.steps);
+        console.log(`${label} ✓ ${archived} · ${result.interest}\n        ${describeSequence(result.steps)}`);
+      });
+      await archiving;
+    }
+  };
+  try {
+    await Promise.all(workers.map(harvestWith));
+  } finally {
+    await stopWorkers();
+  }
+  const minutes = ((Date.now() - startedAt) / 60_000).toFixed(1);
+  console.log(`\nFound ${found} of ${wanted} from ${tried} sequences in ${minutes} min.`);
+  return found >= wanted;
+}
+
+const COMMANDS: Record<string, (args: Arguments) => Promise<boolean>> = { check, fill, generate, harvest };
+
+const givenArguments = process.argv.slice(2);
+const [command = "", ...rest] = givenArguments[0]?.startsWith("--") !== false ? ["harvest", ...givenArguments] : givenArguments;
 const run = COMMANDS[command];
 if (!run) {
   console.log(USAGE);

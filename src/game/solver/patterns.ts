@@ -1,14 +1,29 @@
-import { ROOK_DIRECTIONS, isOnBoard, step, type Position } from "../board";
+import { ROOK_DIRECTIONS, allPositions, distanceBetween, isOnBoard, step, type Position } from "../board";
 import { changeTileTokens, placedMonsterAt, puzzleFromLevel, type Level } from "../level";
+import { MONSTER_TEMPLATES } from "../monsters";
 import { tokensOnTile, type PuzzleState } from "../puzzle";
+import type { MonsterStatusId } from "../statuses";
 import { countOf } from "../tokens";
-import { isTaken, rayFrom, withMonsterAt, type Edits } from "./boardEdits";
+import {
+  MONSTER_KINDS,
+  editableMonsters,
+  freePositions,
+  isTaken,
+  rayFrom,
+  withMonsterAt,
+  withMonsterKind,
+  type Edits,
+} from "./boardEdits";
 import { ACTION_TRAITS } from "./feasibility";
 import { applyMove, type Move } from "./moves";
 import { pick } from "./random";
 import { isInDirection, type SequenceStep } from "./sequence";
 
 export type Setup = () => Level | undefined;
+
+const HARMFUL_GIMMICKS: ReadonlySet<MonsterStatusId> = new Set(["overwatch", "retaliate", "fireBurst"]);
+const HARMFUL_KINDS = MONSTER_KINDS.filter((kind) => HARMFUL_GIMMICKS.has(MONSTER_TEMPLATES[kind].gimmick));
+const THREAT_HERO_RADIUS = 2;
 
 type HallowedPlan = { level: Level; edits: Edits; priestClass: string; priestShift: Position; aims: Position[] };
 
@@ -94,4 +109,24 @@ export function hallowedGroundSetups(raw: Level, steps: SequenceStep[], line: Mo
       }),
     );
   });
+}
+
+export function threatSetups(raw: Level, steps: SequenceStep[], line: Move[], index: number, edits: Edits): Setup[] {
+  const hero = heroFor(stateBefore(raw, line, index), steps[index]);
+  const target = line.at(index)?.target;
+  if (!hero) {
+    return [];
+  }
+  const near = allPositions().filter(
+    (position) =>
+      distanceBetween(position, hero.position) <= THREAT_HERO_RADIUS ||
+      (target !== undefined && distanceBetween(position, target) <= 1),
+  );
+  const swaps = editableMonsters(raw, edits).flatMap((monster) =>
+    HARMFUL_KINDS.filter((kind) => kind !== monster.kind).map((kind) => () => withMonsterKind(raw, monster, kind, edits.random)),
+  );
+  const additions = freePositions(raw, near).flatMap((position) =>
+    HARMFUL_KINDS.map((kind) => () => withMonsterAt(raw, edits, position, kind)),
+  );
+  return [...swaps, ...additions];
 }
