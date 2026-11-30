@@ -2,7 +2,8 @@ import type { ActionId, HeroClass } from "../heroes";
 import { levelProblems, puzzleFromLevel, type Level } from "../level";
 import type { PuzzleState } from "../puzzle";
 import { TERMS } from "../terms";
-import { applyMove, isWon, moveKey, type Move } from "./moves";
+import { interestOf, type Interest } from "./interest";
+import { applyMove, isWon, moveKey, stateKey, type Move } from "./moves";
 import { findWinningLines, type LineSearch } from "./search";
 import { describeStep, stepMoves, whyStepIsStuck, type SequenceStep } from "./sequence";
 
@@ -12,7 +13,7 @@ export type SequenceRun = { line: Move[]; outcome: SequenceOutcome; state: Puzzl
 
 export type ActionRef = { heroClass: HeroClass; actionId: ActionId };
 
-export type KitCheck = { action: ActionRef; needed: boolean | undefined; lineWithout?: Move[] };
+export type KitCheck = { action: ActionRef; needed: boolean | "outOfTime" | "notSearched"; lineWithout?: Move[] };
 
 export type SequenceCheck = { start: PuzzleState; line?: Move[]; problem?: string; unneededSteps: number[] };
 
@@ -20,11 +21,13 @@ export type Verification = SequenceCheck & {
   levelProblems: string[];
   kit: KitCheck[];
   otherLines?: LineSearch;
+  interest?: Interest;
   passed: boolean;
 };
 
 const OTHER_LINES_LIMIT = 200;
 const KIT_SHARE_OF_TIME = 0.75;
+export const KIT_SEARCH_MAX_STEPS = 3;
 
 export function endOfSequence(state: PuzzleState, stepsTaken: number, stepCount: number): SequenceOutcome | undefined {
   if (state.failure) {
@@ -84,23 +87,47 @@ export function explainRun({ line, outcome, state }: SequenceRun, steps: Sequenc
   }
 }
 
-function isWinnable(start: PuzzleState, steps: SequenceStep[]) {
-  return playSequence(start, steps).some(({ outcome }) => outcome === "won" || outcome === "wonEarly");
+function findSequenceLine(start: PuzzleState, steps: SequenceStep[], accepts: SequenceOutcome[]) {
+  const hopeless = new Set<string>();
+  const explore = (state: PuzzleState, line: Move[]): Move[] | undefined => {
+    const ended = endOfSequence(state, line.length, steps.length);
+    if (ended) {
+      return accepts.includes(ended) ? line : undefined;
+    }
+    const key = `${line.length}|${stateKey(state)}`;
+    if (hopeless.has(key)) {
+      return undefined;
+    }
+    for (const move of stepMoves(state, steps[line.length])) {
+      const found = explore(applyMove(state, move), [...line, move]);
+      if (found) {
+        return found;
+      }
+    }
+    hopeless.add(key);
+    return undefined;
+  };
+  return explore(start, []);
 }
 
 export function checkSequence(level: Level, steps: SequenceStep[]): SequenceCheck {
   const start = puzzleFromLevel(level);
-  const runs = playSequence(start, steps);
-  const winning = runs.find(({ outcome }) => outcome === "won");
-  if (!winning) {
-    return { start, problem: explainRun(closestRun(runs), steps), unneededSteps: [] };
+  const line = findSequenceLine(start, steps, ["won"]);
+  if (!line) {
+    return { start, problem: explainRun(closestRun(playSequence(start, steps)), steps), unneededSteps: [] };
   }
-  const unneededSteps = steps.flatMap((_, index) => (isWinnable(start, withoutStep(steps, index)) ? [index] : []));
-  return { start, line: winning.line, unneededSteps };
+  const unneededSteps = steps.flatMap((_, index) =>
+    findSequenceLine(start, withoutStep(steps, index), ["won", "wonEarly"]) ? [index] : [],
+  );
+  return { start, line, unneededSteps };
 }
 
 function withoutStep(steps: SequenceStep[], index: number) {
   return steps.filter((_, kept) => kept !== index);
+}
+
+export function lineWithoutStep(level: Level, steps: SequenceStep[], index: number) {
+  return findSequenceLine(puzzleFromLevel(level), withoutStep(steps, index), ["won", "wonEarly"]);
 }
 
 function kitActions(level: Level): ActionRef[] {
@@ -120,18 +147,25 @@ function isUsedBy(steps: SequenceStep[], { heroClass, actionId }: ActionRef) {
   return steps.some((step) => step.heroClass === heroClass && step.actionId === actionId);
 }
 
+function searchesKit(steps: SequenceStep[]) {
+  return steps.length <= KIT_SEARCH_MAX_STEPS;
+}
+
 export function checkKit(level: Level, steps: SequenceStep[], line: Move[], deadline: number): KitCheck[] {
   const actions = kitActions(level);
   return actions.map((action, index) => {
     if (!isUsedBy(steps, action)) {
       return { action, needed: false, lineWithout: line };
     }
+    if (!searchesKit(steps)) {
+      return { action, needed: "notSearched" };
+    }
     const share = (deadline - Date.now()) / (actions.length - index);
     const { lines, complete } = findWinningLines(puzzleFromLevel(withoutAction(level, action)), 1, Date.now() + share);
     if (lines.length > 0) {
       return { action, needed: false, lineWithout: lines[0] };
     }
-    return { action, needed: complete ? true : undefined };
+    return { action, needed: complete ? true : "outOfTime" };
   });
 }
 
@@ -155,5 +189,5 @@ export function verifySolution(level: Level, steps: SequenceStep[], timeLimitMs 
   const otherLines = otherWinningLines(sequence.start, sequence.line, startedAt + timeLimitMs);
   const passed =
     problems.length === 0 && sequence.unneededSteps.length === 0 && kit.every(({ needed }) => needed !== false);
-  return { ...sequence, levelProblems: problems, kit, otherLines, passed };
+  return { ...sequence, levelProblems: problems, kit, otherLines, interest: interestOf(level, sequence.line), passed };
 }

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { aLevel } from "../testing/testFactory";
-import { fillLevel, type FillOptions } from "./fill";
+import { aLevel, aPlacedHero, aPlacedMonster, aTile, at, withActions } from "../testing/testFactory";
+import { fillLevel, fitHitPoints, type FillOptions } from "./fill";
+import type { Move } from "./moves";
 import { parseSequence } from "./sequence";
 import { verifySolution } from "./verify";
 
 const options: FillOptions = {
   base: aLevel({}),
   seed: 1,
-  maxMonsters: 3,
   maxAttempts: 2000,
   timeLimitMs: 60_000,
   kitTimeLimitMs: 5_000,
@@ -39,6 +39,43 @@ describe("fillLevel", () => {
     ]);
   });
 
+  it("drops a step that cannot matter when allowed fewer steps, keeping a solution that needs every step", () => {
+    // Arrange
+    const steps = parseSequence("Priest pray, Priest move northwest, Fighter charge north");
+
+    // Act
+    const result = fillLevel(steps, { ...options, minSteps: 2 });
+
+    // Assert
+    expect(result.steps).toEqual(parseSequence("Priest move northwest, Fighter charge north"));
+    expect(result.level && verifySolution(result.level, result.steps).passed).toBe(true);
+  });
+
+  it("swaps a step that cannot matter for another action when padding, keeping the asked length", () => {
+    // Arrange
+    const steps = parseSequence("Priest pray, Priest move northwest, Fighter charge north");
+
+    // Act
+    const result = fillLevel(steps, { ...options, seed: 3, padWith: ["Fighter", "Priest"] });
+
+    // Assert
+    expect(result.steps).toHaveLength(3);
+    expect(result.steps).not.toEqual(steps);
+    expect(result.level && verifySolution(result.level, result.steps).passed).toBe(true);
+  });
+
+  it("keeps every asked step without a minimum", () => {
+    // Arrange
+    const steps = parseSequence("Priest pray, Priest move northwest, Fighter charge north");
+
+    // Act
+    const result = fillLevel(steps, { ...options, maxAttempts: 300 });
+
+    // Assert
+    expect(result.steps).toEqual(steps);
+    expect(result.level).toBeUndefined();
+  });
+
   it("does not try a sequence with an obvious problem", () => {
     // Arrange
     const steps = parseSequence("Fighter charge north, Priest bless west");
@@ -50,5 +87,30 @@ describe("fillLevel", () => {
     expect(level).toBeUndefined();
     expect(problems).toEqual([expect.stringContaining("cannot kill")]);
     expect(attempts).toBe(0);
+  });
+});
+
+describe("fitHitPoints", () => {
+  it("turns an undamaged monster that keeps a rat from fleeing into a wall", () => {
+    // Arrange
+    const level = aLevel({
+      heroes: [withActions(aPlacedHero("Fighter", at(1, 3)), ["windUp", "pound"])],
+      monsters: [aPlacedMonster("rat", at(1, 4), {}, 3), aPlacedMonster("ogre", at(1, 5))],
+      tiles: [aTile(at(1, 3), { earth: 1 })],
+    });
+    const steps = parseSequence("Fighter wind up, Fighter pound south");
+    const line: Move[] = [
+      { heroId: "fighter", actionId: "windUp", target: at(1, 3) },
+      { heroId: "fighter", actionId: "pound", target: at(1, 4) },
+    ];
+
+    // Act
+    const fitted = fitHitPoints(level, steps, line);
+
+    // Assert
+    expect(typeof fitted === "string" ? fitted : { monsters: fitted.monsters, walls: fitted.walls }).toEqual({
+      monsters: [aPlacedMonster("rat", at(1, 4), {}, 2)],
+      walls: [at(1, 5)],
+    });
   });
 });

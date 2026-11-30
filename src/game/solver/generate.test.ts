@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { sequenceProblems } from "./feasibility";
-import { generateSequences, type GenerateOptions } from "./generate";
-import { parseSequence } from "./sequence";
+import { ACTION_TRAITS, sequenceProblems } from "./feasibility";
+import { generateSequences, paddedSequence, withStepInserted, type GenerateOptions } from "./generate";
+import { mulberry32 } from "./random";
+import { parseSequence, type SequenceStep } from "./sequence";
 
 const options: GenerateOptions = {
   minSteps: 4,
@@ -24,6 +25,19 @@ describe("generateSequences", () => {
     expect(sequences.every((steps) => steps.length === 4 && sequenceProblems(steps).length === 0)).toBe(true);
   });
 
+  it("leaves directions out unless asked for them", () => {
+    // Act
+    const without = generateSequences(options);
+    const withDirections = generateSequences({ ...options, withDirections: true });
+
+    // Assert
+    const aimedSteps = (sequences: SequenceStep[][]) =>
+      sequences.flat().filter(({ actionId }) => ["line", "diagonal"].includes(ACTION_TRAITS[actionId].aim));
+    expect(aimedSteps(without.sequences).every(({ direction }) => direction === undefined)).toBe(true);
+    expect(aimedSteps(withDirections.sequences).length).toBeGreaterThan(0);
+    expect(aimedSteps(withDirections.sequences).every(({ direction }) => direction !== undefined)).toBe(true);
+  });
+
   it("uses every action it must, keeping a given direction", () => {
     // Arrange
     const mustUse = parseSequence("Priest bless west, Fighter wind up");
@@ -36,6 +50,64 @@ describe("generateSequences", () => {
     for (const steps of sequences) {
       expect(steps).toEqual(expect.arrayContaining(mustUse));
     }
+  });
+
+  it("follows Hallowed Ground with a push and ends on an attack or a push", () => {
+    // Arrange
+    const mustUse = parseSequence("Priest hallowed ground");
+
+    // Act
+    const { sequences } = generateSequences({ ...options, mustUse });
+
+    // Assert
+    expect(sequences).toHaveLength(10);
+    for (const steps of sequences) {
+      const afterHallowed = steps.slice(steps.findIndex(({ actionId }) => actionId === "hallowedGround") + 1);
+      const last = steps[steps.length - 1];
+      expect(afterHallowed.some(({ actionId }) => ACTION_TRAITS[actionId].pushes)).toBe(true);
+      expect(ACTION_TRAITS[last.actionId].attacks || ACTION_TRAITS[last.actionId].pushes).toBe(true);
+    }
+  });
+
+  it("pads a sequence to the asked length, keeping its steps in order and adding only unused sound actions", () => {
+    // Arrange
+    const steps = parseSequence("Priest move, Fighter charge");
+
+    // Act
+    const padded = paddedSequence(mulberry32(7), steps, 6, ["Fighter", "Priest"]);
+
+    // Assert
+    expect(padded).toHaveLength(6);
+    expect(padded?.filter((step) => steps.includes(step))).toEqual(steps);
+    expect(new Set(padded?.map(({ heroClass, actionId }) => `${heroClass} ${actionId}`)).size).toBe(6);
+    expect(padded && sequenceProblems(padded)).toEqual([]);
+  });
+
+  it("inserts a wanted unused action no later than asked, keeping the sequence sound", () => {
+    // Arrange
+    const steps = parseSequence("Fighter move, Fighter sweep, Fighter charge");
+    const isDefensive = ({ actionId }: SequenceStep) => actionId === "guard" || actionId === "ward";
+
+    // Act
+    const inserted = withStepInserted(mulberry32(3), steps, ["Fighter", "Priest"], isDefensive, 1);
+
+    // Assert
+    const added = inserted?.find((step) => !steps.includes(step));
+    expect(added && isDefensive(added)).toBe(true);
+    expect(inserted?.indexOf(added ?? steps[0])).toBeLessThanOrEqual(1);
+    expect(inserted?.filter((step) => steps.includes(step))).toEqual(steps);
+    expect(inserted && sequenceProblems(inserted)).toEqual([]);
+  });
+
+  it("inserts nothing when every wanted action is already used", () => {
+    // Arrange
+    const steps = parseSequence("Fighter guard, Fighter charge");
+
+    // Act
+    const inserted = withStepInserted(mulberry32(3), steps, ["Fighter"], ({ actionId }) => actionId === "guard", 2);
+
+    // Assert
+    expect(inserted).toBeUndefined();
   });
 
   it("only uses the allowed heroes", () => {

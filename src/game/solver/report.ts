@@ -1,6 +1,7 @@
+import { describeInterest } from "./interest";
 import { actionName, describeLine, moveKey, type Move } from "./moves";
 import { describeStep, type SequenceStep } from "./sequence";
-import type { Verification } from "./verify";
+import { KIT_SEARCH_MAX_STEPS, type Verification } from "./verify";
 
 const SHOWN_LINES = 3;
 
@@ -28,14 +29,18 @@ function otherLinesReport({ otherLines, start }: Verification, line: Move[]): st
 
 function kitReport({ kit, start }: Verification): string[] {
   const allNeeded = kit.every(({ needed }) => needed === true);
+  const notSearched = kit.some(({ needed }) => needed === "notSearched");
   return [
     ...(allNeeded ? ["✓ Every action is needed: there is no win without any one of them."] : []),
+    ...(notSearched
+      ? [`· Over ${KIT_SEARCH_MAX_STEPS} steps, only the step check covers the actions; no search for wins without each.`]
+      : []),
     ...kit.flatMap(({ action, needed, lineWithout }) => {
       const name = `${action.heroClass} ${actionName(action, action.actionId)}`;
       if (needed === false && lineWithout) {
         return [`✗ ${name} is not needed: ${describeLine(start, lineWithout)}`];
       }
-      return needed === undefined ? [`? Ran out of time proving ${name} is needed; only the step check covers it.`] : [];
+      return needed === "outOfTime" ? [`? Ran out of time proving ${name} is needed; only the step check covers it.`] : [];
     }),
   ];
 }
@@ -53,5 +58,6 @@ export function verificationReport(verification: Verification, steps: SequenceSt
     ...unneededSteps.map((index) => `✗ Dropping step ${index + 1} (${describeStep(steps[index])}) still wins.`),
     ...kitReport(verification),
     ...otherLinesReport(verification, line),
+    ...(verification.interest ? [`· ${describeInterest(verification.interest)}`] : []),
   ];
 }

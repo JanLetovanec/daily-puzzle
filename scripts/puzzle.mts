@@ -6,8 +6,9 @@ import { emptyLevel, hasWall, heroAt, levelJson, parseLevel, placedMonsterAt, ty
 import { MONSTER_TEMPLATES } from "../src/game/monsters";
 import { tokensOnTile } from "../src/game/puzzle";
 import { addToArchive } from "../src/game/puzzles/archiveFile";
-import { DEFAULT_MAX_MONSTERS, commonestRejections, fillLevel, fillOptionsFor } from "../src/game/solver/fill";
+import { commonestRejections, fillLevel, fillOptionsFor } from "../src/game/solver/fill";
 import { generateSequences } from "../src/game/solver/generate";
+import { describeInterest, interestOf } from "../src/game/solver/interest";
 import { actionName } from "../src/game/solver/moves";
 import { verificationReport } from "../src/game/solver/report";
 import { describeSequence, describeStep, parseSequence, type SequenceStep } from "../src/game/solver/sequence";
@@ -15,18 +16,22 @@ import { verifySolution } from "../src/game/solver/verify";
 import type { Token } from "../src/game/tokens";
 
 const LEVELS_DIRECTORY = path.join(process.cwd(), "src", "game", "puzzles", "levels");
-const FLAGS = new Set(["save", "force", "fill", "archive"]);
+const FLAGS = new Set(["save", "force", "fill", "archive", "directions", "pad"]);
 const SHOWN_REJECTIONS = 6;
 
 const USAGE = `Usage:
   npm run puzzle -- check <date | level.json> "<sequence>" [--time <seconds>] [--archive]
   npm run puzzle -- fill "<sequence>" [--from <date | level.json>] [--date <yyyy-mm-dd>] [--seed <n>]
-                         [--monsters <n>] [--time <seconds>] [--save] [--force] [--archive]
+                         [--pad [--heroes Fighter,Priest]] [--min-steps <n>] [--time <seconds>]
+                         [--save] [--force] [--archive]
   npm run puzzle -- generate [--steps <n | min-max>] [--must "<steps>"] [--heroes Fighter,Priest] [--count <n>]
-                             [--seed <n>] [--fill [--time <seconds per sequence>] [--monsters <n>] [--archive]]
+                             [--seed <n>] [--directions]
+                             [--fill [--time <seconds per sequence>] [--min-steps <n>] [--archive]]
 
 A sequence is "<hero> <action> [direction]" steps separated by commas,
 e.g. "Priest move northwest, Fighter charge north".
+--pad lets the filler swap steps that turn out not to matter for random actions of those heroes, keeping the length;
+generate always does. --min-steps accepts a shorter solution, down to that many steps, when the full length is not found.
 --archive adds every puzzle that passes to src/game/puzzles/archive.json, with its solution.`;
 
 type Arguments = { positional: string[]; options: Map<string, string> };
@@ -171,9 +176,18 @@ async function save(level: Level, force: boolean) {
   console.log(`Saved ${path.relative(process.cwd(), file)}.`);
 }
 
-function fillOptions(base: Level, seed: number, options: Map<string, string>, defaultSeconds: number) {
+function fillOptions(base: Level, seed: number, options: Map<string, string>, defaultSeconds: number, pads: boolean) {
   const timeLimitMs = numberOption(options, "time", defaultSeconds) * 1000;
-  return fillOptionsFor(base, seed, timeLimitMs, numberOption(options, "monsters", DEFAULT_MAX_MONSTERS));
+  const minSteps = options.has("min-steps") ? numberOption(options, "min-steps", 1) : undefined;
+  const padWith = pads ? parseHeroClasses(options.get("heroes")) : undefined;
+  return fillOptionsFor(base, seed, timeLimitMs, { minSteps, padWith });
+}
+
+function reshapedText(asked: SequenceStep[], solved: SequenceStep[]) {
+  const solution = describeSequence(solved);
+  return solution === describeSequence(asked)
+    ? undefined
+    : `Steps that did not matter were dropped or swapped; the solution is: ${solution}`;
 }
 
 async function fill({ positional, options }: Arguments) {
@@ -183,7 +197,7 @@ async function fill({ positional, options }: Arguments) {
   const date = options.get("date") ?? base.date;
   const seed = numberOption(options, "seed", randomSeed());
   console.log(`Filling a board for ${steps.map(describeStep).join(" → ")} (seed ${seed})…`);
-  const result = fillLevel(steps, fillOptions({ ...base, date }, seed, options, 60));
+  const result = fillLevel(steps, fillOptions({ ...base, date }, seed, options, 60, options.has("pad")));
   for (const problem of result.problems) {
     console.log(`✗ ${problem}`);
   }
@@ -197,8 +211,12 @@ async function fill({ positional, options }: Arguments) {
     return false;
   }
   console.log(`Found after ${result.attempts} attempts.`);
+  const reshaped = reshapedText(steps, result.steps);
+  if (reshaped) {
+    console.log(reshaped);
+  }
   printBoard(result.level);
-  const passed = await verifyAndReport(result.level, steps, options);
+  const passed = await verifyAndReport(result.level, result.steps, options);
   if (options.has("save")) {
     await save(result.level, options.has("force"));
   } else {
@@ -239,6 +257,7 @@ async function generate({ options }: Arguments) {
     count: numberOption(options, "count", 5),
     seed,
     maxAttempts: 100_000,
+    withDirections: options.has("directions"),
   });
   console.log(`Generated ${sequences.length} sequences in ${attempts} attempts (seed ${seed}).\n`);
   const shouldFill = options.has("fill");
@@ -250,11 +269,21 @@ async function generate({ options }: Arguments) {
       continue;
     }
     const fillSeed = seed + index + 1;
-    const result = fillLevel(steps, fillOptions(emptyLevel(today()), fillSeed, options, 5));
-    if (result.level) {
+    const result = fillLevel(steps, fillOptions(emptyLevel(today()), fillSeed, options, 5, true));
+    if (result.level && result.line) {
       filled++;
-      const archived = options.has("archive") ? `, ${await archive(result.level, steps)}` : "";
-      console.log(`    ✓ board found${archived}: npm run puzzle -- fill "${text}" --seed ${fillSeed}`);
+      const archived = options.has("archive") ? `, ${await archive(result.level, result.steps)}` : "";
+      const reproduce = [
+        `--seed ${fillSeed} --pad`,
+        ...(options.has("heroes") ? [`--heroes ${options.get("heroes")}`] : []),
+        ...(options.has("min-steps") ? [`--min-steps ${options.get("min-steps")}`] : []),
+      ].join(" ");
+      console.log(`    ✓ board found${archived}: npm run puzzle -- fill "${text}" ${reproduce}`);
+      const reshaped = reshapedText(steps, result.steps);
+      if (reshaped) {
+        console.log(`      ${reshaped}`);
+      }
+      console.log(`      ${describeInterest(interestOf(result.level, result.line))}`);
     } else {
       const [[reason, count] = ["nothing tried", 0]] = commonestRejections(result);
       console.log(`    ✗ no board in ${result.attempts} attempts, mostly: ${reason} (${count}×)`);

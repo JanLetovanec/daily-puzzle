@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Position } from "../board";
 import { aLevel, aPlacedHero, aPlacedMonster, at, withActions } from "../testing/testFactory";
 import { parseSequence } from "./sequence";
-import { verifySolution } from "./verify";
+import { checkKit, verifySolution } from "./verify";
 
 const steppingAside = parseSequence("Priest move northwest, Fighter charge north");
 
@@ -54,5 +54,21 @@ describe("verifySolution", () => {
 
     // Assert
     expect(verification.problem).toBe("Step 1 (Fighter Charge north) cannot be taken: it has no target north.");
+  });
+});
+
+describe("checkKit", () => {
+  it("leaves actions to the step check past three steps, still flagging unused ones", () => {
+    // Arrange
+    const level = aLevel({
+      heroes: [withActions(aPlacedHero("Fighter", at(2, 5)), ["guard", "standGround", "windUp", "charge", "sweep"])],
+    });
+    const steps = parseSequence("Fighter guard, Fighter stand ground, Fighter wind up, Fighter charge north");
+
+    // Act
+    const kit = checkKit(level, steps, [], Date.now() + 1_000);
+
+    // Assert
+    expect(kit.map(({ needed }) => needed)).toEqual(["notSearched", "notSearched", "notSearched", "notSearched", false]);
   });
 });

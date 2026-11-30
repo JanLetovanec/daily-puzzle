@@ -1,42 +1,368 @@
 [
   {
     "id": "1",
-    "addedOn": "2026-11-27",
-    "solution": "Fighter Move north, Priest Haste, Priest Move northwest, Fighter Sweep",
+    "addedOn": "2026-11-30",
+    "solution": "Priest Pray, Fighter Shadow Blade, Fighter Sliding Shove, Fighter Flaming Slash, Fighter Zap, Fighter Charge, Fighter Pound, Fighter Move, Fighter Stand Ground, Fighter Sweep",
     "level": {
-      "date": "2026-11-27",
+      "date": "2026-11-30",
       "heroes": [
+        {
+          "heroClass": "Priest",
+          "position": {
+            "column": 3,
+            "row": 3
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "pray"
+          ]
+        },
         {
           "heroClass": "Fighter",
           "position": {
+            "column": 3,
+            "row": 1
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "move",
+            "charge",
+            "standGround",
+            "sweep",
+            "flamingSlash",
+            "shadowBlade",
+            "pound",
+            "slidingShove",
+            "zap"
+          ]
+        }
+      ],
+      "monsters": [
+        {
+          "kind": "goblin",
+          "position": {
             "column": 2,
-            "row": 4
+            "row": 1
+          },
+          "hp": 3,
+          "tokens": []
+        },
+        {
+          "kind": "ogre",
+          "position": {
+            "column": 3,
+            "row": 0
+          },
+          "hp": 3,
+          "tokens": []
+        },
+        {
+          "kind": "rat",
+          "position": {
+            "column": 2,
+            "row": 3
+          },
+          "hp": 3,
+          "tokens": []
+        },
+        {
+          "kind": "rat",
+          "position": {
+            "column": 1,
+            "row": 2
+          },
+          "hp": 1,
+          "tokens": []
+        },
+        {
+          "kind": "imp",
+          "position": {
+            "column": 2,
+            "row": 0
+          },
+          "hp": 3,
+          "tokens": []
+        }
+      ],
+      "tiles": [
+        {
+          "position": {
+            "column": 1,
+            "row": 2
           },
           "tokens": [
             {
-              "type": "earth",
+              "type": "storm",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 1,
+            "row": 1
+          },
+          "tokens": [
+            {
+              "type": "storm",
               "count": 1
             },
             {
+              "type": "ice",
+              "count": 1
+            },
+            {
+              "type": "fire",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 0
+          },
+          "tokens": [
+            {
+              "type": "sword",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 1,
+            "row": 3
+          },
+          "tokens": [
+            {
               "type": "storm",
+              "count": 1
+            },
+            {
+              "type": "fire",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 2,
+            "row": 0
+          },
+          "tokens": [
+            {
+              "type": "fire",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 1
+          },
+          "tokens": [
+            {
+              "type": "darkness",
+              "count": 1
+            },
+            {
+              "type": "shield",
               "count": 1
             },
             {
               "type": "sword",
               "count": 1
             }
-          ],
+          ]
+        },
+        {
+          "position": {
+            "column": 2,
+            "row": 1
+          },
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            },
+            {
+              "type": "earth",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "walls": [
+        {
+          "column": 3,
+          "row": 5
+        },
+        {
+          "column": 3,
+          "row": 2
+        },
+        {
+          "column": 2,
+          "row": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "2",
+    "addedOn": "2026-11-30",
+    "solution": "Fighter Smite, Fighter Zap, Priest Blessed Water, Fighter Wind Up, Priest Move, Fighter Charge, Priest Haste, Fighter Shadow Blade, Fighter Sweep, Fighter Pound",
+    "level": {
+      "date": "2026-11-30",
+      "heroes": [
+        {
+          "heroClass": "Fighter",
+          "position": {
+            "column": 4,
+            "row": 4
+          },
+          "tokens": [],
           "statuses": [],
           "actions": [
-            "move",
-            "sweep"
+            "windUp",
+            "charge",
+            "sweep",
+            "smite",
+            "shadowBlade",
+            "pound",
+            "zap"
           ]
         },
         {
           "heroClass": "Priest",
           "position": {
             "column": 1,
+            "row": 5
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "diagonalMove",
+            "haste",
+            "blessedWater"
+          ]
+        }
+      ],
+      "monsters": [
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 1,
             "row": 3
+          },
+          "hp": 3,
+          "tokens": []
+        },
+        {
+          "kind": "rat",
+          "position": {
+            "column": 4,
+            "row": 5
+          },
+          "hp": 2,
+          "tokens": []
+        },
+        {
+          "kind": "rat",
+          "position": {
+            "column": 2,
+            "row": 4
+          },
+          "hp": 2,
+          "tokens": []
+        },
+        {
+          "kind": "imp",
+          "position": {
+            "column": 0,
+            "row": 5
+          },
+          "hp": 1,
+          "tokens": []
+        }
+      ],
+      "tiles": [
+        {
+          "position": {
+            "column": 4,
+            "row": 4
+          },
+          "tokens": [
+            {
+              "type": "sword",
+              "count": 1
+            },
+            {
+              "type": "radiance",
+              "count": 1
+            },
+            {
+              "type": "storm",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 4,
+            "row": 5
+          },
+          "tokens": [
+            {
+              "type": "storm",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 4
+          },
+          "tokens": [
+            {
+              "type": "darkness",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 1,
+            "row": 4
+          },
+          "tokens": [
+            {
+              "type": "earth",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 1,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 0,
+            "row": 4
           },
           "tokens": [
             {
@@ -45,27 +371,94 @@
             },
             {
               "type": "storm",
-              "count": 2
+              "count": 1
             }
-          ],
+          ]
+        },
+        {
+          "position": {
+            "column": 0,
+            "row": 5
+          },
+          "tokens": [
+            {
+              "type": "ice",
+              "count": 1
+            },
+            {
+              "type": "radiance",
+              "count": 4
+            },
+            {
+              "type": "fire",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "walls": [
+        {
+          "column": 0,
+          "row": 1
+        },
+        {
+          "column": 1,
+          "row": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "3",
+    "addedOn": "2026-11-30",
+    "solution": "Fighter Zap, Fighter Charge, Fighter Smite, Fighter Shadow Blade, Priest Bless, Fighter Move, Fighter Pound, Fighter Shield Bash, Fighter Wind Up, Fighter Sweep",
+    "level": {
+      "date": "2026-11-30",
+      "heroes": [
+        {
+          "heroClass": "Fighter",
+          "position": {
+            "column": 3,
+            "row": 3
+          },
+          "tokens": [],
           "statuses": [],
           "actions": [
-            "diagonalMove",
-            "haste"
+            "move",
+            "windUp",
+            "charge",
+            "sweep",
+            "shieldBash",
+            "smite",
+            "shadowBlade",
+            "pound",
+            "zap"
+          ]
+        },
+        {
+          "heroClass": "Priest",
+          "position": {
+            "column": 0,
+            "row": 3
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "bless"
           ]
         }
       ],
       "monsters": [
         {
-          "kind": "goblin",
+          "kind": "rat",
           "position": {
-            "column": 3,
-            "row": 2
+            "column": 2,
+            "row": 3
           },
-          "hp": 1,
+          "hp": 3,
           "tokens": [
             {
-              "type": "arrow",
+              "type": "shield",
               "count": 1
             }
           ]
@@ -73,34 +466,35 @@
         {
           "kind": "imp",
           "position": {
-            "column": 1,
+            "column": 2,
+            "row": 4
+          },
+          "hp": 3,
+          "tokens": []
+        },
+        {
+          "kind": "rat",
+          "position": {
+            "column": 0,
+            "row": 5
+          },
+          "hp": 3,
+          "tokens": []
+        },
+        {
+          "kind": "rat",
+          "position": {
+            "column": 0,
             "row": 4
           },
           "hp": 1,
-          "tokens": [
-            {
-              "type": "fire",
-              "count": 2
-            }
-          ]
+          "tokens": []
         }
       ],
       "tiles": [
         {
           "position": {
-            "column": 1,
-            "row": 2
-          },
-          "tokens": [
-            {
-              "type": "shield",
-              "count": 2
-            }
-          ]
-        },
-        {
-          "position": {
-            "column": 1,
+            "column": 3,
             "row": 3
           },
           "tokens": [
@@ -109,73 +503,178 @@
               "count": 1
             }
           ]
-        }
-      ],
-      "walls": [
+        },
         {
-          "column": 2,
-          "row": 5
-        }
-      ]
-    }
-  },
-  {
-    "id": "2",
-    "addedOn": "2026-11-27",
-    "solution": "Fighter Wind Up, Priest Move northwest, Fighter Charge north, Fighter Sweep",
-    "level": {
-      "date": "2026-11-27",
-      "heroes": [
-        {
-          "heroClass": "Fighter",
           "position": {
-            "column": 4,
+            "column": 2,
             "row": 3
+          },
+          "tokens": [
+            {
+              "type": "storm",
+              "count": 1
+            },
+            {
+              "type": "sword",
+              "count": 2
+            },
+            {
+              "type": "radiance",
+              "count": 2
+            },
+            {
+              "type": "darkness",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 1,
+            "row": 5
+          },
+          "tokens": [
+            {
+              "type": "earth",
+              "count": 1
+            },
+            {
+              "type": "shield",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 2,
+            "row": 4
           },
           "tokens": [
             {
               "type": "fire",
               "count": 1
             }
-          ],
-          "statuses": [],
-          "actions": [
-            "windUp",
-            "charge",
-            "sweep"
           ]
         },
+        {
+          "position": {
+            "column": 1,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "darkness",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "walls": [
+        {
+          "column": 1,
+          "row": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "4",
+    "addedOn": "2026-11-30",
+    "solution": "Priest Pray, Fighter Move, Fighter Stand Ground, Fighter Zap, Priest Move, Fighter Shadow Blade, Fighter Sweep, Priest Hallowed Ground, Fighter Pound, Fighter Sliding Shove",
+    "level": {
+      "date": "2026-11-30",
+      "heroes": [
         {
           "heroClass": "Priest",
           "position": {
             "column": 4,
-            "row": 2
+            "row": 4
           },
           "tokens": [],
           "statuses": [],
           "actions": [
-            "diagonalMove"
+            "diagonalMove",
+            "pray",
+            "hallowedGround"
+          ]
+        },
+        {
+          "heroClass": "Fighter",
+          "position": {
+            "column": 0,
+            "row": 1
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "move",
+            "standGround",
+            "sweep",
+            "shadowBlade",
+            "pound",
+            "slidingShove",
+            "zap"
           ]
         }
       ],
       "monsters": [
         {
+          "kind": "ogre",
+          "position": {
+            "column": 2,
+            "row": 2
+          },
+          "hp": 3,
+          "tokens": []
+        },
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 2,
+            "row": 4
+          },
+          "hp": 3,
+          "tokens": []
+        },
+        {
           "kind": "rat",
           "position": {
-            "column": 4,
-            "row": 0
+            "column": 3,
+            "row": 3
           },
-          "hp": 2,
+          "hp": 3,
+          "tokens": []
+        },
+        {
+          "kind": "rat",
+          "position": {
+            "column": 3,
+            "row": 4
+          },
+          "hp": 1,
+          "tokens": []
+        },
+        {
+          "kind": "rat",
+          "position": {
+            "column": 1,
+            "row": 3
+          },
+          "hp": 1,
           "tokens": []
         }
       ],
       "tiles": [
         {
           "position": {
-            "column": 4,
+            "column": 2,
             "row": 2
           },
           "tokens": [
+            {
+              "type": "storm",
+              "count": 1
+            },
             {
               "type": "sword",
               "count": 1
@@ -184,20 +683,267 @@
         },
         {
           "position": {
-            "column": 4,
-            "row": 0
+            "column": 2,
+            "row": 5
           },
           "tokens": [
             {
-              "type": "fire",
+              "type": "earth",
               "count": 1
             }
           ]
         },
         {
           "position": {
-            "column": 4,
+            "column": 2,
+            "row": 4
+          },
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 2,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "sword",
+              "count": 1
+            },
+            {
+              "type": "earth",
+              "count": 1
+            },
+            {
+              "type": "ice",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 2,
             "row": 1
+          },
+          "tokens": [
+            {
+              "type": "shield",
+              "count": 1
+            },
+            {
+              "type": "storm",
+              "count": 1
+            },
+            {
+              "type": "darkness",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "walls": [
+        {
+          "column": 0,
+          "row": 2
+        },
+        {
+          "column": 4,
+          "row": 3
+        },
+        {
+          "column": 4,
+          "row": 1
+        },
+        {
+          "column": 0,
+          "row": 5
+        },
+        {
+          "column": 0,
+          "row": 3
+        },
+        {
+          "column": 2,
+          "row": 0
+        },
+        {
+          "column": 4,
+          "row": 0
+        }
+      ]
+    }
+  },
+  {
+    "id": "5",
+    "addedOn": "2026-11-30",
+    "solution": "Fighter Move, Priest Bless, Fighter Smite, Priest Haste, Fighter Zap, Fighter Shadow Blade, Priest Hallowed Ground, Fighter Pound, Fighter Charge, Fighter Sweep",
+    "level": {
+      "date": "2026-11-30",
+      "heroes": [
+        {
+          "heroClass": "Fighter",
+          "position": {
+            "column": 1,
+            "row": 5
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "move",
+            "charge",
+            "sweep",
+            "smite",
+            "shadowBlade",
+            "pound",
+            "zap"
+          ]
+        },
+        {
+          "heroClass": "Priest",
+          "position": {
+            "column": 3,
+            "row": 5
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "bless",
+            "haste",
+            "hallowedGround"
+          ]
+        }
+      ],
+      "monsters": [
+        {
+          "kind": "imp",
+          "position": {
+            "column": 0,
+            "row": 4
+          },
+          "hp": 3,
+          "tokens": []
+        },
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 1,
+            "row": 3
+          },
+          "hp": 1,
+          "tokens": []
+        },
+        {
+          "kind": "rat",
+          "position": {
+            "column": 2,
+            "row": 5
+          },
+          "hp": 3,
+          "tokens": []
+        }
+      ],
+      "tiles": [
+        {
+          "position": {
+            "column": 3,
+            "row": 5
+          },
+          "tokens": [
+            {
+              "type": "storm",
+              "count": 1
+            },
+            {
+              "type": "radiance",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 0,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "earth",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 1,
+            "row": 5
+          },
+          "tokens": [
+            {
+              "type": "storm",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 0,
+            "row": 4
+          },
+          "tokens": [
+            {
+              "type": "fire",
+              "count": 1
+            },
+            {
+              "type": "sword",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 0,
+            "row": 5
+          },
+          "tokens": [
+            {
+              "type": "sword",
+              "count": 1
+            },
+            {
+              "type": "radiance",
+              "count": 3
+            },
+            {
+              "type": "storm",
+              "count": 1
+            },
+            {
+              "type": "darkness",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 4
+          },
+          "tokens": [
+            {
+              "type": "earth",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 1,
+            "row": 3
           },
           "tokens": [
             {
@@ -207,16 +953,7 @@
           ]
         }
       ],
-      "walls": [
-        {
-          "column": 2,
-          "row": 1
-        },
-        {
-          "column": 1,
-          "row": 5
-        }
-      ]
+      "walls": []
     }
   }
 ]

@@ -3,7 +3,7 @@ import type { ArchivedPuzzle } from "@/game/puzzles/archive";
 
 export type SolverReport = { passed: boolean; lines: string[] };
 
-export type GenerationRequest = { solution: string; base: Level; seconds: number; monsters: number };
+export type GenerationRequest = { solution: string; base: Level; seconds: number };
 
 export type GenerationResult = {
   level?: Level;
@@ -22,7 +22,6 @@ const GENERATE_URL = "/editor/generate/";
 const CHECK_URL = "/editor/check/";
 const ARCHIVE_URL = "/editor/archive/";
 const MAX_SECONDS = 120;
-const MAX_MONSTERS = 6;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -57,7 +56,6 @@ export function parseGenerationRequest(value: unknown): GenerationRequest {
     solution: textAt(record, "solution"),
     base: levelFromValue(record.base),
     seconds: wholeNumberAt(record, "seconds", MAX_SECONDS),
-    monsters: wholeNumberAt(record, "monsters", MAX_MONSTERS),
   };
 }
 

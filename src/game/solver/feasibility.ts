@@ -5,32 +5,43 @@ import { describeStep, directionName, type SequenceStep } from "./sequence";
 
 export type ActionAim = "self" | "line" | "diagonal" | "anyone";
 
-export type ActionTraits = { aim: ActionAim; attacks: boolean; needs: TokenType[] };
+export type ActionTraits = { aim: ActionAim; attacks: boolean; pushes: boolean; needs: TokenType[] };
 
 export const ACTION_TRAITS: Record<ActionId, ActionTraits> = {
-  move: { aim: "line", attacks: false, needs: [] },
-  diagonalMove: { aim: "diagonal", attacks: false, needs: [] },
-  pray: { aim: "self", attacks: false, needs: [] },
-  bless: { aim: "line", attacks: false, needs: [] },
-  haste: { aim: "anyone", attacks: false, needs: ["storm"] },
-  ward: { aim: "anyone", attacks: false, needs: ["shield"] },
-  holyFire: { aim: "line", attacks: false, needs: ["fire"] },
-  blessedWater: { aim: "line", attacks: false, needs: ["ice", "radiance"] },
-  hallowedGround: { aim: "line", attacks: false, needs: ["earth"] },
-  windUp: { aim: "self", attacks: false, needs: [] },
-  elementalBlade: { aim: "self", attacks: false, needs: ["earth", "ice", "fire", "storm"] },
-  charge: { aim: "line", attacks: true, needs: [] },
-  guard: { aim: "self", attacks: false, needs: ["shield"] },
-  standGround: { aim: "self", attacks: false, needs: ["shield"] },
-  smite: { aim: "self", attacks: false, needs: ["radiance"] },
-  flamingSlash: { aim: "self", attacks: false, needs: ["fire"] },
-  sweep: { aim: "self", attacks: true, needs: [] },
-  shieldBash: { aim: "line", attacks: false, needs: [] },
-  shadowBlade: { aim: "line", attacks: true, needs: [] },
-  pound: { aim: "line", attacks: true, needs: [] },
-  slidingShove: { aim: "line", attacks: false, needs: ["ice"] },
-  zap: { aim: "line", attacks: true, needs: ["storm"] },
+  move: { aim: "line", attacks: false, pushes: false, needs: [] },
+  diagonalMove: { aim: "diagonal", attacks: false, pushes: false, needs: [] },
+  pray: { aim: "self", attacks: false, pushes: false, needs: [] },
+  bless: { aim: "line", attacks: false, pushes: false, needs: [] },
+  haste: { aim: "anyone", attacks: false, pushes: false, needs: ["storm"] },
+  ward: { aim: "anyone", attacks: false, pushes: false, needs: ["shield"] },
+  holyFire: { aim: "line", attacks: false, pushes: false, needs: ["fire"] },
+  blessedWater: { aim: "line", attacks: false, pushes: false, needs: ["ice", "radiance"] },
+  hallowedGround: { aim: "line", attacks: false, pushes: false, needs: ["earth"] },
+  windUp: { aim: "self", attacks: false, pushes: false, needs: [] },
+  elementalBlade: { aim: "self", attacks: false, pushes: false, needs: ["earth", "ice", "fire", "storm"] },
+  charge: { aim: "line", attacks: true, pushes: true, needs: [] },
+  guard: { aim: "self", attacks: false, pushes: false, needs: ["shield"] },
+  standGround: { aim: "self", attacks: false, pushes: false, needs: ["shield"] },
+  smite: { aim: "self", attacks: false, pushes: false, needs: ["radiance"] },
+  flamingSlash: { aim: "self", attacks: false, pushes: false, needs: ["fire"] },
+  sweep: { aim: "self", attacks: true, pushes: false, needs: [] },
+  shieldBash: { aim: "line", attacks: false, pushes: true, needs: [] },
+  shadowBlade: { aim: "line", attacks: true, pushes: false, needs: [] },
+  pound: { aim: "line", attacks: true, pushes: true, needs: [] },
+  slidingShove: { aim: "line", attacks: false, pushes: true, needs: ["ice"] },
+  zap: { aim: "line", attacks: true, pushes: false, needs: ["storm"] },
 };
+
+export const DISARMING_ACTIONS: ReadonlySet<ActionId> = new Set([
+  "blessedWater",
+  "standGround",
+  "charge",
+  "shieldBash",
+  "pound",
+  "slidingShove",
+]);
+
+export const DEFENSIVE_ACTIONS: ReadonlySet<ActionId> = new Set(["guard", "standGround", "ward"]);
 
 export const AIM_DIRECTIONS: Record<ActionAim, Position[]> = {
   self: [],

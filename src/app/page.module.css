@@ -13,3 +13,26 @@
   font-weight: 600;
   letter-spacing: -0.5px;
 }
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.title {
+  white-space: nowrap;
+}
+
+.archiveButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--muted);
+  border-radius: 13px;
+  color: inherit;
+  font-size: 13px;
+  text-decoration: none;
+}

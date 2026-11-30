@@ -138,7 +138,6 @@ export function GenerateWorkspace({
 }: GenerateWorkspaceProps) {
   const [stepCount, setStepCount] = useState(4);
   const [seconds, setSeconds] = useState(20);
-  const [monsters, setMonsters] = useState(3);
   const [keepsBoard, setKeepsBoard] = useState(false);
   const [busy, setBusy] = useState<string>();
 
@@ -181,7 +180,7 @@ export function GenerateWorkspace({
   const generate = () =>
     run(`Generating a board (up to ${seconds}s)…`, async () => {
       const base = keepsBoard ? level : emptyLevel(level.date);
-      const result = await generateBoard({ solution, base, seconds, monsters });
+      const result = await generateBoard({ solution, base, seconds });
       if (result.level) {
         onLevelGenerated(result.level);
         onNotice("info", `Board found after ${result.attempts} attempts (seed ${result.seed}).`);
@@ -263,17 +262,6 @@ export function GenerateWorkspace({
                 max={120}
                 value={seconds}
                 onChange={(event) => setSeconds(Number(event.target.value))}
-              />
-            </label>
-            <label className={styles.field}>
-              Monsters
-              <input
-                type="number"
-                className={styles.numberInput}
-                min={1}
-                max={6}
-                value={monsters}
-                onChange={(event) => setMonsters(Number(event.target.value))}
               />
             </label>
             <label className={styles.checkRow}>

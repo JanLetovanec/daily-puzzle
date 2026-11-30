@@ -8,16 +8,16 @@ const SHOWN_REJECTIONS = 5;
 
 export async function POST(request: Request) {
   try {
-    const { solution, base, seconds, monsters } = parseGenerationRequest(await request.json());
+    const { solution, base, seconds } = parseGenerationRequest(await request.json());
     const steps = parseSequence(solution);
     const seed = Math.floor(Math.random() * 2 ** 31);
-    const filled = fillLevel(steps, fillOptionsFor(base, seed, seconds * 1000, monsters));
-    const verification = filled.level && verifySolution(filled.level, steps);
+    const filled = fillLevel(steps, fillOptionsFor(base, seed, seconds * 1000));
+    const verification = filled.level && verifySolution(filled.level, filled.steps);
     const result: GenerationResult = {
       level: filled.level,
       seed,
       attempts: filled.attempts,
-      report: verification && { passed: verification.passed, lines: verificationReport(verification, steps) },
+      report: verification && { passed: verification.passed, lines: verificationReport(verification, filled.steps) },
       problems: filled.problems,
       rejections: commonestRejections(filled).slice(0, SHOWN_REJECTIONS),
     };

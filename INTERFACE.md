@@ -27,7 +27,7 @@ Presentation and interaction decisions. Game mechanics live in `DESIGN.md`.
 
 ## Layout
 
-- Header row: title on the left, Undo and Reset on the right.
+- Header row: title on the left with an Archive button beneath it, Undo and Reset on the right.
 - The board has a fixed size (full width, capped); it never resizes.
 - The panel takes the remaining height and scrolls when its content is too long.
 

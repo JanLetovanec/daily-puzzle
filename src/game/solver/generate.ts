@@ -11,11 +11,14 @@ export type GenerateOptions = {
   count: number;
   seed: number;
   maxAttempts: number;
+  withDirections?: boolean;
 };
 
 export type Generated = { sequences: SequenceStep[][]; attempts: number };
 
 const AIMS_WITH_A_DIRECTION = new Set(["line", "diagonal"]);
+const PADDING_ATTEMPTS = 200;
+const INSERTION_ATTEMPTS = 20;
 
 function aimed(random: Random, step: SequenceStep): SequenceStep {
   const { aim } = ACTION_TRAITS[step.actionId];
@@ -23,17 +26,44 @@ function aimed(random: Random, step: SequenceStep): SequenceStep {
   return direction ? { ...step, direction } : step;
 }
 
+function withDirectionsIfAsked(random: Random, steps: SequenceStep[], { withDirections }: GenerateOptions) {
+  return withDirections ? steps.map((step) => aimed(random, step)) : steps;
+}
+
+function canMoveMonsters({ actionId }: SequenceStep) {
+  return ACTION_TRAITS[actionId].pushes;
+}
+
+function canFinish({ actionId }: SequenceStep) {
+  return ACTION_TRAITS[actionId].attacks || ACTION_TRAITS[actionId].pushes;
+}
+
+function suitsHallowedGround(steps: SequenceStep[]) {
+  const hallowedAt = steps.findIndex(({ actionId }) => actionId === "hallowedGround");
+  const last = steps.at(-1);
+  return hallowedAt === -1 || (steps.slice(hallowedAt + 1).some(canMoveMonsters) && last !== undefined && canFinish(last));
+}
+
 function isSameAction(first: SequenceStep, second: SequenceStep) {
   return first.heroClass === second.heroClass && first.actionId === second.actionId;
 }
 
-function randomSequence(random: Random, { minSteps, maxSteps, heroClasses, mustUse }: GenerateOptions) {
-  const length = Math.max(mustUse.length, between(random, minSteps, maxSteps));
-  const pool = heroClasses
+function unusedActions(heroClasses: HeroClass[], used: SequenceStep[]): SequenceStep[] {
+  return heroClasses
     .flatMap((heroClass) => HERO_TEMPLATES[heroClass].actions.map(({ id }) => ({ heroClass, actionId: id })))
-    .filter((candidate) => !mustUse.some((must) => isSameAction(must, candidate)));
+    .filter((candidate) => !used.some((step) => isSameAction(step, candidate)));
+}
+
+function isSound(steps: SequenceStep[]) {
+  return sequenceProblems(steps).length === 0 && suitsHallowedGround(steps);
+}
+
+function randomSequence(random: Random, options: GenerateOptions) {
+  const { minSteps, maxSteps, heroClasses, mustUse } = options;
+  const length = Math.max(mustUse.length, between(random, minSteps, maxSteps));
+  const pool = unusedActions(heroClasses, mustUse);
   const extras = shuffled(random, pool).slice(0, length - mustUse.length);
-  return shuffled(random, [...mustUse, ...extras]).map((step) => aimed(random, step));
+  return withDirectionsIfAsked(random, shuffled(random, [...mustUse, ...extras]), options);
 }
 
 export function generateSequences(options: GenerateOptions): Generated {
@@ -45,10 +75,47 @@ export function generateSequences(options: GenerateOptions): Generated {
     attempts++;
     const sequence = randomSequence(random, options);
     const key = describeSequence(sequence);
-    if (!seen.has(key) && sequenceProblems(sequence).length === 0) {
+    if (!seen.has(key) && isSound(sequence)) {
       seen.add(key);
       sequences.push(sequence);
     }
   }
   return { sequences, attempts };
+}
+
+export function paddedSequence(random: Random, steps: SequenceStep[], length: number, heroClasses: HeroClass[]) {
+  const pool = unusedActions(heroClasses, steps);
+  if (pool.length < length - steps.length) {
+    return undefined;
+  }
+  for (let attempt = 0; attempt < PADDING_ATTEMPTS; attempt++) {
+    const extras = shuffled(random, pool).slice(0, length - steps.length);
+    const padded = extras.reduce((sequence, extra) => {
+      const at = between(random, 0, sequence.length);
+      return [...sequence.slice(0, at), extra, ...sequence.slice(at)];
+    }, steps);
+    if (isSound(padded)) {
+      return padded;
+    }
+  }
+  return undefined;
+}
+
+export function withStepInserted(
+  random: Random,
+  steps: SequenceStep[],
+  heroClasses: HeroClass[],
+  isWanted: (step: SequenceStep) => boolean,
+  latestIndex: number,
+) {
+  for (const extra of shuffled(random, unusedActions(heroClasses, steps).filter(isWanted))) {
+    for (let attempt = 0; attempt < INSERTION_ATTEMPTS; attempt++) {
+      const at = between(random, 0, latestIndex);
+      const inserted = [...steps.slice(0, at), extra, ...steps.slice(at)];
+      if (isSound(inserted)) {
+        return inserted;
+      }
+    }
+  }
+  return undefined;
 }
