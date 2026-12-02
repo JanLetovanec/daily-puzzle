@@ -1,4 +1,4 @@
-import { HERO_TEMPLATES, type HeroClass } from "../heroes";
+import { HERO_TEMPLATES, type ActionId, type HeroClass } from "../heroes";
 import { ACTION_TRAITS, AIM_DIRECTIONS, benefitsFrom, sequenceProblems } from "./feasibility";
 import { between, mulberry32, pick, shuffled, type Random } from "./random";
 import { describeSequence, heroesIn, type SequenceStep } from "./sequence";
@@ -21,6 +21,8 @@ const PADDING_ATTEMPTS = 200;
 const INSERTION_ATTEMPTS = 20;
 const SMALLEST_PARTY = 2;
 const LARGEST_PARTY = 3;
+const PAIRED_HEROES: ReadonlySet<HeroClass> = new Set(["Priest"]);
+const FIRST_REPEAT_AFTER_HASTE: ActionId = "smite";
 
 function aimed(random: Random, step: SequenceStep): SequenceStep {
   const { aim } = ACTION_TRAITS[step.actionId];
@@ -56,6 +58,65 @@ function unusedActions(heroClasses: HeroClass[], used: SequenceStep[]): Sequence
     .filter((candidate) => !used.some((step) => isSameAction(step, candidate)));
 }
 
+const EVERY_ACTION = unusedActions(Object.keys(HERO_TEMPLATES) as HeroClass[], []);
+
+function needsPartner(step: SequenceStep) {
+  return (
+    PAIRED_HEROES.has(step.heroClass) &&
+    (step.actionId === "haste" || EVERY_ACTION.some((other) => benefitsFrom(step, other)))
+  );
+}
+
+function partnerIndex(steps: SequenceStep[], supportIndex: number) {
+  const support = steps[supportIndex];
+  const earlier = steps.slice(0, supportIndex);
+  const isPartner = (step: SequenceStep) =>
+    support.actionId === "haste" ? earlier.some((original) => isSameAction(original, step)) : benefitsFrom(support, step);
+  return steps.findIndex((step, at) => at > supportIndex && isPartner(step));
+}
+
+function partnerFor(random: Random, steps: SequenceStep[], supportIndex: number, heroClasses: HeroClass[]) {
+  const candidates = beneficiariesOf(steps, supportIndex, heroClasses);
+  const favourites =
+    steps[supportIndex].actionId === "haste"
+      ? candidates.filter(({ actionId }) => actionId === FIRST_REPEAT_AFTER_HASTE)
+      : [];
+  return pick(random, favourites) ?? pick(random, candidates);
+}
+
+function isReplaceable(steps: SequenceStep[], at: number, kept: SequenceStep[]) {
+  const step = steps[at];
+  return (
+    !kept.includes(step) &&
+    !needsPartner(step) &&
+    steps.some((other, index) => index !== at && other.heroClass === step.heroClass)
+  );
+}
+
+function withPartners(random: Random, steps: SequenceStep[], heroClasses: HeroClass[], kept: SequenceStep[]) {
+  const partners = new Set<number>();
+  let paired = steps;
+  for (let index = 0; index < paired.length; index++) {
+    if (!needsPartner(paired[index])) {
+      continue;
+    }
+    const found = partnerIndex(paired, index);
+    if (found !== -1) {
+      partners.add(found);
+      continue;
+    }
+    const partner = partnerFor(random, paired, index, heroClasses);
+    const slots = [...paired.keys()].filter((at) => at > index && !partners.has(at) && isReplaceable(paired, at, kept));
+    const slot = pick(random, slots);
+    if (!partner || slot === undefined) {
+      return undefined;
+    }
+    paired = paired.map((step, at) => (at === slot ? partner : step));
+    partners.add(slot);
+  }
+  return paired;
+}
+
 function isSound(steps: SequenceStep[]) {
   return sequenceProblems(steps).length === 0 && suitsHallowedGround(steps);
 }
@@ -76,7 +137,8 @@ function randomSequence(random: Random, options: GenerateOptions) {
     .flatMap((heroClass) => pick(random, unusedActions([heroClass], mustUse)) ?? []);
   const chosen = [...mustUse, ...firstSteps];
   const extras = shuffled(random, unusedActions(party, chosen)).slice(0, length - chosen.length);
-  return withDirectionsIfAsked(random, shuffled(random, [...chosen, ...extras]), options);
+  const paired = withPartners(random, shuffled(random, [...chosen, ...extras]), party, mustUse);
+  return paired && withDirectionsIfAsked(random, paired, options);
 }
 
 export function generateSequences(options: GenerateOptions): Generated {
@@ -87,6 +149,9 @@ export function generateSequences(options: GenerateOptions): Generated {
   while (sequences.length < options.count && attempts < options.maxAttempts) {
     attempts++;
     const sequence = randomSequence(random, options);
+    if (!sequence) {
+      continue;
+    }
     const key = describeSequence(sequence);
     if (!seen.has(key) && isSound(sequence)) {
       seen.add(key);

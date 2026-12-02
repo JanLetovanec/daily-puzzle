@@ -211,6 +211,46 @@ describe("generateSequences", () => {
     expect(new Set(sequences.map((steps) => heroesIn(steps).length))).toEqual(new Set([2, 3]));
   });
 
+  it("follows each Priest step that makes something with a step that uses it", () => {
+    // Act
+    const { sequences } = generateSequences({ ...options, minSteps: 10, maxSteps: 10, count: 20 });
+
+    // Assert
+    const makers = ["pray", "bless", "holyFire", "hallowedGround", "haste"];
+    const isPaired = (steps: SequenceStep[], index: number) => {
+      const support = steps[index];
+      const earlier = steps.slice(0, index);
+      return steps
+        .slice(index + 1)
+        .some((step) =>
+          support.actionId === "haste"
+            ? earlier.some(({ heroClass, actionId }) => heroClass === step.heroClass && actionId === step.actionId)
+            : benefitsFrom(support, step),
+        );
+    };
+    const pairings = sequences.flatMap((steps) =>
+      steps.flatMap((step, index) => (makers.includes(step.actionId) ? [isPaired(steps, index)] : [])),
+    );
+    expect(pairings.length).toBeGreaterThan(0);
+    expect(pairings.every(Boolean)).toBe(true);
+  });
+
+  it("repeats an earlier Smite after a Haste", () => {
+    // Arrange
+    const mustUse = parseSequence("Fighter smite, Priest haste");
+
+    // Act
+    const { sequences } = generateSequences({ ...options, minSteps: 6, maxSteps: 6, mustUse, count: 10 });
+
+    // Assert
+    const smiteFirst = sequences.filter(
+      (steps) =>
+        steps.findIndex(({ actionId }) => actionId === "smite") < steps.findIndex(({ actionId }) => actionId === "haste"),
+    );
+    expect(smiteFirst.length).toBeGreaterThan(0);
+    expect(smiteFirst.every((steps) => steps.filter(({ actionId }) => actionId === "smite").length === 2)).toBe(true);
+  });
+
   it("only uses the allowed heroes", () => {
     // Act
     const { sequences } = generateSequences({ ...options, heroClasses: ["Fighter"] });

@@ -114,6 +114,20 @@ export function stepMoves(state: PuzzleState, { heroClass, actionId, direction }
     .flatMap((target) => movesOnto(state, hero, actionId, target));
 }
 
+function refreshesALaterRepeat(state: PuzzleState, steps: SequenceStep[], index: number, { target, choice }: Move) {
+  const refreshed = state.heroes.find(({ position }) => samePosition(position, target));
+  const nextHaste = steps.findIndex(({ actionId }, at) => at > index && actionId === "haste");
+  return steps
+    .slice(index + 1, nextHaste === -1 ? undefined : nextHaste)
+    .some(({ heroClass, actionId }) => heroClass === refreshed?.heroClass && actionId === choice);
+}
+
+export function sequenceMoves(state: PuzzleState, steps: SequenceStep[], index: number): Move[] {
+  const moves = stepMoves(state, steps[index]);
+  const refreshing = moves.filter((move) => refreshesALaterRepeat(state, steps, index, move));
+  return refreshing.length > 0 ? refreshing : moves;
+}
+
 export function playedAsStep(state: PuzzleState, { heroClass, actionId, direction }: SequenceStep, move: Move) {
   const hero = state.heroes.find((candidate) => candidate.id === move.heroId);
   const isAsStep =

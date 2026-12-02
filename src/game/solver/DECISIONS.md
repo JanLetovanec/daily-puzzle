@@ -12,6 +12,12 @@
   out of every action nearly always used every hero. Some parties fail the generator checks more often: of 1000
   ten-step sequences over all three heroes, 533 use all three, 265 Fighter + Rogue, 158 Fighter + Priest and 44
   Priest + Rogue (only Backstab and Flank can finish, and neither can push after Hallowed Ground).
+- Priest steps come paired (2026-12-02): a generated Pray, Bless or Holy Fire is followed by a step that uses Radiance,
+  Hallowed Ground by a push, and Haste by a repeat of an earlier step: Smite when Smite comes before it (Smite, Haste,
+  Smite again uses more of the Priest's kit), else any. The partner replaces a later random step, so the length stays.
+  Only generation pairs; padding and swaps while filling leave it to the board.
+- Haste does not name what it refreshes: while filling, it refreshes an action a later step (before the next Haste)
+  repeats, if there is one. Before, a random refresh often left the repeat "already used".
 - Within the party, steps are picked from all actions alike, so puzzles lean Fighter (14 actions against the Priest's 8).
   An even split per hero (5 + 5 of 10, also when padding) found 0/72: the Priest cannot attack and 7 of its 8 actions
   are support, and five support steps that all matter are too much for the filler. The 15 found without it had 1-4
@@ -150,6 +156,17 @@ Next:
   placed token is cancelled by its opposite that another step relies on (Earth and Storm, Sword and Shield), or Wind
   Up's Swords cancel the Fighter's Shields. Also check "it was already used" (5, new): likely a Haste refreshing a
   different action than the repeat after it needs. Shields may get their own "save me" step later.
+  Fighter + Priest diagnosis (2026-12-02, 52 ten-step sequences, 60s each): 1 hit. The Priest's steps are not what
+  fails; they are rarely dropped (Bless, Pray, Haste always kept). The Fighter's steps fail: no target (Shadow Blade,
+  Stand Ground, Smite, Guard), cannot pay, or already used. Every sequence whose commonest failure is "cannot pay"
+  also holds a step that uses or makes the opposite token: Pound's Earth against Haste's or Zap's Storm (7 of 7),
+  Sword against Guard, Stand Ground, Shield Bash or Ward, Darkness against the Priest's Radiance. Haste is in 44 of
+  the 52 final sequences, 22 of them added by the filler's own fixes (a finisher or a disarming step repeated after
+  Haste). It needs Storm on the hasted hero and often refreshes a different action than the repeat needs. Sequences
+  grew from 10 to 12.3 steps on average.
+  With Priest steps paired and Haste refreshing what a later step repeats: 11/52 on the same seeds (the pairing changes
+  the sequences); the two changes are not separated. Priest steps in the hits: Haste 7, Hallowed Ground 6, Pray 4,
+  Ward 3, Bless 2, Holy Fire 1, Blessed Water 0. "Haste has no target" is now the commonest single failure.
 - Shadow Blade (now the commonest failure). It costs Darkness, which the Priest's Radiance (Pray, Bless, Hallowed
   Ground, all common) cancels, and needs a free tile behind the target. Options: (a) cheap: never add Shadow Blade
   when reshaping (covers 12 of 31); (b) a Shadow Blade board setup like the Hallowed Ground one (monster next to the

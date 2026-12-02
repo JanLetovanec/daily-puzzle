@@ -52,7 +52,7 @@ import {
   type Setup,
 } from "./patterns";
 import { mulberry32, pick, shuffled } from "./random";
-import { describeStep, playedAsStep, stepMoves, whyStepIsStuck, type SequenceStep } from "./sequence";
+import { describeStep, playedAsStep, sequenceMoves, stepMoves, whyStepIsStuck, type SequenceStep } from "./sequence";
 import { checkKit, checkSequence, endOfSequence, lineWithoutStep, type ActionRef, type SequenceRun } from "./verify";
 
 export type FillOptions = {
@@ -122,9 +122,9 @@ function playRandomly(search: Search, start: PuzzleState, preferred: (Move | und
   const { steps } = search;
   const line: Move[] = [];
   let state = start;
-  for (const [index, sequenceStep] of steps.entries()) {
+  for (const index of steps.keys()) {
     const ended = endOfSequence(state, line.length, steps.length);
-    const moves = ended ? [] : stepMoves(state, sequenceStep);
+    const moves = ended ? [] : sequenceMoves(state, steps, index);
     const kept = preferred.at(index);
     const move = (kept && moves.find((candidate) => sameMove(candidate, kept))) ?? pick(search.edits.random, moves);
     if (ended || !move) {
