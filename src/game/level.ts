@@ -1,10 +1,10 @@
-import { isOnBoard, samePosition, type Position } from "./board";
+import { mixedTokens, settledTokens } from "./alchemy";
+import { allPositions, isOnBoard, samePosition, type Position } from "./board";
 import { HERO_TEMPLATES, type ActionId, type HeroClass } from "./heroes";
 import { MAX_MONSTER_HP, MONSTER_TEMPLATES, type MonsterKind } from "./monsters";
 import { setTileTokens, tokensOnTile, type PuzzleState, type TileTokens } from "./puzzle";
-import { HERO_STATUS_IDS, endStatusesWithoutTokens, tokenNeededFor, type StatusId } from "./statuses";
-import { TERMS } from "./terms";
-import { TOKEN_INFO, addCount, countOf, type Token, type TokenType } from "./tokens";
+import { HERO_STATUS_IDS, endStatusesWithoutTokens, type StatusId } from "./statuses";
+import { OPPOSING_PAIRS, TOKEN_INFO, addCount, type Token, type TokenType } from "./tokens";
 
 export type PlacedHero = {
   heroClass: HeroClass;
@@ -182,16 +182,39 @@ export function changeMonsterHp(level: Level, position: Position, amount: number
   return { ...level, monsters: level.monsters.map(change) };
 }
 
-function disarmedMonsterProblems(level: Level): string[] {
-  return level.monsters.flatMap(({ kind, position, tokens }) => {
-    const { name, gimmick } = MONSTER_TEMPLATES[kind];
-    const token = tokenNeededFor(gimmick);
-    if (token === undefined || countOf(tokens, token) + countOf(tokensOnTile(level, position), token) > 0) {
-      return [];
-    }
-    const where = `${position.column},${position.row}`;
-    return [`${name} at ${where} needs ${TOKEN_INFO[token].name}, or ${TERMS[gimmick].name} ends at once.`];
-  });
+function unitTokensAt(level: Level, position: Position) {
+  return (heroAt(level, position) ?? placedMonsterAt(level, position))?.tokens ?? [];
+}
+
+function clashesAt(level: Level, position: Position) {
+  const together = [...tokensOnTile(level, position), ...unitTokensAt(level, position)];
+  const isThere = (type: TokenType) => together.some((token) => token.type === type);
+  return OPPOSING_PAIRS.filter(([first, second]) => isThere(first) && isThere(second));
+}
+
+function settledAt(level: Level, position: Position): Level {
+  const settled = mixedTokens(settledTokens(unitTokensAt(level, position)), settledTokens(tokensOnTile(level, position)));
+  const withSettledTokens = <Placed extends PlacedHero | PlacedMonster>(placed: Placed) =>
+    samePosition(placed.position, position) ? { ...placed, tokens: settled.unitTokens } : placed;
+  const units = { ...level, heroes: level.heroes.map(withSettledTokens), monsters: level.monsters.map(withSettledTokens) };
+  return setTileTokens(units, position, settled.tileTokens);
+}
+
+export function settledLevel(level: Level): Level {
+  return [...level.tiles, ...level.heroes, ...level.monsters].reduce(
+    (settled, { position }) => (clashesAt(settled, position).length > 0 ? settledAt(settled, position) : settled),
+    level,
+  );
+}
+
+function alchemyProblems(level: Level): string[] {
+  return allPositions().flatMap((position) =>
+    clashesAt(level, position).map(
+      ([first, second]) =>
+        `${TOKEN_INFO[first].name} and ${TOKEN_INFO[second].name} at ${position.column},${position.row} ` +
+        "would cancel out at the start.",
+    ),
+  );
 }
 
 export function levelProblems(level: Level): string[] {
@@ -199,7 +222,7 @@ export function levelProblems(level: Level): string[] {
     ...(DATE_FORMAT.test(level.date) ? [] : ["Pick a date."]),
     ...(level.heroes.length === 0 ? ["Place at least one hero."] : []),
     ...(level.monsters.length === 0 ? ["Place at least one monster."] : []),
-    ...disarmedMonsterProblems(level),
+    ...alchemyProblems(level),
   ];
 }
 

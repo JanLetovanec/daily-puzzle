@@ -4,7 +4,7 @@ import { MONSTER_TEMPLATES } from "../monsters";
 import { tokensOnTile } from "../puzzle";
 import { tokenNeededFor } from "../statuses";
 import { aLevel, aPlacedHero, aPlacedMonster, aTile, at, counts } from "../testing/testFactory";
-import { withHeroTokens, withMonsterAt, withMonsterMoved, type Edits } from "./boardEdits";
+import { withHeroTokens, withMonsterAt, withMonsterMoved, withoutGimmick, type Edits } from "./boardEdits";
 import { mulberry32 } from "./random";
 
 function editsFor(seed: number): Edits {
@@ -39,6 +39,21 @@ describe("withMonsterMoved", () => {
     // Assert
     expect(counts(tokensOnTile(moved, at(1, 1)))).toEqual({ fire: 1 });
     expect(counts(tokensOnTile(moved, at(1, 2)))).toEqual({ arrow: 2 });
+  });
+});
+
+describe("withoutGimmick", () => {
+  it("removes the gimmick's token from the monster and its tile, keeping other tokens", () => {
+    // Arrange
+    const ogre = aPlacedMonster("ogre", at(1, 1), { sword: 1 });
+    const level = aLevel({ monsters: [ogre], tiles: [aTile(at(1, 1), { sword: 2, fire: 1 })] });
+
+    // Act
+    const disarmed = withoutGimmick(level, ogre);
+
+    // Assert
+    expect(counts(tokensOnTile(disarmed, at(1, 1)))).toEqual({ fire: 1 });
+    expect(placedMonsterAt(disarmed, at(1, 1))?.tokens).toEqual([]);
   });
 });
 

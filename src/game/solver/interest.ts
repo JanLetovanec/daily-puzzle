@@ -1,7 +1,7 @@
 import { performActionSteps } from "../actions";
 import { samePosition, type Position } from "../board";
 import { puzzleFromLevel, type Level } from "../level";
-import { MONSTER_TEMPLATES } from "../monsters";
+import { isArmed } from "../monsters";
 import { tokensOnTile, type PuzzleState } from "../puzzle";
 import { OPPOSING_PAIRS, countOf, type Token, type TokenType } from "../tokens";
 import type { Move } from "./moves";
@@ -58,10 +58,10 @@ function floorTokensUsed(start: PuzzleState, end: PuzzleState) {
 
 function gimmicksDisarmed(states: PuzzleState[]) {
   const [start] = states;
-  return start.monsters.filter(({ id, kind }) =>
+  return start.monsters.filter(isArmed).filter(({ id }) =>
     states.some((state) => {
       const monster = state.monsters.find((candidate) => candidate.id === id);
-      return monster !== undefined && !monster.statuses.includes(MONSTER_TEMPLATES[kind].gimmick);
+      return monster !== undefined && !isArmed(monster);
     }),
   ).length;
 }

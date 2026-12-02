@@ -10,6 +10,7 @@ import {
   parseLevel,
   placePiece,
   puzzleFromLevel,
+  settledLevel,
   toggleHeroAction,
   toggleHeroStatus,
 } from "./level";
@@ -174,7 +175,25 @@ describe("levelProblems", () => {
     expect(problems).toEqual(["Place at least one hero.", "Place at least one monster."]);
   });
 
-  it("asks for the token a monster's gimmick needs", () => {
+  it("refuses opposing tokens that would cancel out at the start, on a tile or between a unit and its tile", () => {
+    // Arrange
+    const level = aLevel({
+      heroes: [aPlacedHero("Fighter", at(0, 0), { shield: 1 })],
+      monsters: [aPlacedMonster("rat", at(2, 2))],
+      tiles: [aTile(at(0, 0), { sword: 1 }), aTile(at(3, 3), { fire: 2, ice: 1 })],
+    });
+
+    // Act
+    const problems = levelProblems(level);
+
+    // Assert
+    expect(problems).toEqual([
+      "Shield and Sword at 0,0 would cancel out at the start.",
+      "Fire and Ice at 3,3 would cancel out at the start.",
+    ]);
+  });
+
+  it("accepts a monster without the token its gimmick needs", () => {
     // Arrange
     const level = aLevel({
       heroes: [aPlacedHero("Fighter", at(0, 0))],
@@ -185,7 +204,7 @@ describe("levelProblems", () => {
     const problems = levelProblems(level);
 
     // Assert
-    expect(problems).toEqual(["Goblin at 2,2 needs Arrow, or Overwatch ends at once."]);
+    expect(problems).toEqual([]);
   });
 
   it("accepts the gimmick's token on the monster's tile or a gimmick needing none", () => {
@@ -201,6 +220,38 @@ describe("levelProblems", () => {
 
     // Assert
     expect(problems).toEqual([]);
+  });
+});
+
+describe("settledLevel", () => {
+  it("cancels opposing tokens on a tile, on a unit and between a unit and its tile", () => {
+    // Arrange
+    const level = aLevel({
+      heroes: [aPlacedHero("Fighter", at(0, 0), { radiance: 2, darkness: 1, shield: 1 })],
+      tiles: [aTile(at(0, 0), { sword: 2 }), aTile(at(3, 3), { fire: 1, ice: 1 })],
+    });
+
+    // Act
+    const settled = settledLevel(level);
+
+    // Assert
+    expect(counts(heroAt(settled, at(0, 0))?.tokens ?? [])).toEqual({ radiance: 1 });
+    expect(counts(tokensOnTile(settled, at(0, 0)))).toEqual({ sword: 1 });
+    expect(tokensOnTile(settled, at(3, 3))).toEqual([]);
+  });
+
+  it("returns the same board when nothing would cancel out", () => {
+    // Arrange
+    const level = aLevel({
+      heroes: [aPlacedHero("Fighter", at(0, 0), { shield: 1 })],
+      tiles: [aTile(at(0, 0), { earth: 1 }), aTile(at(3, 3), { fire: 1 })],
+    });
+
+    // Act
+    const settled = settledLevel(level);
+
+    // Assert
+    expect(settled).toBe(level);
   });
 });
 

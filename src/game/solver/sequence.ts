@@ -1,8 +1,9 @@
-import { actionAvailability, actionTargets } from "../actions";
+import { ACTION_RULES, actionAvailability, actionTargets } from "../actions";
 import { samePosition, step, type Position } from "../board";
 import { HERO_TEMPLATES, type ActionId, type HeroClass } from "../heroes";
 import type { PuzzleState } from "../puzzle";
-import { actionName, movesOnto, type Move } from "./moves";
+import { TOKEN_INFO } from "../tokens";
+import { actionName, movesOnto, tryMove, type Move } from "./moves";
 
 export type SequenceStep = { heroClass: HeroClass; actionId: ActionId; direction?: Position };
 
@@ -109,6 +110,16 @@ export function stepMoves(state: PuzzleState, { heroClass, actionId, direction }
     .flatMap((target) => movesOnto(state, hero, actionId, target));
 }
 
+export function playedAsStep(state: PuzzleState, { heroClass, actionId, direction }: SequenceStep, move: Move) {
+  const hero = state.heroes.find((candidate) => candidate.id === move.heroId);
+  const isAsStep =
+    hero?.heroClass === heroClass &&
+    move.actionId === actionId &&
+    hero.actions.some(({ id }) => id === actionId) &&
+    (!direction || isInDirection(hero.position, move.target, direction));
+  return isAsStep ? tryMove(state, move) : undefined;
+}
+
 export function whyStepIsStuck(state: PuzzleState, sequenceStep: SequenceStep) {
   const { heroClass, actionId, direction } = sequenceStep;
   const hero = state.heroes.find((candidate) => candidate.heroClass === heroClass);
@@ -118,11 +129,12 @@ export function whyStepIsStuck(state: PuzzleState, sequenceStep: SequenceStep) {
   if (!hero.actions.some(({ id }) => id === actionId)) {
     return `the ${heroClass} does not have ${actionName(hero, actionId)} in this level`;
   }
+  const { cost } = ACTION_RULES[actionId];
   const reasons: Record<ReturnType<typeof actionAvailability>, string> = {
     ready: `it has no target ${direction ? directionName(direction) : ""}`.trim(),
     failed: "the puzzle has already failed",
     used: "it was already used",
-    cannotPay: "the cost cannot be paid",
+    cannotPay: cost ? `it cannot pay its ${TOKEN_INFO[cost.type].name}` : "the cost cannot be paid",
     noTarget: "it has no target at all",
   };
   return reasons[actionAvailability(state, hero, actionId)];

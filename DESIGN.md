@@ -374,6 +374,8 @@ Pairs:
 - Avoid decoy actions; ideally the solution uses every action.
 - Do not over-equip heroes with refresh effects.
 - Keep the sensible first moves few.
+- Boards start after alchemy: no opposing tokens together on a tile, a unit, or a unit and its tile. A monster whose
+  gimmick token would cancel out just starts without its gimmick.
 
 ## Open Questions
 

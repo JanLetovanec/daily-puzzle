@@ -341,15 +341,31 @@ export function performAction(
   target: Position,
   choice?: ActionId,
 ) {
+  const performed = tryPerformAction(state, heroId, actionId, target, choice);
+  if (!performed) {
+    throw new Error(`"${heroId}" cannot use ${actionId} on ${target.column},${target.row}${choice ? ` (${choice})` : ""}.`);
+  }
+  return performed;
+}
+
+export function tryPerformAction(
+  state: PuzzleState,
+  heroId: string,
+  actionId: ActionId,
+  target: Position,
+  choice?: ActionId,
+): PuzzleState | undefined {
   const hero = state.heroes.find((candidate) => candidate.id === heroId);
-  const choices = actionChoices(state, actionId, target);
   if (
     !hero ||
     !isActionAvailable(state, hero, actionId) ||
-    !actionTargets(state, hero, actionId).some((candidate) => samePosition(candidate, target)) ||
-    (choices && (!choice || !choices.includes(choice)))
+    !actionTargets(state, hero, actionId).some((candidate) => samePosition(candidate, target))
   ) {
-    throw new Error(`"${heroId}" cannot use ${actionId} on ${target.column},${target.row}${choice ? ` (${choice})` : ""}.`);
+    return undefined;
+  }
+  const choices = actionChoices(state, actionId, target);
+  if (choices && (!choice || !choices.includes(choice))) {
+    return undefined;
   }
   const { cost, resolve } = ACTION_RULES[actionId];
   const { state: paidState, paid } = cost ? payCost(state, heroId, cost) : { state, paid: 0 };

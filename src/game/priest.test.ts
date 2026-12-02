@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { actionChoices, actionTargets, performAction } from "./actions";
+import { actionChoices, actionTargets, performAction, tryPerformAction } from "./actions";
 import { findUnit, getHero, getUnit } from "./puzzle";
 import { tileStatusesAt } from "./statuses";
 import {
@@ -84,6 +84,17 @@ describe("Haste", () => {
     expect(getHero(next, "ally").usedActionIds).toEqual([]);
     expect(statusesOf(next, "ally")).toEqual(["hasted"]);
     expect(unitCounts(next, "priest")).toEqual({});
+  });
+
+  it("is refused, not thrown, when its target tile holds no hero", () => {
+    // Arrange
+    const state = hasteState();
+
+    // Act
+    const next = tryPerformAction(state, "priest", "haste", at(3, 0), "windUp");
+
+    // Assert
+    expect(next).toBeUndefined();
   });
 
   it("cannot be used without picking an action", () => {

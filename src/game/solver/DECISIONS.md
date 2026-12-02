@@ -6,8 +6,49 @@
   boards fit; the player never sees them and the kit check ignores them. Same hit rate at 5-6 steps, found 5-8x faster.
 - From 4 steps on, only the step check runs ("dropping any step must lose"); the exhaustive "no win without this action"
   search is for 1-3 steps. It would not fit in time for long puzzles.
+- Steps are picked from all actions alike, so puzzles lean Fighter (14 actions against the Priest's 8). An even split
+  per hero (5 + 5 of 10, also when padding) found 0/72: the Priest cannot attack and 7 of its 8 actions are support,
+  and five support steps that all matter are too much for the filler. The 15 found without it had 1-4 Priest steps,
+  mostly 3. Left as is for now; "at least 3 each" is the softer option to try later.
 - Deferred: generating "sensible" sequences (producer → consumer chains). Surprising solutions often break exactly those
   assumptions, so random sequences stay for now.
+
+## Boards
+
+- A board starts after alchemy: no opposing tokens together on a tile, on a unit, or between a unit and its tile
+  (a level problem, so the editor, `check` and the archive test refuse it). The generator settles every candidate
+  board before playing it, so adding Ice to a Fire tile cancels instead of stacking.
+- A monster whose gimmick token cancels out simply has no gimmick; a missing gimmick token is no longer a level
+  problem. New monsters still get their token, trimming spare tokens never removes a monster's last one, and interest
+  only counts monsters that lose their gimmick during play.
+- The archive kept 1 of 5 puzzles (2026-12-01). #1, #2, #3 and #5 relied on a clash (e.g. one tile giving the Fighter
+  Radiance for Smite and Darkness for Shadow Blade); no cancelling, dropping or moving of the clashing tokens kept
+  their solution.
+
+## Command line
+
+- `npm run puzzle` with no command does the harvest: random 10-step sequences over all heroes, 60s each, padded, on
+  every core (worker threads), archiving every puzzle that passes until it has `--count` (5) of them. `--steps`,
+  `--heroes`, `--time` and `--seed` tune it.
+
+## Benchmarking
+
+`npm run puzzle -- bench` compares variants on the same sequences: 4 sets of 10-step sequences over all heroes (seeds
+5000, 6000, 7000, 8000), the first 26 of each filled for 60s (fill seed = set seed + index + 1), padded with all
+heroes; a hit is a board that passes `verifySolution` with at least the asked steps. It tables the failures by reason
+and by cause ("it cannot pay its Sword", "it has no target at all", ...); `--archive` keeps the hits. 104 sequences
+take ~25 minutes on 4 cores. Results so far (2026-11-30): 5/106 at the first harvest, 15/104 with 8, 14/104 with 9-10;
+10/104 with the Shadow Blade setup and post-alchemy boards (2026-12-01); 10/104 with 11 and the speed-ups. A single
+sequence passes or fails almost at random between runs, so only differences of several hits mean anything.
+
+## Speed
+
+Profile of 10-step fills (2026-12-01): ~70% goes to repair checks, which replay the line so far for every candidate
+fix (and try every candidate when none works); settling boards took 25%.
+- Kept: settle only where opposing tokens meet (25% → 7%), and replay with one legality check per step
+  (`tryPerformAction`) instead of listing every legal move first. Same 45,000 evaluations: 30.9s → 22.9s.
+- Left: cap the fixes a repair tries (changes the search, needs a benchmark); the engine itself
+  (`endStatusesWithoutTokens` 15% self, `visibleTiles` ~9%).
 
 ## Long puzzles (10+ steps)
 
@@ -44,6 +85,44 @@ Kept:
 
    16 ten-step sequences at 60s: 1/16 with 4 + 5; 2/16 with 4-7. Failures are now spread: a monster harms a hero,
    lowering HP breaks the line, dropping a step still wins (4 each), Zap hits nothing (2).
+8. Give a support step a reason before dropping it. When dropping a step still wins:
+   - a guarding step (Guard, Ward, Stand Ground, Blessed Water) first tries a threat: a nearby monster turned into, or a
+     new one placed as, a Goblin, Imp or Ogre, kept only if the step becomes needed;
+   - a support step then gets a step that uses what it makes, inserted after it (Wind Up/Elemental Blade → Sweep,
+     Smite; Pray/Bless/Holy Fire → Haste, Ward, Hallowed Ground, Smite, Blessed Water; Stand Ground → Shield users;
+     Smite/Flaming Slash → that hero's attacks; Hallowed Ground → a push; Haste → a repeat of an earlier step);
+   - only then is it dropped.
+
+   Same 104 ten-step sequences as the 5/106 harvest, 60s each: 15/104 (was 4/104). "Dropping a step still wins" no
+   longer shows up as a reason to fail; the rest is a monster harming a hero (34), every monster dying early (30),
+   lowering HP breaking the line (13) and Shadow Blade with no target (9). 12 of the 15 use Hallowed Ground.
+9. The asked length is a minimum, not an exact length: inserted steps (disarm, defend, attack, a support's user, the
+   finisher below) grow the sequence instead of swapping a random step out, up to 3 steps over the asked length.
+10. Give the last step something to kill. "Every monster dies before the last step" only appears after HP fitting: the
+   last step is a push that deals no damage (Pound with a free tile behind, Shield Bash, Sliding Shove), so the last
+   monster now dies earlier. First a board probe: a wall or monster around the last step's target or hero (a blocked
+   Pound deals 2). If the climb stalls there, append a finisher: an unused attack, else Haste plus a repeat of an
+   earlier attack; the usual repairs then put a monster in its path.
+
+   Same 104 sequences: 14/104 (two of them 11 steps) against 15/104 before; only 3 sequences pass in both runs, so
+   this is noise-level. "Dies before the last step" went from 30 to 0, but "Shadow Blade has no target" went from 9 to
+   31 (12 of those had Shadow Blade added by reshaping; 19 had it from the start and now get further). Other failures:
+   lowering HP breaks the line (19), a monster harms a hero (18), Smite no target (5). Kept: it removes a failure class
+   and moves the wall to a single action.
+11. Fallbacks for late failures and short Swords.
+   - A monster harms a hero: an unused disarming step, else Haste plus a repeat of a used one; if harm comes back, an
+     unused blocking step (Guard, Stand Ground, Ward), else Haste plus a repeat. When no step can be added, remove the
+     harming monster's gimmick token from the board, so it starts without its gimmick.
+   - Lowering HP breaks the line: append Zap (else Haste and Zap again) and lay Storm (around Earth) from the
+     zapper's tile through every monster that must outlive its last hit; 2 Storm under the zapper, 1 to pay. HP
+     fitting then leaves those monsters exactly 1 HP for the Zap, so no separate "1 HP" step is needed. Inserting an
+     attack stays as the fallback. Not done yet: an Imp exploded next to the survivors from a safe tile.
+   - A step cannot pay its Sword: insert Wind Up before it, else Haste plus a repeat of Wind Up. Shields: later.
+   Same 104 sequences: 10/104 again. 7 of the 10 use Wind Up and 3 end on Haste and Zap again (the Zap finisher).
+   Failures (94): "has no target at all" 24 (Shadow Blade 7, Haste 5, Guard 4, Smite 4, Stand Ground 4), cannot pay
+   Earth 13 (all Pound), Sword 12 (Sweep 8, Smite 4), Shield 9 (Shield Bash), lowering HP 9, harm 6, Storm 5, Darkness 4,
+   Ice 4, already used 5, Fire 2. Counting Guard and Stand Ground (they need a Shield), Haste (Storm) and Smite (Radiance),
+   about 66 of the 94 are a hero short of a token, mostly one whose opposite it also uses.
 
 Removed:
 - Grow from a solved shorter sub-sequence: stuck solving the 5-step core (0/8 at 10 steps). A random core keeps set-up
@@ -52,6 +131,28 @@ Removed:
 - Dropping without a floor (instead of at most 3 below the asked length): 1/16 either way; one run churned down to 4.
 
 Next:
+- Token shortages (to investigate next, 2026-12-02). About 66 of the 94 failures in the latest run (see 11) are a hero
+  short of a token: Shield 17 (Shield Bash 9, Guard 4, Stand Ground 4), Earth 13 (all Pound), Sword 12 even with Wind
+  Up (Sweep 8, Smite 4), Storm 10 (Zap 5, Haste 5). Find out why the board repairs cannot supply it; suspected: the
+  placed token is cancelled by its opposite that another step relies on (Earth and Storm, Sword and Shield), or Wind
+  Up's Swords cancel the Fighter's Shields. Also check "it was already used" (5, new): likely a Haste refreshing a
+  different action than the repeat after it needs. Shields may get their own "save me" step later.
+- Shadow Blade (now the commonest failure). It costs Darkness, which the Priest's Radiance (Pray, Bless, Hallowed
+  Ground, all common) cancels, and needs a free tile behind the target. Options: (a) cheap: never add Shadow Blade
+  when reshaping (covers 12 of 31); (b) a Shadow Blade board setup like the Hallowed Ground one (monster next to the
+  Fighter with a free tile behind, Darkness out of the Radiance's reach), the first "board recipe".
+  (b) is in: when a climb is stuck on Shadow Blade, it first tries a monster on each aimed tile
+  next to the Fighter with a free tile behind (a new one, an existing one moved there, or the one already there) plus
+  Darkness if the Fighter has none (1-3 on its tile then, so Radiance it carries in may cancel some, or 1 on the
+  Fighter at the start). "Out of reach" is checked by
+  replaying the line so far: only boards where Shadow Blade is then legal are tried. Repairs follow if none helps.
+  Benchmarked together with post-alchemy boards: 10/104 (was 14/104); 9 of the 10 use Shadow Blade, and "Shadow Blade
+  has no target" went from 31 to 18. But "has no target" now leads for other Fighter steps too (Shield Bash 12, Smite
+  11, Pound 10, Sweep 10, Zap 8; Smite was 5), while "a monster harms a hero" fell from 18 to 6 and "lowering HP
+  breaks the line" from 19 to 5. Likely the post-alchemy rule: the Fighter needs opposing tokens (Sword and Shield,
+  Earth and Storm, Radiance and Darkness) that a board can no longer hold side by side. The two changes are not
+  separated yet.
+- Per-hero balance, softer than 5 + 5: "at least 3 steps each".
 - Build the board while playing: tiles stay undecided until a step looks at them, so a step that needs something gets it
   on a tile nothing has seen yet. Needs the engine to report which tiles each step looked at.
 

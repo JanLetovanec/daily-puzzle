@@ -23,6 +23,9 @@ const LEVELS_DIRECTORY = path.join(process.cwd(), "src", "game", "puzzles", "lev
 const FLAGS = new Set(["save", "force", "fill", "archive", "directions", "pad"]);
 const SHOWN_REJECTIONS = 6;
 const HARVEST_SEQUENCES = 1000;
+const BENCH_SETS = 4;
+const BENCH_SEED = 5000;
+const BENCH_SEED_STEP = 1000;
 
 const USAGE = `Usage:
   npm run puzzle [-- --count <n>] [--steps <n | min-max>] [--heroes Fighter,Priest] [--time <seconds per sequence>]
@@ -34,14 +37,19 @@ const USAGE = `Usage:
   npm run puzzle -- generate [--steps <n | min-max>] [--must "<steps>"] [--heroes Fighter,Priest] [--count <n>]
                              [--seed <n>] [--directions]
                              [--fill [--time <seconds per sequence>] [--min-steps <n>] [--archive]]
+  npm run puzzle -- bench [--sequences <n per set>] [--steps <n | min-max>] [--heroes Fighter,Priest]
+                          [--time <seconds per sequence>] [--archive]
 
 A sequence is "<hero> <action> [direction]" steps separated by commas,
 e.g. "Priest move northwest, Fighter charge north".
---pad lets the filler swap steps that turn out not to matter for random actions of those heroes, keeping the length;
-generate always does. --min-steps accepts a shorter solution, down to that many steps, when the full length is not found.
+--pad lets the filler reshape the sequence with random actions of those heroes: it swaps steps that turn out not to
+matter and may add up to 3 steps, never ending below the asked length; generate always does. --min-steps accepts a shorter solution, down to that many steps, when the full length is not found.
 --archive adds every puzzle that passes to src/game/puzzles/archive.json, with its solution.
 With no command it fills random sequences (10 steps, all heroes, 60s each) on every core, padding like generate, and
-archives every puzzle that passes until it has --count of them (5 by default).`;
+archives every puzzle that passes until it has --count of them (5 by default).
+bench fills the same sequences every run, so variants of the filler can be compared: 4 sets (seeds 5000, 6000, 7000,
+8000) of --sequences each (26 by default), 10 steps, all heroes, 60s each, padded, on every core. It then tables
+why the sequences without a board failed.`;
 
 type Arguments = { positional: string[]; options: Map<string, string> };
 
@@ -196,7 +204,7 @@ function reshapedText(asked: SequenceStep[], solved: SequenceStep[]) {
   const solution = describeSequence(solved);
   return solution === describeSequence(asked)
     ? undefined
-    : `Steps that did not matter were dropped or swapped; the solution is: ${solution}`;
+    : `Steps were dropped, swapped or added; the solution is: ${solution}`;
 }
 
 async function fill({ positional, options }: Arguments) {
@@ -371,7 +379,85 @@ async function harvest({ options }: Arguments) {
   return found >= wanted;
 }
 
-const COMMANDS: Record<string, (args: Arguments) => Promise<boolean>> = { check, fill, generate, harvest };
+type BenchJob = { label: string; steps: SequenceStep[]; seed: number };
+
+function benchJobs(options: Map<string, string>, heroClasses: HeroClass[]): BenchJob[] {
+  const perSet = numberOption(options, "sequences", 26);
+  return Array.from({ length: BENCH_SETS }, (_, set) => {
+    const setSeed = BENCH_SEED + set * BENCH_SEED_STEP;
+    const { sequences } = generateSequences({
+      ...parseStepCount(options.get("steps") ?? "10"),
+      heroClasses,
+      mustUse: [],
+      count: perSet,
+      seed: setSeed,
+      maxAttempts: 100_000,
+    });
+    return sequences.map((steps, index) => ({ label: `${set + 1}.${index + 1}`, steps, seed: setSeed + index + 1 }));
+  }).flat();
+}
+
+function tallied(reasons: string[]) {
+  const counts = new Map<string, number>();
+  for (const reason of reasons) {
+    counts.set(reason, (counts.get(reason) ?? 0) + 1);
+  }
+  return [...counts]
+    .sort(([first, firstCount], [second, secondCount]) => secondCount - firstCount || first.localeCompare(second))
+    .map(([reason, count]) => `${String(count).padStart(5)}  ${reason}`);
+}
+
+function causeOf(reason: string) {
+  return reason.split(": ").at(-1) ?? reason;
+}
+
+async function bench({ options }: Arguments) {
+  const heroClasses = parseHeroClasses(options.get("heroes"));
+  const timeLimitMs = numberOption(options, "time", 60) * 1000;
+  const jobs = benchJobs(options, heroClasses);
+  const workers = Array.from({ length: availableParallelism() }, () => new Worker(new URL("./harvestWorker.mts", import.meta.url)));
+  console.log(`Benchmarking ${jobs.length} sequences on ${workers.length} cores, ${timeLimitMs / 1000}s each…\n`);
+  const startedAt = Date.now();
+  const queue = jobs.values();
+  const failures: string[] = [];
+  let hits = 0;
+  let archiving = Promise.resolve();
+  const benchWith = async (worker: Worker) => {
+    for (let next = queue.next(); !next.done; next = queue.next()) {
+      const { label, steps, seed } = next.value;
+      const jobStartedAt = Date.now();
+      const result = await filledBy(worker, { steps, base: emptyLevel(today()), seed, timeLimitMs, padWith: heroClasses });
+      const timed = `${label.padStart(5)} ${((Date.now() - jobStartedAt) / 1000).toFixed(1).padStart(5)}s`;
+      if (!result) {
+        return;
+      }
+      if (!result.found) {
+        failures.push(result.reason);
+        console.log(`${timed} ✗ ${result.reason}`);
+        continue;
+      }
+      hits++;
+      archiving = archiving.then(async () => {
+        const archived = options.has("archive") ? `, ${await archive(result.level, result.steps)}` : "";
+        console.log(`${timed} ✓ ${result.steps.length} steps${archived} · ${result.interest}`);
+        console.log(`             ${describeSequence(result.steps)}`);
+      });
+      await archiving;
+    }
+  };
+  try {
+    await Promise.all(workers.map(benchWith));
+  } finally {
+    await Promise.all(workers.map((worker) => worker.terminate()));
+  }
+  const minutes = ((Date.now() - startedAt) / 60_000).toFixed(1);
+  console.log(`\nHits: ${hits} of ${jobs.length} in ${minutes} min.`);
+  console.log(`\nFailures by reason:\n${tallied(failures).join("\n")}`);
+  console.log(`\nFailures by cause:\n${tallied(failures.map(causeOf)).join("\n")}`);
+  return true;
+}
+
+const COMMANDS: Record<string, (args: Arguments) => Promise<boolean>> = { check, fill, generate, harvest, bench };
 
 const givenArguments = process.argv.slice(2);
 const [command = "", ...rest] = givenArguments[0]?.startsWith("--") !== false ? ["harvest", ...givenArguments] : givenArguments;

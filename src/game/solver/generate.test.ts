@@ -4,6 +4,8 @@ import {
   generateSequences,
   paddedSequence,
   withBeneficiaryInserted,
+  withFinisherAppended,
+  withRepeatInserted,
   withStepInserted,
   type GenerateOptions,
 } from "./generate";
@@ -116,26 +118,6 @@ describe("generateSequences", () => {
     expect(inserted).toBeUndefined();
   });
 
-  it("splits the steps evenly between the heroes", () => {
-    // Act
-    const { sequences } = generateSequences({ ...options, minSteps: 10, maxSteps: 10 });
-
-    // Assert
-    const fighterSteps = sequences.map((steps) => steps.filter(({ heroClass }) => heroClass === "Fighter").length);
-    expect(fighterSteps.every((count) => count === 5)).toBe(true);
-  });
-
-  it("pads with the hero that has fewer steps", () => {
-    // Arrange
-    const steps = parseSequence("Fighter wind up, Fighter sweep, Fighter charge");
-
-    // Act
-    const padded = paddedSequence(mulberry32(1), steps, 6, ["Fighter", "Priest"]);
-
-    // Assert
-    expect(padded?.filter(({ heroClass }) => heroClass === "Priest")).toHaveLength(3);
-  });
-
   it("inserts a step that uses what a support step makes, after it", () => {
     // Arrange
     const steps = parseSequence("Fighter wind up, Fighter charge");
@@ -160,6 +142,58 @@ describe("generateSequences", () => {
     const added = inserted?.find((step) => !steps.includes(step));
     expect(added).toEqual({ heroClass: "Fighter", actionId: "charge" });
     expect(inserted?.indexOf(added ?? steps[0])).toBeGreaterThan(1);
+  });
+
+  it("ends on an unused attack when one is left", () => {
+    // Arrange
+    const steps = parseSequence("Priest pray, Fighter charge");
+
+    // Act
+    const appended = withFinisherAppended(mulberry32(1), steps, ["Fighter", "Priest"]);
+
+    // Assert
+    expect(appended?.slice(0, 2)).toEqual(steps);
+    expect(appended?.slice(2).map(({ actionId }) => ACTION_TRAITS[actionId].attacks)).toEqual([true]);
+  });
+
+  it("ends on Haste and a repeat of an earlier attack when every attack is used", () => {
+    // Arrange
+    const steps = parseSequence("Fighter charge, Fighter sweep, Fighter shadow blade, Fighter pound, Fighter zap");
+
+    // Act
+    const appended = withFinisherAppended(mulberry32(1), steps, ["Fighter", "Priest"]);
+
+    // Assert
+    const [haste, repeated] = appended?.slice(steps.length) ?? [];
+    expect(haste).toEqual({ heroClass: "Priest", actionId: "haste" });
+    expect(steps).toContainEqual(repeated);
+  });
+
+  it("repeats an earlier wanted step after a new Haste, both before the given step", () => {
+    // Arrange
+    const steps = parseSequence("Fighter guard, Fighter move, Fighter charge");
+    const isGuard = ({ actionId }: SequenceStep) => actionId === "guard";
+
+    // Act
+    const inserted = withRepeatInserted(mulberry32(1), steps, ["Fighter", "Priest"], isGuard, 2);
+
+    // Assert
+    const actionIds = inserted?.map(({ actionId }) => actionId) ?? [];
+    expect(actionIds.indexOf("haste")).toBeGreaterThan(0);
+    expect(actionIds.lastIndexOf("guard")).toBeGreaterThan(actionIds.indexOf("haste"));
+    expect(actionIds.at(-1)).toBe("charge");
+  });
+
+  it("ends on Haste and Zap again when Zap is the wanted finisher and already used", () => {
+    // Arrange
+    const steps = parseSequence("Fighter zap, Fighter charge");
+    const isZap = ({ actionId }: SequenceStep) => actionId === "zap";
+
+    // Act
+    const appended = withFinisherAppended(mulberry32(1), steps, ["Fighter", "Priest"], isZap);
+
+    // Assert
+    expect(appended?.slice(steps.length).map(({ actionId }) => actionId)).toEqual(["haste", "zap"]);
   });
 
   it("only uses the allowed heroes", () => {

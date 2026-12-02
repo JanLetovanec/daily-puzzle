@@ -54,28 +54,6 @@ function unusedActions(heroClasses: HeroClass[], used: SequenceStep[]): Sequence
     .filter((candidate) => !used.some((step) => isSameAction(step, candidate)));
 }
 
-function stepCount(steps: SequenceStep[], heroClass: HeroClass) {
-  return steps.filter((step) => step.heroClass === heroClass).length;
-}
-
-function balancedExtras(random: Random, pool: SequenceStep[], used: SequenceStep[], count: number) {
-  const extras: SequenceStep[] = [];
-  let left = shuffled(random, pool);
-  while (extras.length < count && left.length > 0) {
-    const chosen = [...used, ...extras];
-    const heroes = [...new Set(left.map(({ heroClass }) => heroClass))];
-    const fewest = Math.min(...heroes.map((heroClass) => stepCount(chosen, heroClass)));
-    const hero = pick(random, heroes.filter((heroClass) => stepCount(chosen, heroClass) === fewest));
-    const extra = left.find(({ heroClass }) => heroClass === hero);
-    if (!extra) {
-      break;
-    }
-    extras.push(extra);
-    left = left.filter((step) => step !== extra);
-  }
-  return extras;
-}
-
 function isSound(steps: SequenceStep[]) {
   return sequenceProblems(steps).length === 0 && suitsHallowedGround(steps);
 }
@@ -84,7 +62,7 @@ function randomSequence(random: Random, options: GenerateOptions) {
   const { minSteps, maxSteps, heroClasses, mustUse } = options;
   const length = Math.max(mustUse.length, between(random, minSteps, maxSteps));
   const pool = unusedActions(heroClasses, mustUse);
-  const extras = balancedExtras(random, pool, mustUse, length - mustUse.length);
+  const extras = shuffled(random, pool).slice(0, length - mustUse.length);
   return withDirectionsIfAsked(random, shuffled(random, [...mustUse, ...extras]), options);
 }
 
@@ -111,7 +89,7 @@ export function paddedSequence(random: Random, steps: SequenceStep[], length: nu
     return undefined;
   }
   for (let attempt = 0; attempt < PADDING_ATTEMPTS; attempt++) {
-    const extras = balancedExtras(random, pool, steps, length - steps.length);
+    const extras = shuffled(random, pool).slice(0, length - steps.length);
     const padded = extras.reduce((sequence, extra) => {
       const at = between(random, 0, sequence.length);
       return [...sequence.slice(0, at), extra, ...sequence.slice(at)];
@@ -146,6 +124,32 @@ export function withStepInserted(
   return withOneOfInserted(random, steps, unusedActions(heroClasses, steps).filter(isWanted), 0, latestIndex);
 }
 
+export function withRepeatInserted(
+  random: Random,
+  steps: SequenceStep[],
+  heroClasses: HeroClass[],
+  isWanted: (step: SequenceStep) => boolean,
+  latestIndex: number,
+) {
+  const haste = unusedActions(heroClasses, steps).find(({ actionId }) => actionId === "haste");
+  if (!haste) {
+    return undefined;
+  }
+  for (const original of shuffled(random, steps.slice(0, latestIndex).filter(isWanted))) {
+    const repeat = { heroClass: original.heroClass, actionId: original.actionId };
+    for (let attempt = 0; attempt < INSERTION_ATTEMPTS; attempt++) {
+      const hasteAt = between(random, steps.indexOf(original) + 1, latestIndex);
+      const repeatAt = between(random, hasteAt + 1, latestIndex + 1);
+      const hasted = [...steps.slice(0, hasteAt), haste, ...steps.slice(hasteAt)];
+      const inserted = [...hasted.slice(0, repeatAt), repeat, ...hasted.slice(repeatAt)];
+      if (isSound(inserted)) {
+        return inserted;
+      }
+    }
+  }
+  return undefined;
+}
+
 function beneficiariesOf(steps: SequenceStep[], supportIndex: number, heroClasses: HeroClass[]): SequenceStep[] {
   const support = steps[supportIndex];
   return support.actionId === "haste"
@@ -160,4 +164,25 @@ export function withBeneficiaryInserted(
   supportIndex: number,
 ) {
   return withOneOfInserted(random, steps, beneficiariesOf(steps, supportIndex, heroClasses), supportIndex + 1, steps.length);
+}
+
+function attacks({ actionId }: SequenceStep) {
+  return ACTION_TRAITS[actionId].attacks;
+}
+
+export function withFinisherAppended(
+  random: Random,
+  steps: SequenceStep[],
+  heroClasses: HeroClass[],
+  isFinisher: (step: SequenceStep) => boolean = attacks,
+) {
+  const unused = unusedActions(heroClasses, steps);
+  const attack = pick(random, unused.filter(isFinisher));
+  const haste = unused.find(({ actionId }) => actionId === "haste");
+  const repeated = pick(random, steps.filter(isFinisher));
+  const finishers = [
+    ...(attack ? [[...steps, attack]] : []),
+    ...(haste && repeated ? [[...steps, haste, { heroClass: repeated.heroClass, actionId: repeated.actionId }]] : []),
+  ];
+  return finishers.find(isSound);
 }

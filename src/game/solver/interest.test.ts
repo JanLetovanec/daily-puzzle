@@ -34,6 +34,21 @@ describe("interestOf", () => {
     expect(gimmicksDisarmed).toBe(1);
   });
 
+  it("does not count a monster that starts without its gimmick's token as disarmed", () => {
+    // Arrange
+    const level = aLevel({
+      heroes: [withActions(aPlacedHero("Fighter", at(2, 2)), ["move"])],
+      monsters: [aPlacedMonster("goblin", at(0, 0), {}, 2)],
+    });
+    const line = [{ heroId: "fighter", actionId: "move" as const, target: at(2, 3) }];
+
+    // Act
+    const { gimmicksDisarmed } = interestOf(level, line);
+
+    // Assert
+    expect(gimmicksDisarmed).toBe(0);
+  });
+
   it("gives the same score every time", () => {
     // Arrange
     const level = aLevel({

@@ -91,6 +91,16 @@ export function withMonsterAt(
   return withGimmickUnder({ ...level, monsters: [...level.monsters, monster] }, kind, position, random);
 }
 
+export function withoutGimmick(level: Level, monster: PlacedMonster) {
+  const token = gimmickTokenOf(monster.kind);
+  if (!token) {
+    return level;
+  }
+  const onTile = countOf(tokensOnTile(level, monster.position), token);
+  const onMonster = countOf(monster.tokens, token);
+  return changeUnitTokens(changeTileTokens(level, monster.position, token, -onTile), monster.position, token, -onMonster);
+}
+
 export function withMonsterMoved(level: Level, monster: PlacedMonster, position: Position): Level {
   const moved = {
     ...level,

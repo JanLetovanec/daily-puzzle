@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { levelProblems } from "../level";
 import { checkSequence } from "../solver/verify";
 import { parseSequence } from "../solver/sequence";
 import { aLevel, aPlacedHero, aPlacedMonster, at, withActions } from "../testing/testFactory";
@@ -22,6 +23,14 @@ describe("every archived puzzle", () => {
   });
 
   for (const { id, solution, level: archivedLevel } of ARCHIVE) {
+    it(`#${id} is a valid level that starts after alchemy`, () => {
+      // Act
+      const problems = levelProblems(archivedLevel);
+
+      // Assert
+      expect(problems).toEqual([]);
+    });
+
     it(`#${id} is still solved by its solution, needing every step: ${solution}`, () => {
       // Act
       const { problem, unneededSteps } = checkSequence(archivedLevel, parseSequence(solution));

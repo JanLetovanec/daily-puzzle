@@ -24,3 +24,7 @@ export const MONSTER_TEMPLATES: Record<MonsterKind, MonsterTemplate> = {
   imp: { name: "Imp", hp: 1, gimmick: "fireBurst" },
   ogre: { name: "Ogre", hp: 3, gimmick: "retaliate" },
 };
+
+export function isArmed({ kind, statuses }: Monster) {
+  return statuses.includes(MONSTER_TEMPLATES[kind].gimmick);
+}

@@ -1,4 +1,4 @@
-import { actionChoices, actionTargets, isActionAvailable, performAction } from "../actions";
+import { actionChoices, actionTargets, isActionAvailable, performAction, tryPerformAction } from "../actions";
 import type { Position } from "../board";
 import { HERO_TEMPLATES, type ActionId, type Hero } from "../heroes";
 import type { PuzzleState } from "../puzzle";
@@ -22,6 +22,10 @@ export function legalMoves(state: PuzzleState): Move[] {
 
 export function applyMove(state: PuzzleState, { heroId, actionId, target, choice }: Move) {
   return performAction(state, heroId, actionId, target, choice);
+}
+
+export function tryMove(state: PuzzleState, { heroId, actionId, target, choice }: Move) {
+  return tryPerformAction(state, heroId, actionId, target, choice);
 }
 
 export function isWon(state: PuzzleState) {

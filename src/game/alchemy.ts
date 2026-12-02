@@ -2,7 +2,9 @@ import type { Position } from "./board";
 import { getUnit, setTileTokens, tokensOnTile, unitAt, updateUnit, type PuzzleState } from "./puzzle";
 import { OPPOSING_PAIRS, addCount, countOf, opposites, type Token, type TokenType } from "./tokens";
 
-type Cancelled = { tileTokens: Token[]; unitTokens: Token[]; remaining: number };
+type Mixed = { tileTokens: Token[]; unitTokens: Token[] };
+
+type Cancelled = Mixed & { remaining: number };
 
 function cancelAmount(first: Token[], firstType: TokenType, second: Token[], secondType: TokenType) {
   return Math.min(countOf(first, firstType), countOf(second, secondType));
@@ -38,10 +40,9 @@ export function putTokens(state: PuzzleState, position: Position, type: TokenTyp
   return unit ? updateUnit(withTile, unit.id, () => ({ tokens: unitTokens })) : withTile;
 }
 
-export function mixWithTile(state: PuzzleState, unitId: string): PuzzleState {
-  const unit = getUnit(state, unitId);
-  let tileTokens = tokensOnTile(state, unit.position);
-  let unitTokens = unit.tokens;
+export function mixedTokens(unit: Token[], tile: Token[]): Mixed {
+  let tileTokens = tile;
+  let unitTokens = unit;
   for (const [first, second] of OPPOSING_PAIRS) {
     const unitFirst = cancelAmount(unitTokens, first, tileTokens, second);
     unitTokens = addCount(unitTokens, first, -unitFirst);
@@ -50,5 +51,18 @@ export function mixWithTile(state: PuzzleState, unitId: string): PuzzleState {
     tileTokens = addCount(tileTokens, first, -tileFirst);
     unitTokens = addCount(unitTokens, second, -tileFirst);
   }
+  return { tileTokens, unitTokens };
+}
+
+export function settledTokens(tokens: Token[]): Token[] {
+  return OPPOSING_PAIRS.reduce((settled, [first, second]) => {
+    const cancelled = cancelAmount(settled, first, settled, second);
+    return addCount(addCount(settled, first, -cancelled), second, -cancelled);
+  }, tokens);
+}
+
+export function mixWithTile(state: PuzzleState, unitId: string): PuzzleState {
+  const unit = getUnit(state, unitId);
+  const { tileTokens, unitTokens } = mixedTokens(unit.tokens, tokensOnTile(state, unit.position));
   return updateUnit(setTileTokens(state, unit.position, tileTokens), unitId, () => ({ tokens: unitTokens }));
 }
