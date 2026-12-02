@@ -13,6 +13,7 @@ import { samePosition, type Position } from "@/game/board";
 import type { ActionId, HeroAction } from "@/game/heroes";
 import { harmedBy } from "@/game/combat";
 import { getHero, getUnit, isHero, isWall, tokensOnTile, unitAt, type Failure, type PuzzleState } from "@/game/puzzle";
+import { isWon } from "@/game/solver/moves";
 import { endStatusesWithoutTokens, tileStatusesAt } from "@/game/statuses";
 import { Board } from "./Board";
 import styles from "./PuzzleBoard.module.css";
@@ -34,6 +35,7 @@ export function PuzzleBoard({ startingPuzzle, children }: { startingPuzzle: Puzz
   const state = history[history.length - 1];
   const shown = playback.step?.state ?? state;
   const cause = playback.step?.cause;
+  const isSolved = !playback.isPlaying && isWon(state);
   const selectedUnit = selection && unitAt(state, selection.tile);
   const selectedHero = selectedUnit && isHero(selectedUnit) ? selectedUnit : undefined;
   const selectedAction = selectedHero?.actions.find((action) => action.id === selection?.actionId);
@@ -141,15 +143,22 @@ export function PuzzleBoard({ startingPuzzle, children }: { startingPuzzle: Puzz
         </div>
       </header>
 
-      <Board
-        state={shown}
-        selectedTile={selection?.tile}
-        selectedUnitId={selectedHero?.id}
-        targets={pendingTarget ? [pendingTarget] : targets}
-        fatalTargets={fatalTargets}
-        cause={cause}
-        onTileClick={handleTileClick}
-      />
+      <div className={styles.boardArea}>
+        <Board
+          state={shown}
+          selectedTile={selection?.tile}
+          selectedUnitId={selectedHero?.id}
+          targets={pendingTarget ? [pendingTarget] : targets}
+          fatalTargets={fatalTargets}
+          cause={cause}
+          onTileClick={handleTileClick}
+        />
+        {isSolved && (
+          <p className={styles.solved} role="status">
+            Solved
+          </p>
+        )}
+      </div>
 
       {shown.failure && (
         <p className={styles.failure} role="alert">

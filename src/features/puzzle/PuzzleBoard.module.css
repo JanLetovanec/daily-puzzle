@@ -20,6 +20,45 @@
   max-width: 480px;
 }
 
+.boardArea {
+  position: relative;
+  flex: none;
+  width: 100%;
+  max-width: 480px;
+}
+
+.solved {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  padding: 14px 0;
+  background: rgba(22, 163, 74, 0.92);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  color: #ffffff;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  transform: translateY(-50%);
+  pointer-events: none;
+  animation: bannerIn 300ms ease-out;
+}
+
+@keyframes bannerIn {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) scaleY(0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solved {
+    animation: none;
+  }
+}
+
 .hint {
   width: 100%;
   max-width: 480px;

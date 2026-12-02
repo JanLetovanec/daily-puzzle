@@ -47,6 +47,12 @@ and by cause ("it cannot pay its Sword", "it has no target at all", ...); `--arc
 take ~25 minutes on 4 cores. Results so far (2026-11-30): 5/106 at the first harvest, 15/104 with 8, 14/104 with 9-10;
 10/104 with the Shadow Blade setup and post-alchemy boards (2026-12-01); 10/104 with 11 and the speed-ups. A single
 sequence passes or fails almost at random between runs, so only differences of several hits mean anything.
+New baseline with the Rogue, parties and the Rogue setups (2026-12-02; other sequences, so not comparable with the
+above; a dev server shared the cores for a few minutes): 30/104 in 22 minutes. By party: Fighter + Rogue 23/39,
+all three 7/44, Fighter + Priest 0/16, Priest + Rogue 0/5. Hits use Backstab 27 times, Shadow Blade 23, Flank 14, Skulk 10,
+Sneak 9. "Rogue Flank has no target" still leads the failures (22 of 74), mostly with Flank late (step 7-10) in
+three-hero or Priest + Rogue sequences: shifting the partner's start breaks its own earlier moves. After it come
+steps that cannot pay their Sword (10) or Darkness (7).
 
 ## Speed
 

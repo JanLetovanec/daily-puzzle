@@ -22,6 +22,14 @@ const SCENARIOS: Record<string, PuzzleState> = {
     ],
     tiles: [aTile(at(1, 3), { radiance: 1 })],
   }),
+  lastBlow: aPuzzle({
+    heroes: [aRogue(at(2, 3), { darkness: 1 })],
+    monsters: [aMonster("goblin", at(2, 2), 1)],
+  }),
+  lastImp: aPuzzle({
+    heroes: [aRogue(at(2, 3), { darkness: 1 })],
+    monsters: [{ ...aMonster("imp", at(2, 2), 1, { fire: 1 }, ["fireBurst"]), name: "Imp" }],
+  }),
   priest: aPuzzle({
     heroes: [aPriest(at(2, 3), { radiance: 3 }), { ...aFighter(at(2, 1), { storm: 1, earth: 1 }), usedActionIds: ["windUp"] }],
     monsters: [aMonster("ogre", at(3, 4), 3)],
