@@ -31,6 +31,7 @@ import sweep from "@/assets/actions/sweep.svg";
 import ward from "@/assets/actions/ward.svg";
 import windUp from "@/assets/actions/windUp.svg";
 import zap from "@/assets/actions/zap.svg";
+import blinded from "@/assets/statuses/blinded.svg";
 import evasive from "@/assets/statuses/evasive.svg";
 import fireBurst from "@/assets/statuses/fireBurst.svg";
 import overwatch from "@/assets/statuses/overwatch.svg";
@@ -107,7 +108,7 @@ export const STATUS_ICONS: Record<StatusId, SvgIcon> = {
   overwatch,
   fireBurst,
   evasive,
-  blinded: blind,
+  blinded,
 };
 
 export const TILE_STATUS_ICONS: Record<TileStatusId, SvgIcon> = { hallowed: hallowedGround };

@@ -20,16 +20,23 @@ Read the neighbouring icons in `src/assets/<actions|tokens|units>/` first and ma
 
 ## Loop
 
-1. **Draft** 2-3 distinct variants into `<scratchpad>/icons/` (a Python script writing the SVGs is fine).
-2. **Preview sheet**: an HTML file showing existing neighbours plus the drafts at 44px, then the drafts at ~110px.
-   Shoot it without the dev server:
-   `node scripts/screenshot.mjs --url file://<sheet>.html --out <sheet>.png --element body --scale 3`
-   (apply the browser-library workaround from the user's instructions; `--element` must match one node, e.g. `'div >> nth=0'`).
-3. **Read the PNG** and fix obvious failures before showing anything: reads as something else (e.g. a curled horn
-   looked like a snail, an ice block like a laptop), low contrast against its background, clipped at the viewBox edge,
-   visibly smaller than its neighbours.
-4. **Present** one line per variant with its honest weakness, plus a recommendation. The user cannot open scratchpad
-   files, so describe the icons in words; offer the dev server for a real look.
+1. **Draft** 2-3 distinct variants per icon into the git-ignored `icon-drafts/` (empty it first; a Python script
+   writing the SVGs is fine; LF is fine there). Write `icon-drafts/drafts.json` for the review page:
+   ```json
+   { "title": "Rogue icons", "groups": [
+     { "name": "Flank", "kind": "action", "compare": ["actions/charge.svg"],
+       "variants": [{ "key": "A", "file": "flankA.svg", "note": "honest weakness", "recommended": true }] } ] }
+   ```
+   `kind` is `action` | `unit` | `status` | `token` and sets the real-size preview (unit on a tile with the `.hero`
+   style, status on the dark board badge). `compare` lists existing neighbours, relative to `src/assets/`.
+2. **Self-check**: start the dev server (visual-check skill) and keep it running until the review comes back.
+   Shoot `--url http://localhost:3000/icon-drafts/ --full-page --scale 1` and read it.
+3. **Fix obvious failures** before showing anything: reads as something else (e.g. a curled horn looked like a snail,
+   an ice block like a laptop, a mountain under a cloud like a volcano, dashed lines like a chain), low contrast
+   against its background (dark icons vanish on the status badge), clipped at the viewBox edge, visibly smaller than
+   its neighbours.
+4. **Present** one line per variant with its honest weakness, plus a recommendation, then send the user to
+   `http://localhost:3000/icon-drafts/`: they tick picks, comment, press **Copy review** and paste the result back.
 5. **Install** the pick:
    - Action: `src/assets/actions/<actionId>.svg`, imported and added to `ACTION_ICONS` in `src/features/puzzle/icons.ts`
      (imports and keys alphabetical).
@@ -37,10 +44,12 @@ Read the neighbouring icons in `src/assets/<actions|tokens|units>/` first and ma
 6. **Show it in place**: if the action isn't on a hero yet, add a self-targeting stand-in to the class dummy in
    `src/game/heroes.ts` with cost/target/effect rule text taken from `DESIGN.md` (markup: `{token}`, `[[term]]`,
    `[[term|label]]`, `**bold**`).
-7. Run `tsc --noEmit` and `eslint src`, then verify in the panel with the visual-check skill (tap the hero, tap the action).
+7. Run `tsc --noEmit` and `eslint src`. Verify with a review round of the installed icons: one group per kind with
+   the installed files and their neighbours in `compare` and no variants; the action bar scrolls off a phone screen,
+   so it is a poor check. Show the hero on the board with the visual-check skill. Then stop the dev server.
 
 ## Tweaks
 
-For "make X bigger / move the dot / thicker head" edits, change the installed SVG directly, re-shoot a small sheet
-with just the edited icons, and read it before reporting. When a request is ambiguous about shape ("thicker", "tall"),
+For "make X bigger / move the dot / thicker head" edits, change the installed SVG directly, re-shoot the review page
+with just the edited icons in `compare`, and read it before reporting. When a request is ambiguous about shape ("thicker", "tall"),
 make the smallest literal change, show it, and ask rather than guess twice.

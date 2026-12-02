@@ -43,6 +43,9 @@ next-env.d.ts
 # screenshots
 /screenshot*.png
 
+# icon drafts under review (dev-only /icon-drafts page)
+/icon-drafts/
+
 # repo-local Playwright browser and system libs
 /.playwright-libs/
 

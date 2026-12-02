@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const isProduction = process.env.NODE_ENV === "production";
 const DEFAULT_PAGE_EXTENSIONS = ["tsx", "ts", "jsx", "js"];
 
-// The level editor (page.dev.tsx, route.dev.ts) only exists in dev; static export also forbids its POST route.
+// Dev tools (level editor, icon drafts: page.dev.tsx, route.dev.ts) only exist in dev; static export also forbids their POST routes.
 const nextConfig: NextConfig = {
   output: isProduction ? "export" : undefined,
   pageExtensions: isProduction ? DEFAULT_PAGE_EXTENSIONS : [...DEFAULT_PAGE_EXTENSIONS, "dev.tsx", "dev.ts"],
