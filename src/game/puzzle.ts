@@ -6,7 +6,9 @@ import type { Token } from "./tokens";
 
 export type TileTokens = { position: Position; tokens: Token[] };
 
-export type Failure = { heroId: string; monsterName: string; gimmick: MonsterStatusId };
+export type Failure =
+  | { heroId: string; monsterName: string; gimmick: MonsterStatusId }
+  | { heroId: string; attackerId: string };
 
 export type PuzzleState = {
   heroes: Hero[];

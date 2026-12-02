@@ -182,7 +182,7 @@ describe("Blinded", () => {
     const next = attack(state, "fighter", ["imp"], 1);
 
     // Assert
-    expect(next.failure?.gimmick).toBe("fireBurst");
+    expect(next.failure).toMatchObject({ gimmick: "fireBurst" });
   });
 
   it("does not stop Evasive", () => {

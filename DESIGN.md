@@ -18,6 +18,7 @@
 ## Player Experience
 
 - Unlimited retries and undo.
+- Targets where the action would slay an ally show red.
 - Pass/fail, no score (possibly solve time).
 - No share card for now.
 
@@ -52,6 +53,8 @@
   - Any harm to an unprotected hero fails the puzzle: the hero is slain, no further actions can be taken,
     and the player must undo or reset.
   - Protection comes only from actions (e.g. Guard), never a global rule.
+  - Single-target attacks and pushes can target heroes too (e.g. Shadow Blade past a Warded Priest); a hit costs
+    a protected hero 1 Shield and slays an unprotected one. Area attacks (Sweep, Zap) only hit monsters.
 
 ### Classes
 
@@ -154,18 +157,18 @@ Earth:
 ##### Blind
 
 **Cost:** All your Darkness (minimum 1).  
-**Target:** A visible monster.  
+**Target:** Another visible unit.  
 **Effect:** It **gains** the Darkness paid and **Blinded** status.
 
 ##### Backstab
 
 **Cost:** All your Darkness (minimum 1).  
-**Target:** An adjacent visible monster.  
+**Target:** An adjacent visible unit.  
 **Effect:** **Damage** it for N, where N is the Darkness paid.
 
 ##### Flank
 
-**Target:** An adjacent visible monster with a hero on the tile directly beyond it.  
+**Target:** An adjacent visible unit with a hero on the tile directly beyond it.  
 **Effect:** **Damage** it for 3.
 
 ### Fighter (draft)
@@ -184,7 +187,7 @@ Earth:
 
 ##### Charge
 
-**Target:** A visible, reachable monster at least 2 tiles away.  
+**Target:** A visible, reachable unit at least 2 tiles away.  
 **Effect:** **Move** to the tile next to it; **Damage** it for 1, then **Push 1**.
 
 ##### Guard
@@ -210,7 +213,7 @@ Earth:
 ##### Shield Bash
 
 **Cost:** All your Shields (minimum 1).  
-**Target:** An adjacent visible monster.  
+**Target:** An adjacent visible unit.  
 **Effect:** **Push N**, where N is the Shields paid.
 
 #### Token Combos
@@ -235,13 +238,13 @@ Earth:
 ##### Shadow Blade
 
 **Cost:** 1 Darkness.  
-**Target:** An adjacent visible monster whose tile on the opposite side from you is free.  
+**Target:** An adjacent visible unit whose tile on the opposite side from you is free.  
 **Effect:** **Damage** it for 1, then **Teleport** to the tile on its opposite side.
 
 ##### Pound
 
 **Cost:** 1 Earth.  
-**Target:** An adjacent visible monster.  
+**Target:** An adjacent visible unit.  
 **Effect:** **Push 1**; if the push is blocked, **Damage** it for 2 instead.
 
 ##### Sliding Shove
@@ -373,8 +376,10 @@ Defined statuses are written as Effect / Ends:
 
 #### Blinded
 
-**Effect:** Nothing is visible to you, so you cannot attack anything that needs to be visible: Retaliate and
-Overwatch do nothing; Fire Burst and Evasive still work. Does not count as neutralised.  
+**Effect:** Nothing is visible to you, so you cannot attack or target anything that needs to be visible: Retaliate and
+Overwatch do nothing; Fire Burst and Evasive still work. A Blinded hero keeps only actions whose target need not be visible
+(moves, Self actions, Sweep).
+Does not count as neutralised.  
 **Ends:** When you have no Darkness.
 
 ### Alchemy

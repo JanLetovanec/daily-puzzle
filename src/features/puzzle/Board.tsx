@@ -169,6 +169,7 @@ type BoardProps = {
   selectedTile?: Position;
   selectedUnitId?: string;
   targets?: Position[];
+  fatalTargets?: Position[];
   cause?: StepCause;
   onTileClick: (position: Position) => void;
   onTileRightClick?: (position: Position) => void;
@@ -179,6 +180,7 @@ export function Board({
   selectedTile,
   selectedUnitId,
   targets = [],
+  fatalTargets = [],
   cause,
   onTileClick,
   onTileRightClick,
@@ -309,7 +311,7 @@ export function Board({
         return (
           <circle
             key={`target-${tileKey(target)}`}
-            className={styles.target}
+            className={fatalTargets.some((fatal) => samePosition(fatal, target)) ? styles.fatalTarget : styles.target}
             cx={x}
             cy={y}
             r={TILE_SIZE * 0.18}

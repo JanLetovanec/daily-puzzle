@@ -17,7 +17,10 @@ export type Term = { name: string; text: RuleText } | { name: string; effect: Ru
 
 export const TERMS: Record<TermId, Term> = {
   move: { name: "Move", text: "Go to the target tile one step at a time; everything resolves after each step." },
-  damage: { name: "Damage N", text: "Deal N damage to the target." },
+  damage: {
+    name: "Damage N",
+    text: "Deal N damage to the target. A hero hit without protection is slain, failing the puzzle.",
+  },
   push: {
     name: "Push N",
     text: "Move the unit N tiles away from you in a straight line. Stops dead at the first obstacle; no damage.",
@@ -81,7 +84,7 @@ export const TERMS: Record<TermId, Term> = {
   },
   blinded: {
     name: "Blinded",
-    effect: "Nothing is [[visible|visible]] to you, so you cannot attack anything that needs to be visible.",
+    effect: "Nothing is [[visible|visible]] to you, so you cannot attack or target anything that needs to be visible.",
     ends: "When you have no {darkness}.",
   },
   hallowed: {

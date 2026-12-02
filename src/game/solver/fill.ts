@@ -356,9 +356,12 @@ function heroArea(search: Search, current: Evaluation, index: number): Position[
 
 function harmingMonsters({ raw, run }: Evaluation) {
   const failure = run.state.failure;
+  if (!failure || !("gimmick" in failure)) {
+    return [];
+  }
   return raw.monsters.filter(({ kind }) => {
     const { name, gimmick } = MONSTER_TEMPLATES[kind];
-    return name === failure?.monsterName && gimmick === failure.gimmick;
+    return name === failure.monsterName && gimmick === failure.gimmick;
   });
 }
 

@@ -28,13 +28,13 @@ import {
   unitAt,
   visibleTiles,
   type PuzzleState,
-  type Unit,
 } from "./puzzle";
 import {
   clearStatusesAt,
   endStatusesWithoutTokens,
   gainStatus,
   gainTileStatus,
+  hasStatus,
   type StatusId,
 } from "./statuses";
 import { checkpoint, recordSteps } from "./steps";
@@ -44,6 +44,7 @@ const ONE_DARKNESS: Cost = { type: "darkness", count: 1 };
 
 type ActionRule = {
   cost?: Cost;
+  sightless?: true;
   targets: (state: PuzzleState, hero: Hero) => Position[];
   choices?: (state: PuzzleState, target: Position) => ActionId[];
   resolve: (state: PuzzleState, heroId: string, target: Position, paid: number, choice?: ActionId) => PuzzleState;
@@ -61,19 +62,16 @@ function gain(status: StatusId) {
   return (state: PuzzleState, heroId: string) => gainStatus(state, heroId, status);
 }
 
-function adjacentMonsters(state: PuzzleState, hero: Hero) {
-  return adjacentPositions(hero.position).filter((position) => monsterAt(state, position));
+function adjacentUnits(state: PuzzleState, hero: Hero) {
+  return adjacentPositions(hero.position).filter((position) => unitAt(state, position));
 }
 
-function idOf(unit: Unit | undefined, position: Position) {
+function unitIdAt(state: PuzzleState, position: Position) {
+  const unit = unitAt(state, position);
   if (!unit) {
     throw new Error(`No target unit at ${position.column},${position.row}.`);
   }
   return unit.id;
-}
-
-function monsterIdAt(state: PuzzleState, position: Position) {
-  return idOf(monsterAt(state, position), position);
 }
 
 function directionFromUnit(state: PuzzleState, unitId: string, target: Position) {
@@ -159,15 +157,18 @@ function skulkAgainIfDark(state: PuzzleState, heroId: string) {
 
 export const ACTION_RULES: Record<ActionId, ActionRule> = {
   move: {
+    sightless: true,
     targets: (state, hero) => straightLineTiles(hero.position, 2, (position) => !isFree(state, position)),
     resolve: (state, heroId, target) => walkTo(state, heroId, target),
   },
   diagonalMove: {
+    sightless: true,
     targets: (state, hero) =>
       straightLineTiles(hero.position, 2, (position) => !isFree(state, position), DIAGONAL_DIRECTIONS),
     resolve: (state, heroId, target) => walkTo(state, heroId, target),
   },
   pray: {
+    sightless: true,
     targets: self,
     resolve: (state, heroId) => gainTokens(state, heroId, "radiance", 2),
   },
@@ -223,10 +224,12 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     resolve: (state, _heroId, target) => gainTileStatus(putTokens(state, target, "radiance", 3), target, "hallowed"),
   },
   windUp: {
+    sightless: true,
     targets: self,
     resolve: (state, heroId) => gainTokens(state, heroId, "sword", 2),
   },
   elementalBlade: {
+    sightless: true,
     targets: self,
     resolve: (state, heroId) => {
       const hero = getUnit(state, heroId);
@@ -238,18 +241,19 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     targets: (state, hero) =>
       ROOK_DIRECTIONS.flatMap((direction) => {
         const target = firstUnitInLine(state, hero.position, direction);
-        return target && monsterAt(state, target) && distanceBetween(hero.position, target) >= 2 ? [target] : [];
+        return target && distanceBetween(hero.position, target) >= 2 ? [target] : [];
       }),
     resolve: (state, heroId, target) => {
-      const monsterId = monsterIdAt(state, target);
+      const unitId = unitIdAt(state, target);
       const direction = directionFromUnit(state, heroId, target);
       const arrived = walkTo(state, heroId, step(target, direction, -1));
-      const hit = attack(arrived, heroId, [monsterId], 1);
-      return findUnit(hit, monsterId) ? push(hit, monsterId, direction, 1).state : hit;
+      const hit = attack(arrived, heroId, [unitId], 1);
+      return findUnit(hit, unitId) ? push(hit, unitId, direction, 1).state : hit;
     },
   },
-  guard: { targets: selfWithAtLeast("shield", 1), resolve: gain("blocking") },
+  guard: { sightless: true, targets: selfWithAtLeast("shield", 1), resolve: gain("blocking") },
   standGround: {
+    sightless: true,
     targets: selfWithAtLeast("shield", 1),
     resolve: (state, heroId) => {
       const shielded = adjacentPositions(getUnit(state, heroId).position)
@@ -258,45 +262,54 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
       return gainStatus(shielded, heroId, "blockingArea");
     },
   },
-  smite: { cost: { type: "sword", count: 1 }, targets: selfWithAtLeast("radiance", 1), resolve: gain("holy") },
-  flamingSlash: { cost: { type: "fire", count: 1 }, targets: selfWithAtLeast("fire", 2), resolve: gain("flamingBlade") },
+  smite: {
+    cost: { type: "sword", count: 1 },
+    sightless: true,
+    targets: selfWithAtLeast("radiance", 1),
+    resolve: gain("holy"),
+  },
+  flamingSlash: {
+    cost: { type: "fire", count: 1 },
+    sightless: true,
+    targets: selfWithAtLeast("fire", 2),
+    resolve: gain("flamingBlade"),
+  },
   sweep: {
     cost: { type: "sword", count: 1 },
+    sightless: true,
     targets: (state, hero) =>
       surroundingPositions(hero.position).some((position) => monsterAt(state, position)) ? [hero.position] : [],
     resolve: (state, heroId) => attackMonstersOn(state, heroId, surroundingPositions(getUnit(state, heroId).position), 1),
   },
   shieldBash: {
     cost: { type: "shield", count: "all" },
-    targets: adjacentMonsters,
+    targets: adjacentUnits,
     resolve: (state, heroId, target, paid) =>
-      push(state, monsterIdAt(state, target), directionFromUnit(state, heroId, target), paid).state,
+      push(state, unitIdAt(state, target), directionFromUnit(state, heroId, target), paid).state,
   },
   shadowBlade: {
     cost: { type: "darkness", count: 1 },
     targets: (state, hero) =>
-      adjacentMonsters(state, hero).filter((target) =>
-        isFree(state, step(target, directionTo(hero.position, target))),
-      ),
+      adjacentUnits(state, hero).filter((target) => isFree(state, step(target, directionTo(hero.position, target)))),
     resolve: (state, heroId, target) => {
       const beyond = step(target, directionFromUnit(state, heroId, target));
-      return teleport(attack(state, heroId, [monsterIdAt(state, target)], 1), heroId, beyond);
+      return teleport(attack(state, heroId, [unitIdAt(state, target)], 1), heroId, beyond);
     },
   },
   pound: {
     cost: { type: "earth", count: 1 },
-    targets: adjacentMonsters,
+    targets: adjacentUnits,
     resolve: (state, heroId, target) => {
-      const monsterId = monsterIdAt(state, target);
-      const { state: pushed, blocked } = push(state, monsterId, directionFromUnit(state, heroId, target), 1);
-      return blocked ? attack(pushed, heroId, [monsterId], 2) : pushed;
+      const unitId = unitIdAt(state, target);
+      const { state: pushed, blocked } = push(state, unitId, directionFromUnit(state, heroId, target), 1);
+      return blocked ? attack(pushed, heroId, [unitId], 2) : pushed;
     },
   },
   slidingShove: {
     cost: { type: "ice", count: 1 },
-    targets: (state, hero) => adjacentPositions(hero.position).filter((position) => unitAt(state, position)),
+    targets: adjacentUnits,
     resolve: (state, heroId, target) => {
-      const unitId = idOf(unitAt(state, target), target);
+      const unitId = unitIdAt(state, target);
       const direction = directionFromUnit(state, heroId, target);
       let { state: current, blocked } = push(state, unitId, direction, 1);
       while (!blocked && isOnIce(current, unitId)) {
@@ -311,6 +324,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     resolve: (state, heroId, target) => attackMonstersOn(state, heroId, connectedTiles(state, target, "storm"), 1),
   },
   skulk: {
+    sightless: true,
     targets: (state, hero) => adjacentPositions(hero.position).filter((position) => isFree(state, position)),
     resolve: (state, heroId, target) => skulkAgainIfDark(walkTo(state, heroId, target), heroId),
   },
@@ -329,25 +343,34 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
   },
   blind: {
     cost: { type: "darkness", count: "all" },
-    targets: (state, hero) => visibleTiles(state, hero.position).filter((position) => monsterAt(state, position)),
+    targets: (state, hero) =>
+      visibleTiles(state, hero.position).filter(
+        (position) => unitAt(state, position) && !samePosition(position, hero.position),
+      ),
     resolve: (state, _heroId, target, paid) => {
-      const monsterId = monsterIdAt(state, target);
-      return gainStatus(gainTokens(state, monsterId, "darkness", paid), monsterId, "blinded");
+      const unitId = unitIdAt(state, target);
+      return gainStatus(gainTokens(state, unitId, "darkness", paid), unitId, "blinded");
     },
   },
   backstab: {
     cost: { type: "darkness", count: "all" },
-    targets: adjacentMonsters,
-    resolve: (state, heroId, target, paid) => attack(state, heroId, [monsterIdAt(state, target)], paid),
+    targets: adjacentUnits,
+    resolve: (state, heroId, target, paid) => attack(state, heroId, [unitIdAt(state, target)], paid),
   },
   flank: {
-    targets: (state, hero) => adjacentMonsters(state, hero).filter((target) => hasHeroBeyond(state, hero, target)),
-    resolve: (state, heroId, target) => attack(state, heroId, [monsterIdAt(state, target)], 3),
+    targets: (state, hero) => adjacentUnits(state, hero).filter((target) => hasHeroBeyond(state, hero, target)),
+    resolve: (state, heroId, target) => attack(state, heroId, [unitIdAt(state, target)], 3),
   },
 };
 
 export function actionTargets(state: PuzzleState, hero: Hero, actionId: ActionId): Position[] {
-  return ACTION_RULES[actionId].targets(state, hero);
+  const { sightless, targets } = ACTION_RULES[actionId];
+  return sightless || !hasStatus(hero, "blinded") ? targets(state, hero) : [];
+}
+
+export function slaysAlly(state: PuzzleState, heroId: string, actionId: ActionId, target: Position) {
+  const failure = tryPerformAction(state, heroId, actionId, target)?.failure;
+  return failure !== undefined && "attackerId" in failure;
 }
 
 export function actionChoices(state: PuzzleState, actionId: ActionId, target: Position): ActionId[] | undefined {

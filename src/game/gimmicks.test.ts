@@ -94,7 +94,7 @@ describe("Overwatch", () => {
     const next = performAction(state, "fighter", "move", at(2, 3));
 
     // Assert
-    expect(next.failure?.gimmick).toBe("overwatch");
+    expect(next.failure).toMatchObject({ gimmick: "overwatch" });
   });
 
   it("ignores a hero without Radiance", () => {

@@ -7,6 +7,10 @@ const SCENARIOS: Record<string, PuzzleState> = {
     heroes: [aFighter(at(2, 3), { earth: 1, sword: 1, storm: 1 })],
     monsters: [aMonster("ogre", at(2, 4), 3), aMonster("rat", at(2, 5), 1)],
   }),
+  friendlyFire: aPuzzle({
+    heroes: [aFighter(at(2, 3), { darkness: 1 }), aPriest(at(2, 2), { shield: 1 }, ["blocking"]), aRogue(at(1, 3))],
+    monsters: [{ ...aMonster("ogre", at(3, 3), 3), name: "Ogre" }],
+  }),
   monsters: aPuzzle({
     heroes: [aFighter(at(2, 3), { sword: 1 })],
     monsters: [

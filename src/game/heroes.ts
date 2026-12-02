@@ -64,7 +64,7 @@ export const dummyFighter: Hero = {
     {
       id: "charge",
       name: "Charge",
-      target: "A visible, reachable monster at least 2 tiles away.",
+      target: "A visible, reachable unit at least 2 tiles away.",
       effect: "[[move]] to the tile next to it; [[damage|Damage]] it for 1, then [[push|Push 1]].",
     },
     {
@@ -90,7 +90,7 @@ export const dummyFighter: Hero = {
       id: "shieldBash",
       name: "Shield Bash",
       cost: "All your {shield} (minimum 1).",
-      target: "An adjacent visible monster.",
+      target: "An adjacent visible unit.",
       effect: "[[push|Push N]], where N is the {shield} paid.",
     },
     {
@@ -117,14 +117,14 @@ export const dummyFighter: Hero = {
       id: "shadowBlade",
       name: "Shadow Blade",
       cost: "1 {darkness}.",
-      target: "An adjacent visible monster whose tile on the opposite side from you is free.",
+      target: "An adjacent visible unit whose tile on the opposite side from you is free.",
       effect: "[[damage|Damage]] it for 1, then [[teleport]] to the tile on its opposite side.",
     },
     {
       id: "pound",
       name: "Pound",
       cost: "1 {earth}.",
-      target: "An adjacent visible monster.",
+      target: "An adjacent visible unit.",
       effect: "[[push|Push 1]]; if the push is blocked, [[damage|Damage]] it for 2 instead.",
     },
     {
@@ -241,20 +241,20 @@ export const dummyRogue: Hero = {
       id: "blind",
       name: "Blind",
       cost: "All your {darkness} (minimum 1).",
-      target: "A [[visible]] monster.",
+      target: "Another [[visible]] unit.",
       effect: "It **gains** the {darkness} paid and [[blinded]] status.",
     },
     {
       id: "backstab",
       name: "Backstab",
       cost: "All your {darkness} (minimum 1).",
-      target: "An adjacent visible monster.",
+      target: "An adjacent visible unit.",
       effect: "[[damage|Damage]] it for N, where N is the {darkness} paid.",
     },
     {
       id: "flank",
       name: "Flank",
-      target: "An adjacent visible monster with a hero on the tile directly beyond it.",
+      target: "An adjacent visible unit with a hero on the tile directly beyond it.",
       effect: "[[damage|Damage]] it for 3.",
     },
   ],

@@ -1,7 +1,7 @@
+import { harmedBy } from "../combat";
 import type { ActionId, HeroClass } from "../heroes";
 import { levelProblems, puzzleFromLevel, type Level } from "../level";
 import type { PuzzleState } from "../puzzle";
-import { TERMS } from "../terms";
 import { interestOf, type Interest } from "./interest";
 import { applyMove, isWon, moveKey, stateKey, type Move } from "./moves";
 import { findWinningLines, type LineSearch } from "./search";
@@ -70,7 +70,7 @@ export function explainRun({ line, outcome, state }: SequenceRun, steps: Sequenc
     case "failed": {
       const failure = state.failure;
       const cause = failure
-        ? `${failure.monsterName}'s ${TERMS[failure.gimmick].name} harms the ${heroName(state, failure.heroId)}`
+        ? `${harmedBy(state, failure)} harms the ${heroName(state, failure.heroId)}`
         : "a hero is harmed";
       return `Step ${taken} (${describeStep(steps[taken - 1])}) fails: ${cause}.`;
     }

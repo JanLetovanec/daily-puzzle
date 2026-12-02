@@ -1,19 +1,26 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { actionAvailability, actionChoices, actionTargets, performActionSteps, type Availability } from "@/game/actions";
+import {
+  actionAvailability,
+  actionChoices,
+  actionTargets,
+  performActionSteps,
+  slaysAlly,
+  type Availability,
+} from "@/game/actions";
 import { samePosition, type Position } from "@/game/board";
 import type { ActionId, HeroAction } from "@/game/heroes";
+import { harmedBy } from "@/game/combat";
 import { getHero, getUnit, isHero, isWall, tokensOnTile, unitAt, type Failure, type PuzzleState } from "@/game/puzzle";
 import { endStatusesWithoutTokens, tileStatusesAt } from "@/game/statuses";
-import { TERMS } from "@/game/terms";
 import { Board } from "./Board";
 import styles from "./PuzzleBoard.module.css";
 import { TilePanel, type Choice, type Detail } from "./TilePanel";
 import { useStepPlayback } from "./useStepPlayback";
 
-function failureText(state: PuzzleState, { heroId, monsterName, gimmick }: Failure) {
-  return `The ${getHero(state, heroId).name} was slain by the ${monsterName}'s ${TERMS[gimmick].name}. Undo to try again.`;
+function failureText(state: PuzzleState, failure: Failure) {
+  return `The ${getHero(state, failure.heroId).name} was slain by the ${harmedBy(state, failure)}. Undo to try again.`;
 }
 
 type Selection = { tile: Position; actionId?: ActionId; detail?: Detail; pendingTarget?: Position };
@@ -35,6 +42,11 @@ export function PuzzleBoard({ startingPuzzle, children }: { startingPuzzle: Puzz
   const targets =
     !playback.isPlaying && selectedHero && selectedAction && availability(selectedAction) === "ready"
       ? actionTargets(state, selectedHero, selectedAction.id)
+      : [];
+
+  const fatalTargets =
+    selectedHero && selectedAction
+      ? targets.filter((target) => slaysAlly(state, selectedHero.id, selectedAction.id, target))
       : [];
 
   const pendingTarget = selection?.pendingTarget;
@@ -134,6 +146,7 @@ export function PuzzleBoard({ startingPuzzle, children }: { startingPuzzle: Puzz
         selectedTile={selection?.tile}
         selectedUnitId={selectedHero?.id}
         targets={pendingTarget ? [pendingTarget] : targets}
+        fatalTargets={fatalTargets}
         cause={cause}
         onTileClick={handleTileClick}
       />
