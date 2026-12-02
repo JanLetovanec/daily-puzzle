@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { hasWall, placedMonsterAt, puzzleFromLevel } from "../level";
+import { hasWall, heroAt, placedMonsterAt, puzzleFromLevel, type Level } from "../level";
 import { tokensOnTile } from "../puzzle";
 import { MONSTER_TEMPLATES } from "../monsters";
 import type { Position } from "../board";
 import { aLevel, aPlacedHero, aPlacedMonster, aTile, at, counts, withActions } from "../testing/testFactory";
 import type { Edits } from "./boardEdits";
-import { hallowedGroundSetups, lastBlowSetups, shadowBladeSetups, threatSetups, zapChainSetup } from "./patterns";
+import { hallowedGroundSetups, lastBlowSetups, stuckStepSetups, threatSetups, zapChainSetup } from "./patterns";
 import { mulberry32 } from "./random";
-import { parseSequence, stepMoves } from "./sequence";
+import { parseSequence, stepMoves, type SequenceStep } from "./sequence";
+
+function isReady(level: Level, steps: SequenceStep[]) {
+  return stepMoves(puzzleFromLevel(level), steps[0]).length > 0;
+}
 
 describe("hallowedGroundSetups", () => {
   it("lines a monster up to be pushed onto a tile the Priest can hallow", () => {
@@ -38,7 +42,7 @@ describe("hallowedGroundSetups", () => {
   });
 });
 
-describe("shadowBladeSetups", () => {
+describe("stuckStepSetups", () => {
   it("puts a monster with a free tile behind it next to the Fighter, and Darkness to pay with", () => {
     // Arrange
     const level = aLevel({ heroes: [withActions(aPlacedHero("Fighter", at(2, 3)), ["shadowBlade"])] });
@@ -46,7 +50,7 @@ describe("shadowBladeSetups", () => {
     const edits: Edits = { base: aLevel({}), random: mulberry32(1), tokenTypes: [] };
 
     // Act
-    const prepared = shadowBladeSetups(level, steps, [], edits).flatMap((setup) => setup() ?? []);
+    const prepared = stuckStepSetups(level, steps, [], edits).flatMap((setup) => setup() ?? []);
 
     // Assert
     expect(prepared.length).toBeGreaterThan(0);
@@ -67,11 +71,74 @@ describe("shadowBladeSetups", () => {
     const edits: Edits = { base: aLevel({}), random: mulberry32(1), tokenTypes: [] };
 
     // Act
-    const prepared = shadowBladeSetups(level, steps, line, edits).flatMap((setup) => setup() ?? []);
+    const prepared = stuckStepSetups(level, steps, line, edits).flatMap((setup) => setup() ?? []);
 
     // Assert
     expect(prepared.length).toBeGreaterThan(0);
     expect(prepared.every((candidate) => (counts(tokensOnTile(candidate, at(2, 3))).darkness ?? 0) >= 2)).toBe(true);
+  });
+  it("puts a monster next to the Rogue for Backstab, and Darkness to pay with", () => {
+    // Arrange
+    const level = aLevel({ heroes: [withActions(aPlacedHero("Rogue", at(2, 3)), ["backstab"])] });
+    const steps = parseSequence("Rogue backstab north");
+    const edits: Edits = { base: aLevel({}), random: mulberry32(1), tokenTypes: [] };
+
+    // Act
+    const prepared = stuckStepSetups(level, steps, [], edits).flatMap((setup) => setup() ?? []);
+
+    // Assert
+    expect(prepared.length).toBeGreaterThan(0);
+    expect(prepared.every((candidate) => placedMonsterAt(candidate, at(2, 2)) !== undefined)).toBe(true);
+    expect(prepared.every((candidate) => isReady(candidate, steps))).toBe(true);
+  });
+
+  it("puts a monster in the Rogue's sight for Blind", () => {
+    // Arrange
+    const level = aLevel({ heroes: [withActions(aPlacedHero("Rogue", at(2, 3)), ["blind"])] });
+    const steps = parseSequence("Rogue blind east");
+    const edits: Edits = { base: aLevel({}), random: mulberry32(1), tokenTypes: [] };
+
+    // Act
+    const prepared = stuckStepSetups(level, steps, [], edits).flatMap((setup) => setup() ?? []);
+
+    // Assert
+    expect(prepared.length).toBeGreaterThan(0);
+    expect(prepared.every((candidate) => candidate.monsters.some(({ position }) => position.row === 3))).toBe(true);
+    expect(prepared.every((candidate) => isReady(candidate, steps))).toBe(true);
+  });
+
+  it("puts Darkness on a free tile in the Rogue's sight for Sneak", () => {
+    // Arrange
+    const level = aLevel({ heroes: [withActions(aPlacedHero("Rogue", at(2, 3), { darkness: 1 }), ["sneak"])] });
+    const steps = parseSequence("Rogue sneak west");
+    const edits: Edits = { base: aLevel({}), random: mulberry32(1), tokenTypes: [] };
+
+    // Act
+    const prepared = stuckStepSetups(level, steps, [], edits).flatMap((setup) => setup() ?? []);
+
+    // Assert
+    const darkWest = (candidate: Level) =>
+      [at(0, 3), at(1, 3)].some((tile) => counts(tokensOnTile(candidate, tile)).darkness === 1);
+    expect(prepared.length).toBeGreaterThan(0);
+    expect(prepared.every(darkWest)).toBe(true);
+    expect(prepared.every((candidate) => isReady(candidate, steps))).toBe(true);
+  });
+
+  it("puts a monster next to the Rogue for Flank and moves another hero beyond it", () => {
+    // Arrange
+    const level = aLevel({
+      heroes: [withActions(aPlacedHero("Rogue", at(2, 3)), ["flank"]), withActions(aPlacedHero("Fighter", at(0, 0)), ["move"])],
+    });
+    const steps = parseSequence("Rogue flank north");
+    const edits: Edits = { base: aLevel({}), random: mulberry32(1), tokenTypes: [] };
+
+    // Act
+    const prepared = stuckStepSetups(level, steps, [], edits).flatMap((setup) => setup() ?? []);
+
+    // Assert
+    expect(prepared.length).toBeGreaterThan(0);
+    expect(prepared.every((candidate) => placedMonsterAt(candidate, at(2, 2)) !== undefined)).toBe(true);
+    expect(prepared.every((candidate) => heroAt(candidate, at(2, 1))?.heroClass === "Fighter")).toBe(true);
   });
 });
 

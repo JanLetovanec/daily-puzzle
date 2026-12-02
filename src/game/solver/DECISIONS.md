@@ -6,10 +6,16 @@
   boards fit; the player never sees them and the kit check ignores them. Same hit rate at 5-6 steps, found 5-8x faster.
 - From 4 steps on, only the step check runs ("dropping any step must lose"); the exhaustive "no win without this action"
   search is for 1-3 steps. It would not fit in time for long puzzles.
-- Steps are picked from all actions alike, so puzzles lean Fighter (14 actions against the Priest's 8). An even split
-  per hero (5 + 5 of 10, also when padding) found 0/72: the Priest cannot attack and 7 of its 8 actions are support,
-  and five support steps that all matter are too much for the filler. The 15 found without it had 1-4 Priest steps,
-  mostly 3. Left as is for now; "at least 3 each" is the softer option to try later.
+- A sequence first picks its party (2026-12-02): 2 or 3 heroes, equally likely, from `--heroes` (all by default),
+  always including the heroes of a `--must` step. Each party hero gets one step, the rest are picked from the party's
+  actions, and padding uses only the sequence's heroes (also `fill --pad` without `--heroes`). Before this, ten steps
+  out of every action nearly always used every hero. Some parties fail the generator checks more often: of 1000
+  ten-step sequences over all three heroes, 533 use all three, 265 Fighter + Rogue, 158 Fighter + Priest and 44
+  Priest + Rogue (only Backstab and Flank can finish, and neither can push after Hallowed Ground).
+- Within the party, steps are picked from all actions alike, so puzzles lean Fighter (14 actions against the Priest's 8).
+  An even split per hero (5 + 5 of 10, also when padding) found 0/72: the Priest cannot attack and 7 of its 8 actions
+  are support, and five support steps that all matter are too much for the filler. The 15 found without it had 1-4
+  Priest steps, mostly 3. Left as is for now; "at least 3 each" is the softer option to try later.
 - Deferred: generating "sensible" sequences (producer → consumer chains). Surprising solutions often break exactly those
   assumptions, so random sequences stay for now.
 
@@ -27,15 +33,16 @@
 
 ## Command line
 
-- `npm run puzzle` with no command does the harvest: random 10-step sequences over all heroes, 60s each, padded, on
+- `npm run puzzle` with no command does the harvest: random 10-step sequences, each with a party of 2-3 heroes, 60s
+  each, padded, on
   every core (worker threads), archiving every puzzle that passes until it has `--count` (5) of them. `--steps`,
   `--heroes`, `--time` and `--seed` tune it.
 
 ## Benchmarking
 
-`npm run puzzle -- bench` compares variants on the same sequences: 4 sets of 10-step sequences over all heroes (seeds
-5000, 6000, 7000, 8000), the first 26 of each filled for 60s (fill seed = set seed + index + 1), padded with all
-heroes; a hit is a board that passes `verifySolution` with at least the asked steps. It tables the failures by reason
+`npm run puzzle -- bench` compares variants on the same sequences: 4 sets of 10-step sequences, each with a party of
+2-3 heroes (seeds 5000, 6000, 7000, 8000), the first 26 of each filled for 60s (fill seed = set seed + index + 1),
+padded with each sequence's heroes; a hit is a board that passes `verifySolution` with at least the asked steps. It tables the failures by reason
 and by cause ("it cannot pay its Sword", "it has no target at all", ...); `--archive` keeps the hits. 104 sequences
 take ~25 minutes on 4 cores. Results so far (2026-11-30): 5/106 at the first harvest, 15/104 with 8, 14/104 with 9-10;
 10/104 with the Shadow Blade setup and post-alchemy boards (2026-12-01); 10/104 with 11 and the speed-ups. A single
@@ -152,7 +159,12 @@ Next:
   breaks the line" from 19 to 5. Likely the post-alchemy rule: the Fighter needs opposing tokens (Sword and Shield,
   Earth and Storm, Radiance and Darkness) that a board can no longer hold side by side. The two changes are not
   separated yet.
-- Per-hero balance, softer than 5 + 5: "at least 3 steps each".
+  Generalised to the Rogue (2026-12-02): Backstab, Blind and Sneak pay Darkness the same way. Their targets are a
+  monster next to the Rogue (Backstab), a monster on a random tile in its sight (Blind), or 1 Darkness on a free tile in
+  its sight (Sneak, which now also counts Darkness as a token it needs for repairs). Flank gets a monster next to the
+  Rogue plus another hero beyond it: already standing there, or moved at the start by the offset of its own earlier
+  steps, as the Hallowed Ground setup does for the Priest. The same replay check applies.
+- Per-hero balance, softer than 5 + 5: "at least 3 steps each" (parties give 1 each).
 - Build the board while playing: tiles stay undecided until a step looks at them, so a step that needs something gets it
   on a tile nothing has seen yet. Needs the engine to report which tiles each step looked at.
 

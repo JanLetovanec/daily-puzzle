@@ -14,7 +14,7 @@ import { generateSequences } from "../src/game/solver/generate";
 import { describeInterest, interestOf } from "../src/game/solver/interest";
 import { actionName } from "../src/game/solver/moves";
 import { verificationReport } from "../src/game/solver/report";
-import { describeSequence, describeStep, parseSequence, type SequenceStep } from "../src/game/solver/sequence";
+import { describeSequence, describeStep, heroesIn, parseSequence, type SequenceStep } from "../src/game/solver/sequence";
 import { verifySolution } from "../src/game/solver/verify";
 import type { Token } from "../src/game/tokens";
 import type { HarvestJob, HarvestResult } from "./harvestWorker.mts";
@@ -42,13 +42,16 @@ const USAGE = `Usage:
 
 A sequence is "<hero> <action> [direction]" steps separated by commas,
 e.g. "Priest move northwest, Fighter charge north".
---pad lets the filler reshape the sequence with random actions of those heroes: it swaps steps that turn out not to
-matter and may add up to 3 steps, never ending below the asked length; generate always does. --min-steps accepts a shorter solution, down to that many steps, when the full length is not found.
+Generated sequences pick a party of 2 or 3 of the --heroes (all by default) first, then give each of them at least
+one step; the heroes of a --must step are always in it.
+--pad lets the filler reshape the sequence with random actions of the sequence's heroes (or --heroes): it swaps steps
+that turn out not to matter and may add up to 3 steps, never ending below the asked length; generate always does,
+with the sequence's heroes. --min-steps accepts a shorter solution, down to that many steps, when the full length is not found.
 --archive adds every puzzle that passes to src/game/puzzles/archive.json, with its solution.
-With no command it fills random sequences (10 steps, all heroes, 60s each) on every core, padding like generate, and
+With no command it fills random sequences (10 steps, a party of 2-3 heroes, 60s each) on every core, padding like generate, and
 archives every puzzle that passes until it has --count of them (5 by default).
 bench fills the same sequences every run, so variants of the filler can be compared: 4 sets (seeds 5000, 6000, 7000,
-8000) of --sequences each (26 by default), 10 steps, all heroes, 60s each, padded, on every core. It then tables
+8000) of --sequences each (26 by default), 10 steps, a party of 2-3 heroes, 60s each, padded, on every core. It then tables
 why the sequences without a board failed.`;
 
 type Arguments = { positional: string[]; options: Map<string, string> };
@@ -193,11 +196,23 @@ async function save(level: Level, force: boolean) {
   console.log(`Saved ${path.relative(process.cwd(), file)}.`);
 }
 
-function fillOptions(base: Level, seed: number, options: Map<string, string>, defaultSeconds: number, pads: boolean) {
+function fillOptions(
+  base: Level,
+  seed: number,
+  options: Map<string, string>,
+  defaultSeconds: number,
+  padWith: HeroClass[] | undefined,
+) {
   const timeLimitMs = numberOption(options, "time", defaultSeconds) * 1000;
   const minSteps = options.has("min-steps") ? numberOption(options, "min-steps", 1) : undefined;
-  const padWith = pads ? parseHeroClasses(options.get("heroes")) : undefined;
   return fillOptionsFor(base, seed, timeLimitMs, { minSteps, padWith });
+}
+
+function paddingHeroes(options: Map<string, string>, steps: SequenceStep[]) {
+  if (!options.has("pad")) {
+    return undefined;
+  }
+  return options.has("heroes") ? parseHeroClasses(options.get("heroes")) : heroesIn(steps);
 }
 
 function reshapedText(asked: SequenceStep[], solved: SequenceStep[]) {
@@ -214,7 +229,7 @@ async function fill({ positional, options }: Arguments) {
   const date = options.get("date") ?? base.date;
   const seed = numberOption(options, "seed", randomSeed());
   console.log(`Filling a board for ${steps.map(describeStep).join(" → ")} (seed ${seed})…`);
-  const result = fillLevel(steps, fillOptions({ ...base, date }, seed, options, 60, options.has("pad")));
+  const result = fillLevel(steps, fillOptions({ ...base, date }, seed, options, 60, paddingHeroes(options, steps)));
   for (const problem of result.problems) {
     console.log(`✗ ${problem}`);
   }
@@ -286,13 +301,12 @@ async function generate({ options }: Arguments) {
       continue;
     }
     const fillSeed = seed + index + 1;
-    const result = fillLevel(steps, fillOptions(emptyLevel(today()), fillSeed, options, 5, true));
+    const result = fillLevel(steps, fillOptions(emptyLevel(today()), fillSeed, options, 5, heroesIn(steps)));
     if (result.level && result.line) {
       filled++;
       const archived = options.has("archive") ? `, ${await archive(result.level, result.steps)}` : "";
       const reproduce = [
         `--seed ${fillSeed} --pad`,
-        ...(options.has("heroes") ? [`--heroes ${options.get("heroes")}`] : []),
         ...(options.has("min-steps") ? [`--min-steps ${options.get("min-steps")}`] : []),
       ].join(" ");
       console.log(`    ✓ board found${archived}: npm run puzzle -- fill "${text}" ${reproduce}`);
@@ -348,7 +362,8 @@ async function harvest({ options }: Arguments) {
     for (let next = queue.next(); !next.done && found < wanted; next = queue.next()) {
       const [index, steps] = next.value;
       const jobStartedAt = Date.now();
-      const result = await filledBy(worker, { steps, base: emptyLevel(today()), seed: seed + index + 1, timeLimitMs, padWith: heroClasses });
+      const job = { steps, base: emptyLevel(today()), seed: seed + index + 1, timeLimitMs, padWith: heroesIn(steps) };
+      const result = await filledBy(worker, job);
       if (!result || found >= wanted) {
         return;
       }
@@ -426,7 +441,7 @@ async function bench({ options }: Arguments) {
     for (let next = queue.next(); !next.done; next = queue.next()) {
       const { label, steps, seed } = next.value;
       const jobStartedAt = Date.now();
-      const result = await filledBy(worker, { steps, base: emptyLevel(today()), seed, timeLimitMs, padWith: heroClasses });
+      const result = await filledBy(worker, { steps, base: emptyLevel(today()), seed, timeLimitMs, padWith: heroesIn(steps) });
       const timed = `${label.padStart(5)} ${((Date.now() - jobStartedAt) / 1000).toFixed(1).padStart(5)}s`;
       if (!result) {
         return;

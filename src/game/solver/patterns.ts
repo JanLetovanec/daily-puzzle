@@ -9,7 +9,8 @@ import {
   type Position,
 } from "../board";
 import { tokensYouHave } from "../costs";
-import type { HeroClass } from "../heroes";
+import { ACTION_RULES } from "../actions";
+import type { ActionId, Hero, HeroClass } from "../heroes";
 import {
   changeTileTokens,
   hasWall,
@@ -19,9 +20,10 @@ import {
   puzzleFromLevel,
   settledLevel,
   type Level,
+  type PlacedHero,
 } from "../level";
 import { MONSTER_TEMPLATES } from "../monsters";
-import { isFree, monsterAt, tokensOnTile, type PuzzleState } from "../puzzle";
+import { isFree, isHero, isOpen, monsterAt, tokensOnTile, unitAt, visibleTiles, type PuzzleState } from "../puzzle";
 import type { MonsterStatusId } from "../statuses";
 import { countOf } from "../tokens";
 import {
@@ -45,6 +47,10 @@ export type Setup = () => Level | undefined;
 
 type LevelEdit = (level: Level) => Level | undefined;
 
+type StuckStep = { raw: Level; before: PuzzleState; edits: Edits; hero: Hero; heroAtStart: PlacedHero };
+
+type TargetEdits = (stuck: StuckStep, aim: Position) => LevelEdit[];
+
 const HARMFUL_GIMMICKS: ReadonlySet<MonsterStatusId> = new Set(["overwatch", "retaliate", "fireBurst"]);
 const HARMFUL_KINDS = MONSTER_KINDS.filter((kind) => HARMFUL_GIMMICKS.has(MONSTER_TEMPLATES[kind].gimmick));
 const THREAT_HERO_RADIUS = 2;
@@ -52,7 +58,9 @@ const DARKNESS_AMOUNTS = [1, 2, 3];
 // One Storm pays for Zap, the other keeps the chain linked through the zapper's tile.
 const ZAPPER_TILE_STORM = 2;
 
-type HallowedPlan = { level: Level; edits: Edits; priestClass: string; priestShift: Position; aims: Position[] };
+type HallowedPlan = { level: Level; edits: Edits; priestClass: HeroClass; priestShift: Position; aims: Position[] };
+
+const unchanged: LevelEdit = (level) => level;
 
 export function stateBefore(raw: Level, line: Move[], index: number) {
   return line.slice(0, index).reduce(applyMove, puzzleFromLevel(raw));
@@ -60,13 +68,24 @@ export function stateBefore(raw: Level, line: Move[], index: number) {
 
 function heroFor<Placed extends Pick<SequenceStep, "heroClass">>(
   { heroes }: { heroes: Placed[] },
-  { heroClass }: SequenceStep,
+  { heroClass }: Pick<SequenceStep, "heroClass">,
 ) {
   return heroes.find((hero) => hero.heroClass === heroClass);
 }
 
 function aimsOf({ direction }: SequenceStep) {
   return direction ? [direction] : ROOK_DIRECTIONS;
+}
+
+function both(first: LevelEdit, second: LevelEdit): LevelEdit {
+  return (level) => {
+    const once = first(level);
+    return once && second(once);
+  };
+}
+
+function withHeroAt(level: Level, heroClass: HeroClass, position: Position): Level {
+  return { ...level, heroes: level.heroes.map((hero) => (hero.heroClass === heroClass ? { ...hero, position } : hero)) };
 }
 
 function withEarthOn(level: Level, position: Position) {
@@ -90,7 +109,7 @@ function withPriestLinedUp(level: Level, hallowed: Position, { edits, priestClas
   if (!priest || !start || isTaken(edits.base, priest.position)) {
     return undefined;
   }
-  return { ...level, heroes: level.heroes.map((hero) => (hero === priest ? { ...hero, position: start } : hero)) };
+  return withHeroAt(level, priestClass, start);
 }
 
 function pushOntoHallowed(plan: HallowedPlan, priestThen: Position, target: Position, hallowed: Position): Setup {
@@ -148,12 +167,9 @@ function replayedTo(level: Level, steps: SequenceStep[], line: Move[]) {
   );
 }
 
-function bladeVictims(raw: Level, before: PuzzleState, edits: Edits, target: Position, aim: Position): LevelEdit[] {
-  if (!isFree(before, step(target, aim))) {
-    return [];
-  }
+function monsterOn({ raw, before, edits }: StuckStep, target: Position): LevelEdit[] {
   if (monsterAt(before, target)) {
-    return [(level) => level];
+    return [unchanged];
   }
   if (!isFree(before, target) || isTaken(raw, target)) {
     return [];
@@ -165,34 +181,102 @@ function bladeVictims(raw: Level, before: PuzzleState, edits: Edits, target: Pos
   ];
 }
 
-export function shadowBladeSetups(raw: Level, steps: SequenceStep[], line: Move[], edits: Edits): Setup[] {
-  const bladeStep = steps.at(line.length);
-  if (bladeStep?.actionId !== "shadowBlade") {
+function sightedTiles({ before, hero }: StuckStep, aim: Position) {
+  return visibleTiles(before, hero.position).filter((position) => isInDirection(hero.position, position, aim));
+}
+
+function bladeVictims(stuck: StuckStep, aim: Position) {
+  const target = step(stuck.hero.position, aim);
+  return isFree(stuck.before, step(target, aim)) ? monsterOn(stuck, target) : [];
+}
+
+function adjacentVictims(stuck: StuckStep, aim: Position) {
+  return monsterOn(stuck, step(stuck.hero.position, aim));
+}
+
+function sightedVictims(stuck: StuckStep, aim: Position) {
+  const target = pick(stuck.edits.random, sightedTiles(stuck, aim));
+  return target ? monsterOn(stuck, target) : [];
+}
+
+function darkHideouts(stuck: StuckStep, aim: Position): LevelEdit[] {
+  const { raw, before, edits } = stuck;
+  const free = sightedTiles(stuck, aim).filter((position) => isFree(before, position) && !isTaken(raw, position));
+  const hideout = pick(edits.random, free);
+  return hideout ? [(level) => changeTileTokens(level, hideout, "darkness", 1)] : [];
+}
+
+function flankPartners({ raw, before, edits, hero }: StuckStep, beyond: Position): LevelEdit[] {
+  const standing = unitAt(before, beyond);
+  if (standing || !isOpen(before, beyond)) {
+    return standing && isHero(standing) ? [unchanged] : [];
+  }
+  return before.heroes.flatMap((partner) => {
+    const atStart = heroFor(raw, partner);
+    if (partner.id === hero.id || !atStart || isTaken(edits.base, atStart.position)) {
+      return [];
+    }
+    const start = {
+      column: beyond.column - (partner.position.column - atStart.position.column),
+      row: beyond.row - (partner.position.row - atStart.position.row),
+    };
+    return isOnBoard(start)
+      ? [(level: Level) => (isTaken(level, start) ? undefined : withHeroAt(level, partner.heroClass, start))]
+      : [];
+  });
+}
+
+function flankVictims(stuck: StuckStep, aim: Position) {
+  const target = step(stuck.hero.position, aim);
+  const partners = flankPartners(stuck, step(target, aim));
+  return monsterOn(stuck, target).flatMap((victim) => partners.map((partner) => both(victim, partner)));
+}
+
+const STUCK_STEP_TARGETS: Partial<Record<ActionId, TargetEdits>> = {
+  shadowBlade: bladeVictims,
+  backstab: adjacentVictims,
+  blind: sightedVictims,
+  sneak: darkHideouts,
+  flank: flankVictims,
+};
+
+function darknessPayments({ before, edits, hero, heroAtStart }: StuckStep): LevelEdit[] {
+  if (tokensYouHave(before, hero, "darkness") > 0) {
+    return [unchanged];
+  }
+  return [
+    ...DARKNESS_AMOUNTS.map((amount) => (level: Level) => changeTileTokens(level, hero.position, "darkness", amount)),
+    (level) => withHeroTokens(level, edits, heroAtStart.position, "darkness", 1),
+  ];
+}
+
+export function stuckStepSetups(raw: Level, steps: SequenceStep[], line: Move[], edits: Edits): Setup[] {
+  const stuckStep = steps.at(line.length);
+  const targets = stuckStep && STUCK_STEP_TARGETS[stuckStep.actionId];
+  if (!stuckStep || !targets) {
     return [];
   }
   const before = stateBefore(raw, line, line.length);
-  const hero = heroFor(before, bladeStep);
-  const heroAtStart = heroFor(raw, bladeStep);
+  const hero = heroFor(before, stuckStep);
+  const heroAtStart = heroFor(raw, stuckStep);
   if (!hero || !heroAtStart) {
     return [];
   }
-  const darkTile = (amount: number) => (level: Level) => changeTileTokens(level, hero.position, "darkness", amount);
-  const darkHero: LevelEdit = (level) => withHeroTokens(level, edits, heroAtStart.position, "darkness", 1);
-  const darkness: LevelEdit[] =
-    tokensYouHave(before, hero, "darkness") > 0 ? [(level) => level] : [...DARKNESS_AMOUNTS.map(darkTile), darkHero];
-  const victims = aimsOf(bladeStep).flatMap((aim) => bladeVictims(raw, before, edits, step(hero.position, aim), aim));
-  const isBladeReady = (level: Level) => {
+  const stuck: StuckStep = { raw, before, edits, hero, heroAtStart };
+  const payments = ACTION_RULES[stuckStep.actionId].cost?.type === "darkness" ? darknessPayments(stuck) : [unchanged];
+  const isReady = (level: Level) => {
     const state = replayedTo(level, steps, line);
-    return state !== undefined && stepMoves(state, bladeStep).length > 0;
+    return state !== undefined && stepMoves(state, stuckStep).length > 0;
   };
-  return victims.flatMap((victim) =>
-    darkness.map((dark) => () => {
-      const victimPlaced = victim(raw);
-      const darkened = victimPlaced && dark(victimPlaced);
-      const prepared = darkened && settledLevel(darkened);
-      return prepared && isBladeReady(prepared) ? prepared : undefined;
-    }),
-  );
+  return aimsOf(stuckStep)
+    .flatMap((aim) => targets(stuck, aim))
+    .flatMap((target) =>
+      payments.map((pay) => () => {
+        const edited = both(target, pay)(raw);
+        const prepared = edited && settledLevel(edited);
+        return prepared && isReady(prepared) ? prepared : undefined;
+      }),
+    );
 }
 
 export function threatSetups(raw: Level, steps: SequenceStep[], line: Move[], index: number, edits: Edits): Setup[] {

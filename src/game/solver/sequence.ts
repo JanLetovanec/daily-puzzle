@@ -91,6 +91,10 @@ export function describeSequence(steps: SequenceStep[]) {
   return steps.map(describeStep).join(", ");
 }
 
+export function heroesIn(steps: SequenceStep[]): HeroClass[] {
+  return [...new Set(steps.map(({ heroClass }) => heroClass))];
+}
+
 export function isInDirection(origin: Position, target: Position, direction: Position) {
   const distance = Math.max(Math.abs(target.column - origin.column), Math.abs(target.row - origin.row));
   return distance > 0 && samePosition(step(origin, direction, distance), target);

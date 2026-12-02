@@ -10,7 +10,7 @@ import {
   type GenerateOptions,
 } from "./generate";
 import { mulberry32 } from "./random";
-import { parseSequence, type SequenceStep } from "./sequence";
+import { heroesIn, parseSequence, type SequenceStep } from "./sequence";
 
 const options: GenerateOptions = {
   minSteps: 4,
@@ -194,6 +194,21 @@ describe("generateSequences", () => {
 
     // Assert
     expect(appended?.slice(steps.length).map(({ actionId }) => actionId)).toEqual(["haste", "zap"]);
+  });
+
+  it("picks a party of 2 or 3 of the heroes, each with at least one step", () => {
+    // Act
+    const { sequences } = generateSequences({
+      ...options,
+      minSteps: 10,
+      maxSteps: 10,
+      heroClasses: ["Fighter", "Priest", "Rogue"],
+      count: 20,
+    });
+
+    // Assert
+    expect(sequences).toHaveLength(20);
+    expect(new Set(sequences.map((steps) => heroesIn(steps).length))).toEqual(new Set([2, 3]));
   });
 
   it("only uses the allowed heroes", () => {

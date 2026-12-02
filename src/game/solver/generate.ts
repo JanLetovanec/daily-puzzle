@@ -1,7 +1,7 @@
 import { HERO_TEMPLATES, type HeroClass } from "../heroes";
 import { ACTION_TRAITS, AIM_DIRECTIONS, benefitsFrom, sequenceProblems } from "./feasibility";
 import { between, mulberry32, pick, shuffled, type Random } from "./random";
-import { describeSequence, type SequenceStep } from "./sequence";
+import { describeSequence, heroesIn, type SequenceStep } from "./sequence";
 
 export type GenerateOptions = {
   minSteps: number;
@@ -19,6 +19,8 @@ export type Generated = { sequences: SequenceStep[][]; attempts: number };
 const AIMS_WITH_A_DIRECTION = new Set(["line", "diagonal"]);
 const PADDING_ATTEMPTS = 200;
 const INSERTION_ATTEMPTS = 20;
+const SMALLEST_PARTY = 2;
+const LARGEST_PARTY = 3;
 
 function aimed(random: Random, step: SequenceStep): SequenceStep {
   const { aim } = ACTION_TRAITS[step.actionId];
@@ -58,12 +60,23 @@ function isSound(steps: SequenceStep[]) {
   return sequenceProblems(steps).length === 0 && suitsHallowedGround(steps);
 }
 
+function randomParty(random: Random, { heroClasses, mustUse }: GenerateOptions, length: number) {
+  const required = heroesIn(mustUse);
+  const others = shuffled(random, heroClasses.filter((heroClass) => !required.includes(heroClass)));
+  const wanted = between(random, SMALLEST_PARTY, LARGEST_PARTY) - required.length;
+  return [...required, ...others.slice(0, Math.max(0, Math.min(wanted, length - mustUse.length)))];
+}
+
 function randomSequence(random: Random, options: GenerateOptions) {
-  const { minSteps, maxSteps, heroClasses, mustUse } = options;
+  const { minSteps, maxSteps, mustUse } = options;
   const length = Math.max(mustUse.length, between(random, minSteps, maxSteps));
-  const pool = unusedActions(heroClasses, mustUse);
-  const extras = shuffled(random, pool).slice(0, length - mustUse.length);
-  return withDirectionsIfAsked(random, shuffled(random, [...mustUse, ...extras]), options);
+  const party = randomParty(random, options, length);
+  const firstSteps = party
+    .filter((heroClass) => !mustUse.some((step) => step.heroClass === heroClass))
+    .flatMap((heroClass) => pick(random, unusedActions([heroClass], mustUse)) ?? []);
+  const chosen = [...mustUse, ...firstSteps];
+  const extras = shuffled(random, unusedActions(party, chosen)).slice(0, length - chosen.length);
+  return withDirectionsIfAsked(random, shuffled(random, [...chosen, ...extras]), options);
 }
 
 export function generateSequences(options: GenerateOptions): Generated {

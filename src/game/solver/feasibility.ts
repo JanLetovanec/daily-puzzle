@@ -32,7 +32,7 @@ export const ACTION_TRAITS: Record<ActionId, ActionTraits> = {
   slidingShove: { aim: "line", attacks: false, pushes: true, needs: ["ice"] },
   zap: { aim: "line", attacks: true, pushes: false, needs: ["storm"] },
   skulk: { aim: "line", attacks: false, pushes: false, needs: [] },
-  sneak: { aim: "line", attacks: false, pushes: false, needs: [] },
+  sneak: { aim: "line", attacks: false, pushes: false, needs: ["darkness"] },
   dustBomb: { aim: "line", attacks: false, pushes: false, needs: [] },
   blind: { aim: "line", attacks: false, pushes: false, needs: [] },
   backstab: { aim: "line", attacks: true, pushes: false, needs: [] },

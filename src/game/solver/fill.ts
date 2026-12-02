@@ -45,8 +45,8 @@ import { actionName, applyMove, moveKey, sameMove, type Move } from "./moves";
 import {
   hallowedGroundSetups,
   lastBlowSetups,
-  shadowBladeSetups,
   stateBefore,
+  stuckStepSetups,
   threatSetups,
   zapChainSetup,
   type Setup,
@@ -445,17 +445,17 @@ function setUpHallowedGround(search: Search, current: Evaluation) {
   return tried.length > 0 ? firstImproving(search, current, tried) : undefined;
 }
 
-function setUpShadowBlade(search: Search, current: Evaluation) {
-  const setups = shadowBladeSetups(current.raw, search.steps, current.run.line, search.edits);
-  const bladed = firstImproving(search, current, shuffled(search.edits.random, setups));
-  return bladed && bladed.score > current.score ? bladed : undefined;
+function setUpStuckStep(search: Search, current: Evaluation) {
+  const setups = stuckStepSetups(current.raw, search.steps, current.run.line, search.edits);
+  const prepared = firstImproving(search, current, shuffled(search.edits.random, setups));
+  return prepared && prepared.score > current.score ? prepared : undefined;
 }
 
 function propose(search: Search, current: Evaluation): Evaluation | undefined {
   if (current.stage.kind === "stuck") {
-    const bladed = setUpShadowBlade(search, current);
-    if (bladed) {
-      return bladed;
+    const prepared = setUpStuckStep(search, current);
+    if (prepared) {
+      return prepared;
     }
     const repaired = repairs(search, current.raw, current.run).map((level) => evaluate(search, level, current.run.line));
     const best = repaired.reduce<Evaluation | undefined>(

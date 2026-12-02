@@ -14,7 +14,7 @@ import { setTileTokens, tokensOnTile } from "../puzzle";
 import { tokenNeededFor } from "../statuses";
 import { TOKEN_INFO, countOf, type Token, type TokenType } from "../tokens";
 import { between, pick, type Random } from "./random";
-import type { SequenceStep } from "./sequence";
+import { heroesIn, type SequenceStep } from "./sequence";
 
 export type Edits = { base: Level; random: Random; tokenTypes: TokenType[] };
 
@@ -131,8 +131,7 @@ export function withHeroTokens(
 }
 
 export function withHeroes(level: Level, steps: SequenceStep[], random: Random): Level {
-  const heroClasses = [...new Set(steps.map(({ heroClass }) => heroClass))];
-  return heroClasses.reduce<Level>((current, heroClass) => {
+  return heroesIn(steps).reduce<Level>((current, heroClass) => {
     const actions = classActionIds(heroClass).filter((id) =>
       steps.some((sequenceStep) => sequenceStep.heroClass === heroClass && sequenceStep.actionId === id),
     );
