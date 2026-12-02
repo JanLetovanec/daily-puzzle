@@ -1,5 +1,5 @@
 import type { PuzzleState } from "../puzzle";
-import { aFighter, aMonster, aPriest, aPuzzle, aTile, at } from "../testing/testFactory";
+import { aFighter, aMonster, aPriest, aPuzzle, aRogue, aTile, at } from "../testing/testFactory";
 import { tokenTestPuzzle } from "./tokenTestPuzzle";
 
 const SCENARIOS: Record<string, PuzzleState> = {
@@ -22,6 +22,14 @@ const SCENARIOS: Record<string, PuzzleState> = {
     heroes: [aPriest(at(2, 3), { radiance: 3 }), { ...aFighter(at(2, 1), { storm: 1, earth: 1 }), usedActionIds: ["windUp"] }],
     monsters: [aMonster("ogre", at(3, 4), 3)],
     tiles: [aTile(at(3, 3), { earth: 1 })],
+  }),
+  rogue: aPuzzle({
+    heroes: [aRogue(at(1, 3), { darkness: 2, earth: 1 }), aFighter(at(3, 2))],
+    monsters: [
+      { ...aMonster("goblin", at(1, 0), 2, { arrow: 1 }, ["overwatch"]), name: "Goblin" },
+      { ...aMonster("ogre", at(2, 2), 3, { sword: 1 }, ["retaliate"]), name: "Ogre" },
+    ],
+    tiles: [aTile(at(1, 1), { darkness: 1 }), aTile(at(0, 3), { radiance: 1 })],
   }),
   teleport: aPuzzle({
     heroes: [aFighter(at(2, 3), { darkness: 1 })],

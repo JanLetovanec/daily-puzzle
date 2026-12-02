@@ -25,11 +25,17 @@ export type ActionId =
   | "ward"
   | "holyFire"
   | "blessedWater"
-  | "hallowedGround";
+  | "hallowedGround"
+  | "sneak"
+  | "backstab"
+  | "blind"
+  | "skulk"
+  | "dustBomb"
+  | "flank";
 
 export type HeroAction = { id: ActionId; name: string; cost?: RuleText; target: RuleText; effect: RuleText };
 
-export type HeroClass = "Fighter" | "Priest";
+export type HeroClass = "Fighter" | "Priest" | "Rogue";
 
 export type Hero = {
   id: string;
@@ -199,4 +205,62 @@ export const dummyPriest: Hero = {
   statuses: [],
 };
 
-export const HERO_TEMPLATES: Record<HeroClass, Hero> = { Fighter: dummyFighter, Priest: dummyPriest };
+export const dummyRogue: Hero = {
+  id: "rogue",
+  name: "Rogue",
+  heroClass: "Rogue",
+  position: { column: 1, row: 3 },
+  actions: [
+    {
+      id: "move",
+      name: "Move",
+      target: "A free reachable tile up to 2 tiles away.",
+      effect: "[[move]] to it.",
+    },
+    {
+      id: "skulk",
+      name: "Skulk",
+      target: "A free adjacent tile.",
+      effect: "[[move]] to it; then, if you have {darkness}, you must pay 1 {darkness} and refresh Skulk.",
+    },
+    {
+      id: "sneak",
+      name: "Sneak",
+      cost: "1 {darkness}.",
+      target: "A [[visible]] free tile with {darkness}.",
+      effect: "[[teleport]] to it.",
+    },
+    {
+      id: "dustBomb",
+      name: "Dust Bomb",
+      cost: "1 {earth}.",
+      target: "A [[visible]] tile.",
+      effect: "**Put** 1 {darkness} on it.",
+    },
+    {
+      id: "blind",
+      name: "Blind",
+      cost: "All your {darkness} (minimum 1).",
+      target: "A [[visible]] monster.",
+      effect: "It **gains** the {darkness} paid and [[blinded]] status.",
+    },
+    {
+      id: "backstab",
+      name: "Backstab",
+      cost: "All your {darkness} (minimum 1).",
+      target: "An adjacent visible monster.",
+      effect: "[[damage|Damage]] it for N, where N is the {darkness} paid.",
+    },
+    {
+      id: "flank",
+      name: "Flank",
+      target: "An adjacent visible monster with a hero on the tile directly beyond it.",
+      effect: "[[damage|Damage]] it for 3.",
+    },
+  ],
+  usedActionIds: [],
+  tokens: [],
+  statuses: [],
+};
+
+export const HERO_TEMPLATES: Record<HeroClass, Hero> = { Fighter: dummyFighter, Priest: dummyPriest, Rogue: dummyRogue };

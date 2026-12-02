@@ -31,6 +31,12 @@ export const ACTION_TRAITS: Record<ActionId, ActionTraits> = {
   pound: { aim: "line", attacks: true, pushes: true, needs: [] },
   slidingShove: { aim: "line", attacks: false, pushes: true, needs: ["ice"] },
   zap: { aim: "line", attacks: true, pushes: false, needs: ["storm"] },
+  skulk: { aim: "line", attacks: false, pushes: false, needs: [] },
+  sneak: { aim: "line", attacks: false, pushes: false, needs: [] },
+  dustBomb: { aim: "line", attacks: false, pushes: false, needs: [] },
+  blind: { aim: "line", attacks: false, pushes: false, needs: [] },
+  backstab: { aim: "line", attacks: true, pushes: false, needs: [] },
+  flank: { aim: "line", attacks: true, pushes: false, needs: [] },
 };
 
 export const DISARMING_ACTIONS: ReadonlySet<ActionId> = new Set([
@@ -40,11 +46,12 @@ export const DISARMING_ACTIONS: ReadonlySet<ActionId> = new Set([
   "shieldBash",
   "pound",
   "slidingShove",
+  "blind",
 ]);
 
 export const DEFENSIVE_ACTIONS: ReadonlySet<ActionId> = new Set(["guard", "standGround", "ward"]);
 
-export const GUARDING_ACTIONS: ReadonlySet<ActionId> = new Set(["guard", "standGround", "ward", "blessedWater"]);
+export const GUARDING_ACTIONS: ReadonlySet<ActionId> = new Set(["guard", "standGround", "ward", "blessedWater", "blind"]);
 
 const PRODUCED_TOKEN: Partial<Record<ActionId, TokenType>> = {
   windUp: "sword",
@@ -53,6 +60,7 @@ const PRODUCED_TOKEN: Partial<Record<ActionId, TokenType>> = {
   bless: "radiance",
   holyFire: "radiance",
   standGround: "shield",
+  dustBomb: "darkness",
 };
 
 function usesToken(actionId: ActionId, type: TokenType) {

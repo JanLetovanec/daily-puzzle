@@ -69,7 +69,7 @@ export const TERMS: Record<TermId, Term> = {
   },
   fireBurst: {
     name: "Fire Burst",
-    effect: "When you die, [[damage|Damage]] each adjacent unit for 3.",
+    effect: "When you die, [[damage|Damage]] each adjacent unit for 3 (need not be visible).",
     ends: "When you have no {fire}.",
   },
   evasive: {
@@ -78,6 +78,11 @@ export const TERMS: Record<TermId, Term> = {
       "At the end of a hero's action, if that hero is adjacent, [[move]] 1 tile directly away from them " +
       "(never sideways; if that tile is blocked, nothing happens).",
     ends: "Never.",
+  },
+  blinded: {
+    name: "Blinded",
+    effect: "Nothing is [[visible|visible]] to you, so you cannot attack anything that needs to be visible.",
+    ends: "When you have no {darkness}.",
   },
   hallowed: {
     name: "Hallowed",

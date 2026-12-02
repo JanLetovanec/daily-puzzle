@@ -78,7 +78,9 @@ function strike(state: PuzzleState, monster: Monster, heroId: string, gimmick: S
 }
 
 function sees(state: PuzzleState, monster: Monster, position: Position) {
-  return visibleTiles(state, monster.position).some((seen) => samePosition(seen, position));
+  return (
+    !hasStatus(monster, "blinded") && visibleTiles(state, monster.position).some((seen) => samePosition(seen, position))
+  );
 }
 
 function currentMonster(state: PuzzleState, monsterId: string) {

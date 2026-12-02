@@ -7,7 +7,9 @@ export type HeroStatusId = "blocking" | "blockingArea" | "holy" | "flamingBlade"
 
 export type MonsterStatusId = "retaliate" | "overwatch" | "fireBurst" | "evasive";
 
-export type StatusId = HeroStatusId | MonsterStatusId;
+export type ConditionId = "blinded";
+
+export type StatusId = HeroStatusId | MonsterStatusId | ConditionId;
 
 export type TileStatusId = "hallowed";
 
@@ -28,7 +30,15 @@ const MONSTER_ENDS_WITHOUT: Record<MonsterStatusId, TokenType | undefined> = {
   evasive: undefined,
 };
 
-const ENDS_WITHOUT: Record<StatusId, TokenType | undefined> = { ...HERO_ENDS_WITHOUT, ...MONSTER_ENDS_WITHOUT };
+const CONDITION_ENDS_WITHOUT: Record<ConditionId, TokenType> = {
+  blinded: "darkness",
+};
+
+const ENDS_WITHOUT: Record<StatusId, TokenType | undefined> = {
+  ...HERO_ENDS_WITHOUT,
+  ...MONSTER_ENDS_WITHOUT,
+  ...CONDITION_ENDS_WITHOUT,
+};
 
 const TILE_ENDS_WITHOUT: Record<TileStatusId, TokenType> = {
   hallowed: "radiance",

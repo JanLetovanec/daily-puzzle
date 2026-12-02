@@ -3,12 +3,16 @@ import type { HeroClass } from "@/game/heroes";
 import type { MonsterKind } from "@/game/monsters";
 import type { StatusId, TileStatusId } from "@/game/statuses";
 import type { TokenType } from "@/game/tokens";
+import backstab from "@/assets/actions/backstab.svg";
 import bless from "@/assets/actions/bless.svg";
 import blessedWater from "@/assets/actions/blessedWater.svg";
+import blind from "@/assets/actions/blind.svg";
 import charge from "@/assets/actions/charge.svg";
 import diagonalMove from "@/assets/actions/diagonalMove.svg";
+import dustBomb from "@/assets/actions/dustBomb.svg";
 import elementalBlade from "@/assets/actions/elementalBlade.svg";
 import flamingSlash from "@/assets/actions/flamingSlash.svg";
+import flank from "@/assets/actions/flank.svg";
 import guard from "@/assets/actions/guard.svg";
 import hallowedGround from "@/assets/actions/hallowedGround.svg";
 import haste from "@/assets/actions/haste.svg";
@@ -18,8 +22,10 @@ import pound from "@/assets/actions/pound.svg";
 import pray from "@/assets/actions/pray.svg";
 import shadowBlade from "@/assets/actions/shadowBlade.svg";
 import shieldBash from "@/assets/actions/shieldBash.svg";
+import skulk from "@/assets/actions/skulk.svg";
 import slidingShove from "@/assets/actions/slidingShove.svg";
 import smite from "@/assets/actions/smite.svg";
+import sneak from "@/assets/actions/sneak.svg";
 import standGround from "@/assets/actions/standGround.svg";
 import sweep from "@/assets/actions/sweep.svg";
 import ward from "@/assets/actions/ward.svg";
@@ -40,6 +46,7 @@ import storm from "@/assets/tokens/storm.svg";
 import sword from "@/assets/tokens/sword.svg";
 import goblin from "@/assets/units/goblin.svg";
 import helmet from "@/assets/units/helmet.svg";
+import hood from "@/assets/units/hood.svg";
 import imp from "@/assets/units/imp.svg";
 import mitre from "@/assets/units/mitre.svg";
 import ogre from "@/assets/units/ogre.svg";
@@ -60,11 +67,15 @@ export const TOKEN_ICONS: Record<TokenType, SvgIcon> = {
 };
 
 export const ACTION_ICONS: Record<string, SvgIcon> = {
+  backstab,
   bless,
+  blind,
   blessedWater,
   charge,
   diagonalMove,
+  dustBomb,
   elementalBlade,
+  flank,
   flamingSlash,
   guard,
   hallowedGround,
@@ -75,8 +86,10 @@ export const ACTION_ICONS: Record<string, SvgIcon> = {
   pray,
   shadowBlade,
   shieldBash,
+  skulk,
   slidingShove,
   smite,
+  sneak,
   standGround,
   sweep,
   ward,
@@ -94,10 +107,11 @@ export const STATUS_ICONS: Record<StatusId, SvgIcon> = {
   overwatch,
   fireBurst,
   evasive,
+  blinded: blind,
 };
 
 export const TILE_STATUS_ICONS: Record<TileStatusId, SvgIcon> = { hallowed: hallowedGround };
 
-export const HERO_ICONS: Record<HeroClass, SvgIcon> = { Fighter: helmet, Priest: mitre };
+export const HERO_ICONS: Record<HeroClass, SvgIcon> = { Fighter: helmet, Priest: mitre, Rogue: hood };
 
 export const MONSTER_ICONS: Record<MonsterKind, SvgIcon> = { goblin, imp, ogre, rat };

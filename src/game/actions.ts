@@ -40,6 +40,8 @@ import {
 import { checkpoint, recordSteps } from "./steps";
 import { ELEMENTS, addCount, countOf, type TokenType } from "./tokens";
 
+const ONE_DARKNESS: Cost = { type: "darkness", count: 1 };
+
 type ActionRule = {
   cost?: Cost;
   targets: (state: PuzzleState, hero: Hero) => Position[];
@@ -139,6 +141,19 @@ function connectedTiles(state: PuzzleState, start: Position, type: TokenType) {
 function attackMonstersOn(state: PuzzleState, heroId: string, positions: Position[], amount: number) {
   const monsterIds = positions.flatMap((position) => monsterAt(state, position)?.id ?? []);
   return attack(state, heroId, monsterIds, amount);
+}
+
+function hasHeroBeyond(state: PuzzleState, hero: Hero, target: Position) {
+  const beyond = unitAt(state, step(target, directionTo(hero.position, target)));
+  return beyond !== undefined && isHero(beyond);
+}
+
+function skulkAgainIfDark(state: PuzzleState, heroId: string) {
+  if (!canPay(state, getUnit(state, heroId), ONE_DARKNESS)) {
+    return state;
+  }
+  const paid = endStatusesWithoutTokens(payCost(state, heroId, ONE_DARKNESS).state);
+  return checkpoint(refreshAction(paid, heroId, "skulk"), { kind: "pay" });
 }
 
 
@@ -295,6 +310,40 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     targets: (state, hero) => adjacentPositions(hero.position).filter((position) => hasToken(state, position, "storm")),
     resolve: (state, heroId, target) => attackMonstersOn(state, heroId, connectedTiles(state, target, "storm"), 1),
   },
+  skulk: {
+    targets: (state, hero) => adjacentPositions(hero.position).filter((position) => isFree(state, position)),
+    resolve: (state, heroId, target) => skulkAgainIfDark(walkTo(state, heroId, target), heroId),
+  },
+  sneak: {
+    cost: ONE_DARKNESS,
+    targets: (state, hero) =>
+      visibleTiles(state, hero.position).filter(
+        (position) => isFree(state, position) && hasToken(state, position, "darkness"),
+      ),
+    resolve: (state, heroId, target) => teleport(state, heroId, target),
+  },
+  dustBomb: {
+    cost: { type: "earth", count: 1 },
+    targets: (state, hero) => visibleTiles(state, hero.position),
+    resolve: (state, _heroId, target) => putTokens(state, target, "darkness", 1),
+  },
+  blind: {
+    cost: { type: "darkness", count: "all" },
+    targets: (state, hero) => visibleTiles(state, hero.position).filter((position) => monsterAt(state, position)),
+    resolve: (state, _heroId, target, paid) => {
+      const monsterId = monsterIdAt(state, target);
+      return gainStatus(gainTokens(state, monsterId, "darkness", paid), monsterId, "blinded");
+    },
+  },
+  backstab: {
+    cost: { type: "darkness", count: "all" },
+    targets: adjacentMonsters,
+    resolve: (state, heroId, target, paid) => attack(state, heroId, [monsterIdAt(state, target)], paid),
+  },
+  flank: {
+    targets: (state, hero) => adjacentMonsters(state, hero).filter((target) => hasHeroBeyond(state, hero, target)),
+    resolve: (state, heroId, target) => attack(state, heroId, [monsterIdAt(state, target)], 3),
+  },
 };
 
 export function actionTargets(state: PuzzleState, hero: Hero, actionId: ActionId): Position[] {
@@ -368,11 +417,11 @@ export function tryPerformAction(
     return undefined;
   }
   const { cost, resolve } = ACTION_RULES[actionId];
-  const { state: paidState, paid } = cost ? payCost(state, heroId, cost) : { state, paid: 0 };
+  const used = markUsed(state, heroId, actionId);
+  const { state: paidState, paid } = cost ? payCost(used, heroId, cost) : { state: used, paid: 0 };
   const settled = endStatusesWithoutTokens(paidState);
   const resolved = resolve(cost ? checkpoint(settled, { kind: "pay" }) : settled, heroId, target, paid, choice);
-  const evaded = evade(endStatusesWithoutTokens(resolved), heroId);
-  return markUsed(endStatusesWithoutTokens(evaded), heroId, actionId);
+  return endStatusesWithoutTokens(evade(endStatusesWithoutTokens(resolved), heroId));
 }
 
 export function performActionSteps(

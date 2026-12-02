@@ -127,13 +127,46 @@ Earth:
 
 ### Rogue (draft)
 
-- **Sneak**: cost 1 Darkness; teleport to any tile with Darkness in a straight line.
-- **Backstab**: consume all Darkness on yourself; deal that much damage to an adjacent monster.
-- **Blind**: put all your Darkness on a target monster; it gains Blinded (cannot react; removed when it has no Darkness).
-  Blinded does not count as neutralised.
-- **Skulk**: move 1; then, if you have Darkness, pay 1 Darkness and refresh this action (mandatory).
-- **Dust Bomb**: cost 1 Earth; put 1 Darkness on a visible tile.
-- **Flank**: if a hero is adjacent on the opposite side of an adjacent monster, deal 3 damage to it.
+#### General
+
+##### Move
+
+**Target:** A free reachable tile up to 2 tiles away.  
+**Effect:** **Move** to it.
+
+##### Skulk
+
+**Target:** A free adjacent tile.  
+**Effect:** **Move** to it; then, if you have Darkness, you must pay 1 Darkness and refresh Skulk.
+
+##### Sneak
+
+**Cost:** 1 Darkness.  
+**Target:** A visible free tile with Darkness.  
+**Effect:** **Teleport** to it.
+
+##### Dust Bomb
+
+**Cost:** 1 Earth.  
+**Target:** A visible tile.  
+**Effect:** **Put** 1 Darkness on it.
+
+##### Blind
+
+**Cost:** All your Darkness (minimum 1).  
+**Target:** A visible monster.  
+**Effect:** It **gains** the Darkness paid and **Blinded** status.
+
+##### Backstab
+
+**Cost:** All your Darkness (minimum 1).  
+**Target:** An adjacent visible monster.  
+**Effect:** **Damage** it for N, where N is the Darkness paid.
+
+##### Flank
+
+**Target:** An adjacent visible monster with a hero on the tile directly beyond it.  
+**Effect:** **Damage** it for 3.
 
 ### Fighter (draft)
 
@@ -272,7 +305,7 @@ Combos:
 
 #### Imp: Fire Burst (1 HP)
 
-**Effect:** When you die, **Damage** each adjacent unit for 3.  
+**Effect:** When you die, **Damage** each adjacent unit for 3 (need not be visible).  
 **Ends:** When you have no Fire.
 
 #### Rat: Evasive (1 HP)
@@ -337,6 +370,12 @@ Defined statuses are written as Effect / Ends:
 
 **Effect:** Your attacks deal extra damage equal to the Fire the target has (on it and its tile).  
 **Ends:** When you have no Fire.
+
+#### Blinded
+
+**Effect:** Nothing is visible to you, so you cannot attack anything that needs to be visible: Retaliate and
+Overwatch do nothing; Fire Burst and Evasive still work. Does not count as neutralised.  
+**Ends:** When you have no Darkness.
 
 ### Alchemy
 
