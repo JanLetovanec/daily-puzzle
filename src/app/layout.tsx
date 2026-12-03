@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Daily Puzzle",
+  title: "One turn dungeon",
   description: "Defeat every monster in a single round.",
 };
 

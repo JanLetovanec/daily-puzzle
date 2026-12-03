@@ -7,7 +7,7 @@ export default function Home() {
     <main className={styles.main}>
       <DailyPuzzle>
         <div className={styles.heading}>
-          <h1 className={styles.title}>Daily Puzzle</h1>
+          <h1 className={styles.title}>One turn dungeon</h1>
           <Link href="/archive/" className={styles.archiveButton}>
             Archive
           </Link>
