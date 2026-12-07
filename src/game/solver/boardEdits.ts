@@ -167,13 +167,16 @@ export function withScenery(level: Level, edits: Edits): Level {
   return scenery;
 }
 
-export function withHeroMoved(level: Level, edits: Edits, heroClass: string) {
+export function withHeroAt(level: Level, edits: Edits, heroClass: string, position: Position | undefined) {
   const hero = level.heroes.find((candidate) => candidate.heroClass === heroClass);
-  const position = pick(edits.random, freePositions(level));
   if (!hero || !position || isFixed(edits, hero.position)) {
     return undefined;
   }
   return { ...level, heroes: level.heroes.map((other) => (other === hero ? { ...hero, position } : other)) };
+}
+
+export function withHeroMoved(level: Level, edits: Edits, heroClass: string) {
+  return withHeroAt(level, edits, heroClass, pick(edits.random, freePositions(level)));
 }
 
 function unitTokens(level: Level, position: Position): Token[] {

@@ -53,7 +53,21 @@ export const DEFENSIVE_ACTIONS: ReadonlySet<ActionId> = new Set(["guard", "stand
 
 export const GUARDING_ACTIONS: ReadonlySet<ActionId> = new Set(["guard", "standGround", "ward", "blessedWater", "blind"]);
 
-const PRODUCED_TOKEN: Partial<Record<ActionId, TokenType>> = {
+export const BLINDING_ACTIONS: ReadonlySet<ActionId> = new Set(["blind"]);
+
+export const TILE_TOKEN_ACTIONS: ReadonlySet<ActionId> = new Set([
+  "bless",
+  "holyFire",
+  "hallowedGround",
+  "standGround",
+  "dustBomb",
+]);
+
+export const MOVEMENT_ACTIONS: ReadonlySet<ActionId> = new Set(["move", "diagonalMove", "skulk"]);
+
+export const RELOCATING_ACTIONS: ReadonlySet<ActionId> = new Set([...MOVEMENT_ACTIONS, "sneak", "charge", "shadowBlade"]);
+
+export const PRODUCED_TOKEN: Partial<Record<ActionId, TokenType>> = {
   windUp: "sword",
   elementalBlade: "sword",
   pray: "radiance",

@@ -18,6 +18,7 @@ import { describeSequence, describeStep, heroesIn, parseSequence, type SequenceS
 import { verifySolution } from "../src/game/solver/verify";
 import type { Token } from "../src/game/tokens";
 import type { HarvestJob, HarvestResult } from "./harvestWorker.mts";
+import type { MotifJob, MotifResult } from "./motifWorker.mts";
 
 const LEVELS_DIRECTORY = path.join(process.cwd(), "src", "game", "puzzles", "levels");
 const FLAGS = new Set(["save", "force", "fill", "archive", "directions", "pad"]);
@@ -26,6 +27,7 @@ const HARVEST_SEQUENCES = 1000;
 const BENCH_SETS = 4;
 const BENCH_SEED = 5000;
 const BENCH_SEED_STEP = 1000;
+const MOTIF_TRIES = 1000;
 
 const USAGE = `Usage:
   npm run puzzle [-- --count <n>] [--steps <n | min-max>] [--heroes Fighter,Priest] [--time <seconds per sequence>]
@@ -39,6 +41,8 @@ const USAGE = `Usage:
                              [--fill [--time <seconds per sequence>] [--min-steps <n>] [--archive]]
   npm run puzzle -- bench [--sequences <n per set>] [--steps <n | min-max>] [--heroes Fighter,Priest]
                           [--time <seconds per sequence>] [--archive]
+  npm run puzzle -- motif [--count <n>] [--steps <n>] [--heroes Fighter,Priest] [--time <seconds per plan>]
+                          [--seed <n>] [--tries <n>] [--archive]
 
 A sequence is "<hero> <action> [direction]" steps separated by commas,
 e.g. "Priest move northwest, Fighter charge north".
@@ -52,7 +56,10 @@ With no command it fills random sequences (10 steps, a party of 2-3 heroes, 60s 
 archives every puzzle that passes until it has --count of them (5 by default).
 bench fills the same sequences every run, so variants of the filler can be compared: 4 sets (seeds 5000, 6000, 7000,
 8000) of --sequences each (26 by default), 10 steps, a party of 2-3 heroes, 60s each, padded, on every core. It then tables
-why the sequences without a board failed.`;
+why the sequences without a board failed.
+motif builds puzzles from the Overwatch line motif (MOTIFS.md): each plan (seed, seed + 1, ...) picks a party, a real
+and a fake tool and a reason to cross, pads its steps to --steps (8), and is filled for --time (60s) on every core until
+--count (5) pass or --tries (1000) plans are used. It prints each board; --archive also archives them.`;
 
 type Arguments = { positional: string[]; options: Map<string, string> };
 
@@ -323,7 +330,11 @@ async function generate({ options }: Arguments) {
   return shouldFill ? filled > 0 : sequences.length > 0;
 }
 
-async function filledBy(worker: Worker, job: HarvestJob): Promise<HarvestResult | undefined> {
+function filledBy(worker: Worker, job: HarvestJob) {
+  return workerReply<HarvestResult>(worker, job);
+}
+
+async function workerReply<Result>(worker: Worker, job: object): Promise<Result | undefined> {
   const settled = new AbortController();
   worker.postMessage(job);
   try {
@@ -472,7 +483,64 @@ async function bench({ options }: Arguments) {
   return true;
 }
 
-const COMMANDS: Record<string, (args: Arguments) => Promise<boolean>> = { check, fill, generate, harvest, bench };
+async function motif({ options }: Arguments) {
+  const wanted = numberOption(options, "count", 5);
+  const seed = numberOption(options, "seed", randomSeed());
+  const heroClasses = parseHeroClasses(options.get("heroes"));
+  const steps = numberOption(options, "steps", 8);
+  const timeLimitMs = numberOption(options, "time", 60) * 1000;
+  const tries = numberOption(options, "tries", MOTIF_TRIES);
+  const workers = Array.from({ length: availableParallelism() }, () => new Worker(new URL("./motifWorker.mts", import.meta.url)));
+  const stopWorkers = () => Promise.all(workers.map((worker) => worker.terminate()));
+  console.log(
+    `Looking for ${wanted} Overwatch line puzzles on ${workers.length} cores, ${timeLimitMs / 1000}s per plan (seed ${seed})…\n`,
+  );
+  const startedAt = Date.now();
+  const queue = Array.from({ length: tries }, (_, index) => index).values();
+  const failures: string[] = [];
+  let found = 0;
+  let tried = 0;
+  let archiving = Promise.resolve();
+  const harvestWith = async (worker: Worker) => {
+    for (let next = queue.next(); !next.done && found < wanted; next = queue.next()) {
+      const jobSeed = seed + next.value;
+      const jobStartedAt = Date.now();
+      const job: MotifJob = { seed: jobSeed, timeLimitMs, heroClasses, steps, date: today() };
+      const result = await workerReply<MotifResult>(worker, job);
+      if (!result || found >= wanted) {
+        return;
+      }
+      tried++;
+      const label = `${String(jobSeed).padStart(11)} ${((Date.now() - jobStartedAt) / 1000).toFixed(1).padStart(5)}s`;
+      if (!result.found) {
+        failures.push(result.reason);
+        console.log(`${label} ✗ ${result.reason}${result.plan ? `\n        ${result.plan}` : ""}`);
+        continue;
+      }
+      found++;
+      if (found >= wanted) {
+        void stopWorkers();
+      }
+      archiving = archiving.then(async () => {
+        const archived = options.has("archive") ? ` · ${await archive(result.level, result.steps)}` : "";
+        console.log(`${label} ✓${archived} · ${result.interest}\n        ${result.plan}\n        ${describeSequence(result.steps)}`);
+        printBoard(result.level);
+      });
+      await archiving;
+    }
+  };
+  try {
+    await Promise.all(workers.map(harvestWith));
+  } finally {
+    await stopWorkers();
+  }
+  const minutes = ((Date.now() - startedAt) / 60_000).toFixed(1);
+  console.log(`\nFound ${found} of ${wanted} from ${tried} plans in ${minutes} min.`);
+  console.log(`\nFailures by reason:\n${tallied(failures).join("\n")}`);
+  return found >= wanted;
+}
+
+const COMMANDS: Record<string, (args: Arguments) => Promise<boolean>> = { check, fill, generate, harvest, bench, motif };
 
 const givenArguments = process.argv.slice(2);
 const [command = "", ...rest] = givenArguments[0]?.startsWith("--") !== false ? ["harvest", ...givenArguments] : givenArguments;

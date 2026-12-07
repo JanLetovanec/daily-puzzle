@@ -5,7 +5,9 @@ import type { PuzzleState } from "../puzzle";
 import { TOKEN_INFO } from "../tokens";
 import { actionName, movesOnto, tryMove, type Move } from "./moves";
 
-export type SequenceStep = { heroClass: HeroClass; actionId: ActionId; direction?: Position };
+export type StepRole = { name: string; fits?: (before: PuzzleState, move: Move, after: PuzzleState) => boolean };
+
+export type SequenceStep = { heroClass: HeroClass; actionId: ActionId; direction?: Position; role?: StepRole };
 
 const COMPASS: Record<string, Position> = {
   north: { column: 0, row: -1 },
@@ -114,6 +116,22 @@ export function stepMoves(state: PuzzleState, { heroClass, actionId, direction }
     .flatMap((target) => movesOnto(state, hero, actionId, target));
 }
 
+export function isPinned({ role }: SequenceStep) {
+  return role !== undefined;
+}
+
+export function roleMoves(state: PuzzleState, sequenceStep: SequenceStep): Move[] {
+  const moves = stepMoves(state, sequenceStep);
+  const fits = sequenceStep.role?.fits;
+  if (!fits) {
+    return moves;
+  }
+  return moves.filter((move) => {
+    const after = tryMove(state, move);
+    return after !== undefined && fits(state, move, after);
+  });
+}
+
 function refreshesALaterRepeat(state: PuzzleState, steps: SequenceStep[], index: number, { target, choice }: Move) {
   const refreshed = state.heroes.find(({ position }) => samePosition(position, target));
   const nextHaste = steps.findIndex(({ actionId }, at) => at > index && actionId === "haste");
@@ -123,7 +141,7 @@ function refreshesALaterRepeat(state: PuzzleState, steps: SequenceStep[], index:
 }
 
 export function sequenceMoves(state: PuzzleState, steps: SequenceStep[], index: number): Move[] {
-  const moves = stepMoves(state, steps[index]);
+  const moves = roleMoves(state, steps[index]);
   const refreshing = moves.filter((move) => refreshesALaterRepeat(state, steps, index, move));
   return refreshing.length > 0 ? refreshing : moves;
 }
@@ -147,6 +165,10 @@ export function whyStepIsStuck(state: PuzzleState, sequenceStep: SequenceStep) {
   if (!hero.actions.some(({ id }) => id === actionId)) {
     return `the ${heroClass} does not have ${actionName(hero, actionId)} in this level`;
   }
+  const availability = actionAvailability(state, hero, actionId);
+  if (availability === "ready" && sequenceStep.role && stepMoves(state, sequenceStep).length > 0) {
+    return `no move fits its role (${sequenceStep.role.name})`;
+  }
   const { cost } = ACTION_RULES[actionId];
   const reasons: Record<ReturnType<typeof actionAvailability>, string> = {
     ready: `it has no target ${direction ? directionName(direction) : ""}`.trim(),
@@ -155,5 +177,5 @@ export function whyStepIsStuck(state: PuzzleState, sequenceStep: SequenceStep) {
     cannotPay: cost ? `it cannot pay its ${TOKEN_INFO[cost.type].name}` : "the cost cannot be paid",
     noTarget: "it has no target at all",
   };
-  return reasons[actionAvailability(state, hero, actionId)];
+  return reasons[availability];
 }

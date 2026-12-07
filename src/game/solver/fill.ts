@@ -18,10 +18,12 @@ import type { TokenType } from "../tokens";
 import {
   aRandomTokenType,
   editableMonsters,
+  freePositions,
   isTaken,
   mutated,
   nearbyTiles,
   spareTokenStacks,
+  withHeroAt,
   withHeroes,
   withHeroMoved,
   withHeroTokens,
@@ -52,8 +54,21 @@ import {
   type Setup,
 } from "./patterns";
 import { mulberry32, pick, shuffled } from "./random";
-import { describeStep, playedAsStep, sequenceMoves, stepMoves, whyStepIsStuck, type SequenceStep } from "./sequence";
+import {
+  describeStep,
+  isPinned,
+  playedAsStep,
+  roleMoves,
+  sequenceMoves,
+  whyStepIsStuck,
+  type SequenceStep,
+} from "./sequence";
 import { checkKit, checkSequence, endOfSequence, lineWithoutStep, type ActionRef, type SequenceRun } from "./verify";
+
+export type MotifCheck = {
+  brokenAtStart: (level: Level) => string | undefined;
+  brokenWhenSolved: (level: Level) => string | undefined;
+};
 
 export type FillOptions = {
   base: Level;
@@ -63,6 +78,8 @@ export type FillOptions = {
   kitTimeLimitMs: number;
   minSteps?: number;
   padWith?: HeroClass[];
+  motif?: MotifCheck;
+  preferredMoves?: ReadonlyMap<SequenceStep, Move>;
 };
 
 export type FillResult = {
@@ -76,7 +93,7 @@ export type FillResult = {
 
 type Stage =
   | { kind: "stuck" | "failed" | "idleAttack" | "unneeded"; index: number }
-  | { kind: "unfitted"; reason: string }
+  | { kind: "unfitted" | "motifBroken"; reason: string }
   | { kind: "skippable"; action: ActionRef }
   | { kind: "solved" };
 
@@ -223,6 +240,11 @@ function evaluate(search: Search, candidate: Level, preferred: (Move | undefined
   const raw = settledLevel(candidate);
   const { steps } = search;
   const count = steps.length;
+  const motifBroken = search.options.motif?.brokenAtStart(raw);
+  if (motifBroken) {
+    const run: SequenceRun = { line: [], outcome: "stuck", state: puzzleFromLevel(raw) };
+    return { raw, level: raw, line: [], run, stage: { kind: "motifBroken", reason: motifBroken }, score: -1 };
+  }
   const run = playRandomly(search, puzzleFromLevel(raw), preferred);
   const at = (stage: Stage, score: number, level = raw, line = run.line): Evaluation => ({
     raw,
@@ -253,10 +275,15 @@ function evaluate(search: Search, candidate: Level, preferred: (Move | undefined
   if (!sequence.line) {
     return at({ kind: "unfitted", reason: "the sequence does not win" }, count + 0.5);
   }
-  const unneeded = pick(search.edits.random, sequence.unneededSteps);
+  const pinnedUnneeded = sequence.unneededSteps.filter((index) => isPinned(steps[index]));
+  const unneeded = pick(search.edits.random, pinnedUnneeded.length > 0 ? pinnedUnneeded : sequence.unneededSteps);
   if (unneeded !== undefined) {
     const neededSteps = count - sequence.unneededSteps.length;
     return at({ kind: "unneeded", index: unneeded }, count + 1 + neededSteps, fitted, sequence.line);
+  }
+  const motifUnsolved = search.options.motif?.brokenWhenSolved(fitted);
+  if (motifUnsolved) {
+    return at({ kind: "motifBroken", reason: motifUnsolved }, 2 * count + 1.25, fitted, sequence.line);
   }
   const kitDeadline = Math.min(search.deadline, Date.now() + search.options.kitTimeLimitMs);
   const skippable = checkKit(fitted, steps, sequence.line, kitDeadline).find(({ needed }) => needed === false);
@@ -273,7 +300,7 @@ function progressAt(state: PuzzleState, sequenceStep: SequenceStep) {
   if (!hero || state.failure) {
     return -1;
   }
-  if (stepMoves(state, sequenceStep).length > 0) {
+  if (roleMoves(state, sequenceStep).length > 0) {
     return AVAILABILITY_PROGRESS_LEGAL;
   }
   return AVAILABILITY_PROGRESS[actionAvailability(state, hero, sequenceStep.actionId)] ?? -1;
@@ -320,7 +347,12 @@ function repairs(search: Search, level: Level, { line, state }: SequenceRun): Le
     tokenFixes((placed, type, amount) => withHeroTokens(placed, edits, position, type, amount, REPAIR_HERO_TOKEN_BUDGET)),
   );
   const tokensFirst = isPaying || needs.length > 0;
+  const isMisfit = availability === "ready" && isPinned(sequenceStep);
+  const relocations = isMisfit
+    ? freePositions(level).map((position) => () => withHeroAt(level, edits, sequenceStep.heroClass, position))
+    : [];
   const boardFixes = [
+    ...shuffled(edits.random, relocations),
     ...shuffled(edits.random, tokensFirst ? floorFixes : monsterFixes),
     ...shuffled(edits.random, tokensFirst ? monsterFixes : floorFixes),
   ];
@@ -451,9 +483,25 @@ function setUpStuckStep(search: Search, current: Evaluation) {
   return prepared && prepared.score > current.score ? prepared : undefined;
 }
 
+function relocatedForRole(search: Search, current: Evaluation) {
+  const { stage, run, raw } = current;
+  const stuck = stage.kind === "stuck" ? search.steps[stage.index] : undefined;
+  const hero = stuck && run.state.heroes.find(({ heroClass }) => heroClass === stuck.heroClass);
+  if (!stuck || !hero || !isPinned(stuck) || actionAvailability(run.state, hero, stuck.actionId) !== "ready") {
+    return undefined;
+  }
+  const places = shuffled(search.edits.random, freePositions(raw)).slice(0, PROBES_PER_PROPOSAL);
+  const relocated = firstImproving(
+    search,
+    current,
+    places.map((position) => () => withHeroAt(raw, search.edits, stuck.heroClass, position)),
+  );
+  return relocated && relocated.score > current.score ? relocated : undefined;
+}
+
 function propose(search: Search, current: Evaluation): Evaluation | undefined {
   if (current.stage.kind === "stuck") {
-    const prepared = setUpStuckStep(search, current);
+    const prepared = setUpStuckStep(search, current) ?? relocatedForRole(search, current);
     if (prepared) {
       return prepared;
     }
@@ -489,7 +537,8 @@ function isSearching(search: Search) {
 
 function freshStart(search: Search): Evaluation {
   const start = withScenery(withHeroes(search.options.base, search.steps, search.edits.random), search.edits);
-  return evaluate(search, start, []);
+  const { preferredMoves } = search.options;
+  return evaluate(search, start, preferredMoves ? search.steps.map((step) => preferredMoves.get(step)) : []);
 }
 
 function kicked(search: Search, from: Evaluation): Evaluation {
@@ -510,8 +559,12 @@ function canDropSteps(search: Search) {
   return search.steps.length > fewestSteps(search);
 }
 
+function canDrop(search: Search, index: number) {
+  return canDropSteps(search) && !isPinned(search.steps[index]);
+}
+
 function isFinished(search: Search, { stage }: Evaluation) {
-  return stage.kind === "solved" || (stage.kind === "unneeded" && canDropSteps(search));
+  return stage.kind === "solved" || (stage.kind === "unneeded" && canDrop(search, stage.index));
 }
 
 function climb(search: Search, first: Evaluation): Evaluation {
@@ -539,6 +592,7 @@ function stageText(steps: SequenceStep[], { stage, run }: Evaluation) {
     case "unneeded":
       return `dropping ${describeStep(steps[stage.index])} still wins`;
     case "unfitted":
+    case "motifBroken":
       return stage.reason;
     case "skippable":
       return `${stage.action.heroClass} ${actionName(stage.action, stage.action.actionId)} can be skipped another way`;
@@ -626,7 +680,7 @@ function startingPoint(search: Search, elites: Elite[]): { first: Evaluation; el
 }
 
 function withStepDropped(search: Search, best: Evaluation): { search: Search; start: Evaluation } | undefined {
-  if (best.stage.kind !== "unneeded" || !canDropSteps(search)) {
+  if (best.stage.kind !== "unneeded" || !canDrop(search, best.stage.index)) {
     return undefined;
   }
   const dropped = best.stage.index;
@@ -666,7 +720,7 @@ function withinLongestLength(search: Search, steps: SequenceStep[], keep: Sequen
     return steps;
   }
   return shuffled(search.edits.random, steps)
-    .filter((step) => !keep.includes(step))
+    .filter((step) => !keep.includes(step) && !isPinned(step))
     .map((dropped) => steps.filter((step) => step !== dropped))
     .find((shorter) => keepsEveryHero(steps, shorter) && sequenceProblems(shorter).length === 0);
 }
@@ -796,6 +850,9 @@ function withStuckStepSwapped(search: Search, best: Evaluation, stuckClimbs: num
     return undefined;
   }
   const stuck = search.steps[best.stage.index];
+  if (isPinned(stuck)) {
+    return undefined;
+  }
   const without = search.steps.filter((step) => step !== stuck);
   const isOther = ({ heroClass, actionId }: SequenceStep) => heroClass !== stuck.heroClass || actionId !== stuck.actionId;
   const swapped = withStepInserted(search.edits.random, without, padWith, isOther, without.length);

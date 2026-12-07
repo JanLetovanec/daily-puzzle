@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { puzzleFromLevel } from "../level";
-import { aFighter, aLevel, aPlacedHero, aPriest, aPuzzle, at } from "../testing/testFactory";
-import { parseSequence, sequenceMoves, stepMoves } from "./sequence";
+import { aFighter, aLevel, aPlacedHero, aPriest, aPuzzle, at, fighterIn } from "../testing/testFactory";
+import { parseSequence, roleMoves, sequenceMoves, stepMoves, whyStepIsStuck, type SequenceStep } from "./sequence";
 
 describe("parseSequence", () => {
   it("reads each step's hero, action name and compass direction", () => {
@@ -22,6 +22,36 @@ describe("parseSequence", () => {
 
     // Assert
     expect(parse).toThrow(/Priest has no action "smite".*Bless/);
+  });
+});
+
+describe("roleMoves", () => {
+  it("offers only the moves that fit the step's role", () => {
+    // Arrange
+    const state = puzzleFromLevel(aLevel({ heroes: [aPlacedHero("Fighter", at(2, 3))] }));
+    const goingNorth: SequenceStep = {
+      heroClass: "Fighter",
+      actionId: "move",
+      role: { name: "goes north", fits: (_before, _move, after) => fighterIn(after).position.row < 3 },
+    };
+
+    // Act
+    const moves = roleMoves(state, goingNorth);
+
+    // Assert
+    expect(moves.map(({ target }) => target)).toEqual([at(2, 2), at(2, 1)]);
+  });
+
+  it("explains a step stuck because no move fits its role", () => {
+    // Arrange
+    const state = puzzleFromLevel(aLevel({ heroes: [aPlacedHero("Fighter", at(2, 3))] }));
+    const goingNowhere: SequenceStep = { heroClass: "Fighter", actionId: "move", role: { name: "stays", fits: () => false } };
+
+    // Act
+    const reason = whyStepIsStuck(state, goingNowhere);
+
+    // Assert
+    expect(reason).toBe("no move fits its role (stays)");
   });
 });
 

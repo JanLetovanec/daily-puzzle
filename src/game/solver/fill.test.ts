@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { aLevel, aPlacedHero, aPlacedMonster, aTile, at, withActions } from "../testing/testFactory";
-import { fillLevel, fitHitPoints, type FillOptions } from "./fill";
+import { commonestRejections, fillLevel, fitHitPoints, type FillOptions } from "./fill";
 import type { Move } from "./moves";
-import { parseSequence } from "./sequence";
+import { parseSequence, type SequenceStep } from "./sequence";
 import { verifySolution } from "./verify";
 
 const options: FillOptions = {
@@ -75,6 +75,42 @@ describe("fillLevel", () => {
     // Assert
     expect(result.steps).toEqual(steps);
     expect(result.level).toBeUndefined();
+  });
+
+  it("never drops a pinned step, even one that cannot matter", () => {
+    // Arrange
+    const [pray, ...rest] = parseSequence("Priest pray, Priest move northwest, Fighter charge north");
+    const pinnedPray: SequenceStep = { ...pray, role: { name: "kept" } };
+
+    // Act
+    const result = fillLevel([pinnedPray, ...rest], { ...options, maxAttempts: 300, minSteps: 2 });
+
+    // Assert
+    expect(result.steps).toContain(pinnedPray);
+  });
+
+  it("rejects every board whose motif is broken at the start", () => {
+    // Arrange
+    const steps = parseSequence("Priest move northwest, Fighter charge north");
+    const motif = { brokenAtStart: () => "the motif is broken", brokenWhenSolved: () => undefined };
+
+    // Act
+    const result = fillLevel(steps, { ...options, seed: 2, maxAttempts: 300, motif });
+
+    // Assert
+    expect([result.level, commonestRejections(result)[0]?.[0]]).toEqual([undefined, "the motif is broken"]);
+  });
+
+  it("does not accept a solved board whose motif is not", () => {
+    // Arrange
+    const steps = parseSequence("Priest move northwest, Fighter charge north");
+    const motif = { brokenAtStart: () => undefined, brokenWhenSolved: () => "the fake does not work" };
+
+    // Act
+    const result = fillLevel(steps, { ...options, seed: 2, maxAttempts: 300, motif });
+
+    // Assert
+    expect([result.level, commonestRejections(result)[0]?.[0]]).toEqual([undefined, "the fake does not work"]);
   });
 
   it("does not try a sequence with an obvious problem", () => {

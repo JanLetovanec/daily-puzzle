@@ -200,3 +200,107 @@ Rejected:
   is cramped for two halves, and finding the link is the hard problem again.
 - Building backwards from the win: every rule needs a reverse that breaks whenever a rule changes.
 - More time or cores alone: only speeds things up linearly; it does not move the wall.
+
+## Motif generator (2026-12-03)
+
+`npm run puzzle -- motif`, beside the legacy generator; the design is in MOTIFS.md. Steps can carry a role (only moves
+that fit it count when the fill plays them; roled steps are never dropped or swapped), and a motif check rejects boards
+whose motif broke.
+- Roles plus the fill alone found nothing (0/24 at 30s, 0/40 at 60s): its repairs make a step legal, not make it fit its
+  role (aim at the Goblin, cross the line). Moving the stuck step's hero (kept) only moved the failures later.
+- Prep steps bound to "the next step cannot play before it and can after": planning got slower and rarer (13/40 plans in
+  300s, was 27/40 in 72s). Dropped.
+- Kept: build the plan's board by rollouts (place each step's hero, top up its tokens, add a monster when a step has
+  nothing to hit), with the real tool's hero placed poised minus one piece; the fill gets that board as `base` and the
+  rollout's moves as preferred moves.
+
+24 plans (seed 1), 60s each, 4 cores: unpadded 5/24 (5-7 steps, each found in 2-16s); padded to 8 steps 2/24 (8 and 10
+steps). 6 of 24 seeds fail before filling ("no plan fits the party", 4-8s each). After that the failures are late
+Darkness payments (Backstab, Blind), a fake Guard or Ward never needed later, and a monster harming a hero.
+
+### Setup trees (2026-12-04)
+
+The single prep link became a tree grown backwards from the real tool (MOTIFS.md, "Setup trees"). Chosen: a tree, not a
+chain; pieces are tokens, spots, reach and blockers; up to depth 4, the deepest of 5 working plans wins; only the real
+tool must fail at the start.
+- Links checked one at a time on the board they were built on: the rollouts got stuck on setup steps (a hero placed
+  later blocks an earlier link) and on the crossing (tree heroes far from the line). Kept instead: every new link must
+  replay the whole setup, the real tool and everything after it from the new starting board.
+- So the steps after the crossing are rolled out on the poised core before the tree grows, and the crossing hero is
+  placed ready to cross; without this nearly every stuck rollout was stuck on the kill or the reason step.
+- Pieces judged on the starting board: a second branch picked up pieces of the first branch's provider and was
+  mislabelled. Kept: judge them on the board at the moment the step plays.
+- Tokens tied to a tile: Wind Up "needed" the Fighter's spot (the Sword had to land on that tile), giving false chains
+  and no branches. Kept: a token a hero holds is a piece of that hero, wherever it stands.
+- Providers' heroes only from where they stood: pushes and moves by another hero almost never fit. Kept: such a hero may
+  be moved (unless on a reserved tile), checked by the replay.
+- Rats as blockers flee (evasive) and resolve themselves; blockers are 1 HP Imps or Ogres without gimmick tokens.
+
+24 plans (seed 1), 60s each, 4 cores: unpadded 5/24 (setup depths 1, 1, 1, 2, 2; both depth 2 ones branch); padded to
+8 steps 0/24. Plans for 16 of 24 seeds (was 18), 1-3s each; setup depths over all plans 9 x 1, 4 x 2, 3 x 3. The
+plan boards play as they are; the fill rejects them mostly for unneeded steps (the fake Guard never needed later, the
+"targets the hero who crossed" reason never matters for the win, setup moves with another way round) and late
+Darkness payments.
+
+### Fakes needed later (2026-12-04)
+
+The fake's later use was appended with no role and was droppable in most plans (as built: Dust Bomb unneeded 12 of
+12, Guard 6 of 8). Now a fake that produces a token is bound to another hero's attack that needs it (MOTIFS.md).
+- Binding alone rarely fit: the rollouts could not play the binding attack (Shadow Blade needs Darkness and a target,
+  and a stuck step got tokens or a monster, never both, at random spots), and the fake's hero, pinned where it clears
+  the line, mostly could not see the attacker. Kept: rollouts search hero spots and monsters on a line from the hero,
+  with and without tokens; the link is checked inside the rollout loop; a relocation may lead into the fake.
+- Kept the fake's link right before the attack, not at the start: tile tokens stay behind when a hero moves.
+
+Plan boards as built (48 seeds): plans 38 (was 33); bound Dust Bombs needed 5 of 5; boards passing the fill's checks
+as they are 4 (was 1). Left: Guard unneeded 9 of 12, a monster harming a hero once HP is fitted 7, lowering HP breaking
+the sequence 5. 24 plans (seed 1), 60s each, 4 cores: unpadded 6/24 (was 5; 2 of the 3 bound Dust Bombs passed),
+padded to 8 steps 2/24 (was 0). Plans for 19 of 24 seeds (was 16), 4-6s each (was 1-3s).
+
+### Protecting fakes needed later (2026-12-04)
+
+Guard (and Ward) bound to an attack on a Fire Imp that dies on that hit and would burn the attacker (MOTIFS.md). Not
+the Ogre: the fill fits HP so the last hit kills, and a dying Ogre does not strike back.
+- The first bound Guards all failed once HP was fitted, but not because of Guard: the rollout's random monsters came
+  with gimmick tokens (an Imp with Fire, 3 HP), and fitting their HP made them die earlier and burn a hero. Rollout
+  monsters are now plain; "a monster harms a hero" went from 12 of 38 plan boards to 0.
+
+Plan boards as built (48 seeds): plans 35; boards passing the fill's checks as they are 6 (was 4); bound Guards needed
+2 of 2, bound Dust Bombs 12 of 12. Still droppable: the real tool in 15 boards, the "targets the hero who crossed"
+reason in 9, setup steps in 8, an unbound fake in 6. 24 plans (seed 1), 60s each, 4 cores: unpadded 8/24 (was 6),
+padded to 8 steps 4/24 (was 2); both runs had one bound Guard among the puzzles.
+
+### Real tool droppable (2026-12-07)
+
+Dropping the real tool (96 seeds, as built): Kill was never droppable (its damage is needed through fitted HP); Blind
+9 of 10, Stand Ground 8 of 11 and Dust Bomb 7 of 12 were. Push, LoS-blocking and Protect never formed a plan. Two
+causes, about evenly split:
+- The crosser carried Darkness (13 of 24): the rollout gave it 2 for a later Shadow Blade or Backstab; one cancelled
+  the line tile's Radiance on entry, so the Goblin never fired, and one paid the attack. 1 would not do: with Blind
+  or Stand Ground the line keeps its Radiance, so the crossing eats a Darkness in the real solution too. Kept: that
+  Darkness goes on the tile where the hero spends it, the crosser never gets Darkness on itself, and a rollout whose
+  crosser holds Darkness at the crossing is rejected.
+- The crossing skips the line (11 of 24): without roles the crossing move need not enter the line, as nothing forces
+  it (the "targets the hero who crossed" reason, a "beyond" monster reachable from this side). Not fixed yet.
+
+After the Darkness rule (96 seeds): Stand Ground needed 11 of 13 (was 3 of 11), Blind 4 of 11 with 3 boards broken
+by fitted HP (was 1 of 10), Dust Bomb 3 of 6; the 9 still droppable all skip the line but one. But seeds with no plan
+went from 25 to 36, so the harvest dropped: 24 plans (seed 1), 60s each, 4 cores: unpadded 5/24 (was 8, from 12
+plans instead of 17), padded to 8 steps 0/24 (was 4).
+
+Why the rule costs plans (40 seeds; keeping Darkness off the crosser alone takes plans from 29 to 23, the crossing
+check adds nothing; 9 seeds lost a plan, 3 gained one):
+- 4 were bad plans the rule should remove (Darkness was the way across, or the crossing skipped the line).
+- The rule is stricter than the idea behind it ("carry only what you spend, or find it on the tile where you spend
+  it"). It forbids carrying any Darkness, which also kills plans where Dust Bomb clears the line tile and the crosser
+  carries 1 Darkness over for a later Shadow Blade: Dust Bomb is needed there (seed 25).
+- The tile option cannot help when the Darkness is spent on a line tile (a Skulk onto the line, then Backstab):
+  Darkness there would cancel the line at the start (seeds 5, 12; before the rule they carried 3: one cancelled the
+  Radiance, one paid Skulk's repeat, one paid Backstab; the real tool was a kill, so still needed).
+- The rest is seed noise: each seed is a random search, and a few flip either way.
+- "Fewer Darkness" cannot be set as an amount: the rollout tops up 1, and when the line eats it, tries 2.
+
+Next (not done): replace "the crosser holds no Darkness at the crossing" with "the crossing eats no Darkness" (the
+crosser holds as much before as after the crossing move), keep the tile top-ups. Optionally reject a plan whose real
+tool can be dropped (the fill's own check, run once per candidate plan), which also catches the crossing skipping the
+line.
