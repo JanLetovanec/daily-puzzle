@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { puzzleFromLevel, settledLevel } from "../level";
 import { aLevel, aPlacedHero, aPlacedMonster, at, tileCounts, unitCounts } from "../testing/testFactory";
-import { attacksNeedingTokenOf, attacksProtectedBy, rolledOutPlan } from "./motifs";
+import { countOf } from "../tokens";
+import { attacksNeedingTokenOf, attacksProtectedBy, rolledOutPlan, type Rollout } from "./motifs";
 import { mulberry32 } from "./random";
 import { describeStep } from "./sequence";
 
@@ -34,10 +35,11 @@ describe("attacksProtectedBy", () => {
 });
 
 describe("rolledOutPlan", () => {
-  it("puts a token kept off a hero on the tile it stands on when it needs it", () => {
+  it("puts a needed token on the hero's tile when holding it would leave the rollout unsound", () => {
     // Arrange
     const level = aLevel({ heroes: [aPlacedHero("Fighter", at(2, 2))], monsters: [aPlacedMonster("imp", at(2, 3))] });
-    const rules = { reserved: [], keptOff: [{ heroClass: "Fighter" as const, types: ["darkness" as const] }] };
+    const holdsNoDarkness = ({ level: rolled }: Rollout) => rolled.heroes.every(({ tokens }) => countOf(tokens, "darkness") === 0);
+    const rules = { reserved: [], staysSound: holdsNoDarkness };
 
     // Act
     const rollout = rolledOutPlan(mulberry32(1), level, [{ heroClass: "Fighter", actionId: "shadowBlade" }], rules, () => true);

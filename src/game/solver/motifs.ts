@@ -35,9 +35,7 @@ export type MotifPlan = {
 
 export type Rollout = { level: Level; line: Move[] };
 
-export type KeptOff = { heroClass: HeroClass; types: TokenType[] };
-
-export type RolloutRules = { reserved: Position[]; keptOff?: KeptOff[] };
+export type RolloutRules = { reserved: Position[]; staysSound?: (rollout: Rollout, steps: SequenceStep[]) => boolean };
 
 const TOOL_ACTIONS: Record<Tool, (actionId: ActionId) => boolean> = {
   kill: (actionId) => ACTION_TRAITS[actionId].attacks,
@@ -123,14 +121,6 @@ function withCoreActions(level: Level, core: SequenceStep[]): Level {
   return { ...level, heroes: level.heroes.map((hero) => ({ ...hero, actions: actionsOf(hero.heroClass, hero.actions) })) };
 }
 
-function isKeptOff({ keptOff = [] }: RolloutRules, heroClass: HeroClass, bundle: Token[]) {
-  return keptOff.some((kept) => kept.heroClass === heroClass && bundle.some(({ type }) => kept.types.includes(type)));
-}
-
-function heroBundles(rules: RolloutRules, step: SequenceStep) {
-  return poisedTokenBundles(step.actionId).filter((bundle) => !isKeptOff(rules, step.heroClass, bundle));
-}
-
 function heroChoices(random: Random, level: Level, step: SequenceStep, core: SequenceStep[], rules: RolloutRules) {
   if (level.heroes.some(({ heroClass }) => heroClass === step.heroClass)) {
     return [level];
@@ -140,7 +130,7 @@ function heroChoices(random: Random, level: Level, step: SequenceStep, core: Seq
     freePositions(level).filter((place) => !isReserved(rules.reserved)(place)),
   );
   return places.flatMap((position) =>
-    heroBundles(rules, step).map((tokens) =>
+    poisedTokenBundles(step.actionId).map((tokens) =>
       withCoreActions(withHero(level, { heroClass: step.heroClass, position, tokens, statuses: [], actions: [] }), core),
     ),
   );
@@ -175,8 +165,8 @@ function monsterSpots(random: Random, level: Level, line: Move[], step: Sequence
 }
 
 function preparations(random: Random, placed: Level, line: Move[], step: SequenceStep, rules: RolloutRules): Level[] {
-  const onHero = heroBundles(rules, step);
-  const underHero = poisedTokenBundles(step.actionId).filter((bundle) => bundle.length > 0);
+  const onHero = poisedTokenBundles(step.actionId);
+  const underHero = onHero.filter((bundle) => bundle.length > 0);
   const withMonsters = monsterSpots(random, placed, line, step, rules.reserved).map((spot) =>
     withPlainMonster(random, placed, spot),
   );
@@ -194,9 +184,10 @@ function triedStep(random: Random, level: Level, line: Move[], step: SequenceSte
   const choices = heroChoices(random, level, step, core, rules);
   const [placed] = choices;
   const candidates = [...choices.slice(0, HERO_CHOICES_TRIED), ...(placed ? preparations(random, placed, line, step, rules) : [])];
+  const staysSound = (rollout: Rollout) => rules.staysSound?.(rollout, core) ?? true;
   for (const candidate of candidates) {
     const move = rolledMove(random, candidate, line, step);
-    if (move) {
+    if (move && staysSound({ level: candidate, line: [...line, move] })) {
       return { level: candidate, move };
     }
   }

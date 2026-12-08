@@ -304,3 +304,44 @@ Next (not done): replace "the crosser holds no Darkness at the crossing" with "t
 crosser holds as much before as after the crossing move), keep the tile top-ups. Optionally reject a plan whose real
 tool can be dropped (the fill's own check, run once per candidate plan), which also catches the crossing skipping the
 line.
+
+### Crossing rule per real tool (2026-12-08)
+
+"The crosser holds no Darkness at the crossing" is replaced by a rule per real tool, checked inside the rollout loop:
+a step whose move breaks it is rejected at once, so the rollout tries that step's next candidate (the token on the
+tile instead of the hero).
+- Dust Bomb on the line: the crossing eats none of the crosser's Darkness (as much after the crossing move as before).
+  It may carry Darkness over the cleared tile for later.
+- Every other tool (Blind, Stand Ground, the kills): the crossing eats none of the line's Radiance. The real tool
+  already makes the crossing safe, so Darkness needed later goes on the tile where it is spent.
+- Checking the rule only on the finished rollout cost plans (48 of 96, was 60): a rollout that broke it was thrown
+  away whole instead of trying a tile top-up for that one step.
+
+Plan boards as built (96 seeds): plans 66 (was 60); droppable because the crosser carries Darkness 0; Blind 17 plans,
+7 needed. 24 plans (seed 1), 60s each, 4 cores: unpadded 5/24 (was 5), padded to 8 steps 1/24 (was 0).
+
+Then two fixes:
+- The Priest never crosses: it has no attack for a monster beyond the line, and only the Priest has Bless, Haste and
+  Ward to target the crosser, so a third of all attempts died at once.
+- The plan's last rollout check fits HP to the rollout's moves: 11 of the 66 boards broke once HP was fitted (a fake
+  Blind's target that nothing damages is removed; a fake push after the kill, whose Goblin then dies first).
+
+Plan boards as built (96 seeds): plans 59 (was 66, 11 of them broken); real tool needed in 50 (was 45), broken 0;
+droppable 9 (8 skip the line). 24 plans (seed 1), 60s each, 4 cores: unpadded 10/24 (was 5), padded to 8 steps 5/24
+(was 1), in 2.5 min (was 3.9).
+
+Why attempts fail (96 seeds, 19k attempts, 1 in 200 makes a plan; no plan for 37 seeds):
+- 44%, the real tool cannot be poised (not looked into yet).
+- 31%, all 100 core rollouts fail. Heroes placed before the rollouts (fake, real, crosser) stay where they were put,
+  checked against the starting board only; a rollout only adds tokens, plain monsters and heroes not yet placed,
+  plays one random fitting move per candidate board, and restarts from the first step when a step finds none.
+  Most often stuck: the crossing after Dust Bomb (it clears a random line tile, the crosser's only way across enters
+  the other one, Overwatch fires); Shadow Blade on a pushed Goblin; Flank on the monster beyond (needs a hero behind
+  it); the Priest's Haste or Ward on the crosser.
+- 24%, no fake can be poised. All in two-hero parties with the Priest whose other hero holds the real tool, so the fake
+  must be the Priest's: Blessed Water needs Ice on the Goblin's tile (never there) and Ward needs the crosser, who is
+  not on the board yet; neither was poised once in 12k tries. Also never poised: the LoS-blocking pushes (nothing to
+  push into the line), Flank, Zap, and Charge as a push.
+- The freed Priest-crosser attempts mostly die there, so they did not add plans.
+
+Not done: the crossing skipping the line; the real tool that cannot be poised.

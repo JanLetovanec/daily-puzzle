@@ -3,8 +3,17 @@ import { puzzleFromLevel, settledLevel } from "../level";
 import type { PuzzleState } from "../puzzle";
 import { aFighter, aMonster, aPlacedHero, aPuzzle, at, tileCounts } from "../testing/testFactory";
 import { sequenceProblems } from "./feasibility";
+import { fitHitPoints } from "./fill";
 import type { Move } from "./moves";
-import { crossingFits, isLineGuarded, overwatchLineAt, overwatchLineLevel, overwatchLinePlan, toolFits } from "./overwatchLine";
+import {
+  crossingFits,
+  isLineGuarded,
+  overwatchLineAt,
+  overwatchLineLevel,
+  overwatchLinePlan,
+  possibleCrossers,
+  toolFits,
+} from "./overwatchLine";
 import { mulberry32 } from "./random";
 import { playedAsStep } from "./sequence";
 
@@ -144,6 +153,16 @@ describe("toolFits", () => {
   });
 });
 
+describe("possibleCrossers", () => {
+  it("leaves out the Priest, who has no attack beyond the line and no ally to target it once across", () => {
+    // Act
+    const crossers = possibleCrossers([...EVERY_HERO]);
+
+    // Assert
+    expect(crossers).toEqual(["Fighter", "Rogue"]);
+  });
+});
+
 describe("overwatchLinePlan", () => {
   it(
     "plans the real tool's prep, then the real tool, then the crossing, then the rest",
@@ -173,6 +192,22 @@ describe("overwatchLinePlan", () => {
 
       // Assert
       expect(end && { played: true, failure: end.failure }).toEqual({ played: true, failure: undefined });
+    },
+    PLANNING_TIME_MS,
+  );
+
+  it(
+    "builds a board whose monster HP can be fitted to its preferred moves",
+    () => {
+      // Arrange
+      const plan = firstPlan(0);
+      const preferred = plan?.steps.flatMap((step) => plan.preferredMoves.get(step) ?? []);
+
+      // Act
+      const fitted = plan && preferred && fitHitPoints(settledLevel(plan.base), plan.steps, preferred);
+
+      // Assert
+      expect(typeof fitted).toBe("object");
     },
     PLANNING_TIME_MS,
   );

@@ -13,10 +13,10 @@ import {
 import { MAX_MONSTER_HP } from "../monsters";
 import { tokensOnTile, visibleTiles, type PuzzleState } from "../puzzle";
 import { hasStatus } from "../statuses";
-import { countOf, opposites, type TokenType } from "../tokens";
+import { countOf, opposites } from "../tokens";
 import { rayFrom } from "./boardEdits";
 import { ACTION_TRAITS, MOVEMENT_ACTIONS, PRODUCED_TOKEN, sequenceProblems } from "./feasibility";
-import type { MotifCheck } from "./fill";
+import { fitHitPoints, type MotifCheck } from "./fill";
 import { paddedSequence } from "./generate";
 import { tryMove } from "./moves";
 import {
@@ -183,7 +183,7 @@ function protectsCrosser({ heroClass, actionId }: SequenceStep, crosser: HeroCla
 
 function cancelsRadiance({ actionId }: SequenceStep) {
   const produced = PRODUCED_TOKEN[actionId];
-  return produced !== undefined && opposites("radiance").includes(produced);
+  return produced !== undefined && RADIANCE_CANCELLERS.includes(produced);
 }
 
 function suitsLine(tool: Tool, step: SequenceStep, crosser: HeroClass) {
@@ -241,6 +241,14 @@ function reasonCandidates(reason: Reason, crosser: HeroClass, party: HeroClass[]
         used,
         (actionId) => ALLY_TARGETING_ACTIONS.has(actionId),
       );
+}
+
+export function possibleCrossers(party: HeroClass[]) {
+  return party.filter(
+    (crosser) =>
+      partyActions([crosser], [], (actionId) => MOVEMENT_ACTIONS.has(actionId)).length > 0 &&
+      REASONS.some((reason) => reasonCandidates(reason, crosser, party, []).length > 0),
+  );
 }
 
 function reasonFits(reason: Reason, motif: OverwatchLine, crossingHeroId: string): Fits {
@@ -318,19 +326,42 @@ function fakeBinding(random: Random, fake: SequenceStep, party: HeroClass[], use
   return shielded && { kind: "protect", attack: shielded };
 }
 
-function crossingKeeps(types: TokenType[], { level, line }: Rollout, steps: SequenceStep[], crossing: SequenceStep) {
+function lineRadiance(state: PuzzleState, motif: OverwatchLine) {
+  return motif.line.reduce((total, position) => total + countOf(tokensOnTile(state, position), "radiance"), 0);
+}
+
+type CrossingRule = (before: PuzzleState, after: PuzzleState) => boolean;
+
+function keepsLineRadiance(motif: OverwatchLine): CrossingRule {
+  return (before, after) => lineRadiance(after, motif) >= lineRadiance(before, motif);
+}
+
+function keepsCrosserDarkness(crosser: HeroClass): CrossingRule {
+  return (before, after) => {
+    const [held, kept] = [before, after].map((state) => state.heroes.find(({ heroClass }) => heroClass === crosser));
+    return (
+      held !== undefined &&
+      kept !== undefined &&
+      RADIANCE_CANCELLERS.every((type) => countOf(kept.tokens, type) >= countOf(held.tokens, type))
+    );
+  };
+}
+
+function crossingRuleFor(tool: Tool, motif: OverwatchLine, crosser: HeroClass) {
+  return tool === "cancelTokens" ? keepsCrosserDarkness(crosser) : keepsLineRadiance(motif);
+}
+
+function crossingFollows(rule: CrossingRule, { level, line }: Rollout, steps: SequenceStep[], crossing: SequenceStep) {
   const at = steps.indexOf(crossing);
+  const crossingMove = line[at];
+  if (!crossingMove) {
+    return true;
+  }
   const beforeCrossing = line
     .slice(0, at)
     .reduce<PuzzleState | undefined>((state, move) => state && tryMove(state, move), puzzleFromLevel(settledLevel(level)));
-  const afterCrossing = beforeCrossing && line[at] && tryMove(beforeCrossing, line[at]);
-  const crosserIn = (state: PuzzleState | undefined) => state?.heroes.find(({ heroClass }) => heroClass === crossing.heroClass);
-  const [before, after] = [crosserIn(beforeCrossing), crosserIn(afterCrossing)];
-  return (
-    before !== undefined &&
-    after !== undefined &&
-    types.every((type) => countOf(after.tokens, type) >= countOf(before.tokens, type))
-  );
+  const afterCrossing = beforeCrossing && tryMove(beforeCrossing, crossingMove);
+  return beforeCrossing !== undefined && afterCrossing !== undefined && rule(beforeCrossing, afterCrossing);
 }
 
 function coreWithFakeNeeded(
@@ -378,7 +409,7 @@ function withCrosserReady(random: Random, level: Level, crossing: SequenceStep, 
 function aPlan(random: Random, { heroClasses, steps: length, date }: MotifOptions): MotifPlan | undefined {
   const party = randomParty(random, heroClasses);
   const motif = randomOverwatchLine(random);
-  const crosser = pick(random, party);
+  const crosser = pick(random, possibleCrossers(party));
   if (!motif || !crosser) {
     return undefined;
   }
@@ -402,6 +433,7 @@ function aPlan(random: Random, { heroClasses, steps: length, date }: MotifOption
   const testBase = overwatchLineLevel(date, motif, KILLABLE_GOBLIN_HP);
   const reserved = [motif.goblin, ...motif.line];
   const clears = clearsLine(motif, crossingHeroId);
+  const crossingRule = crossingRuleFor(real.tool, motif, crosser);
   const fakeTools = shuffled(
     random,
     OVERWATCH_TOOLS.filter((tool) => tool !== real.tool),
@@ -441,10 +473,12 @@ function aPlan(random: Random, { heroClasses, steps: length, date }: MotifOption
         const killableStart = puzzleFromLevel(settledLevel(withGoblinHp(level, motif, KILLABLE_GOBLIN_HP)));
         return isLineGuarded(puzzleFromLevel(settledLevel(level)), motif) && worksAtStart(killableStart, fake, clears);
       };
-      const rules = { reserved };
+      const rules = {
+        reserved,
+        staysSound: (rollout: Rollout, steps: SequenceStep[]) => crossingFollows(crossingRule, rollout, steps, crossing),
+      };
       const coreSteps = [realStep, crossing, ...afterCrossing];
-      const isCoreRolledOut = (rollout: Rollout) =>
-        isMotifSound(rollout.level) && crossingKeeps(RADIANCE_CANCELLERS, rollout, coreSteps, crossing);
+      const isCoreRolledOut = ({ level }: Rollout) => isMotifSound(level);
       const setupReserved = [...reserved, poised.position];
       const core =
         poisedCore &&
@@ -475,7 +509,7 @@ function aPlan(random: Random, { heroClasses, steps: length, date }: MotifOption
       const isPlanRolledOut = (rollout: Rollout) =>
         isMotifSound(rollout.level) &&
         !worksAtStart(puzzleFromLevel(settledLevel(rollout.level)), realStep, clears) &&
-        crossingKeeps(RADIANCE_CANCELLERS, rollout, planned, crossing);
+        typeof fitHitPoints(settledLevel(rollout.level), planned, rollout.line) !== "string";
       const rollout = rolledOutPlan(random, setup.level, planned, rules, isPlanRolledOut);
       if (!rollout) {
         return undefined;
