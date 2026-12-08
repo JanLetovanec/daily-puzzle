@@ -15,7 +15,7 @@ import { tokensOnTile, visibleTiles, type PuzzleState } from "../puzzle";
 import { hasStatus } from "../statuses";
 import { countOf, opposites } from "../tokens";
 import { rayFrom } from "./boardEdits";
-import { ACTION_TRAITS, MOVEMENT_ACTIONS, PRODUCED_TOKEN, sequenceProblems } from "./feasibility";
+import { ACTION_TRAITS, RELOCATING_ACTIONS, PRODUCED_TOKEN, sequenceProblems } from "./feasibility";
 import { fitHitPoints, type MotifCheck } from "./fill";
 import { paddedSequence } from "./generate";
 import { tryMove } from "./moves";
@@ -246,7 +246,7 @@ function reasonCandidates(reason: Reason, crosser: HeroClass, party: HeroClass[]
 export function possibleCrossers(party: HeroClass[]) {
   return party.filter(
     (crosser) =>
-      partyActions([crosser], [], (actionId) => MOVEMENT_ACTIONS.has(actionId)).length > 0 &&
+      partyActions([crosser], [], (actionId) => RELOCATING_ACTIONS.has(actionId)).length > 0 &&
       REASONS.some((reason) => reasonCandidates(reason, crosser, party, []).length > 0),
   );
 }
@@ -414,7 +414,7 @@ function aPlan(random: Random, { heroClasses, steps: length, date }: MotifOption
     return undefined;
   }
   const crossingHeroId = HERO_TEMPLATES[crosser].id;
-  const movement = pick(random, partyActions([crosser], [], (actionId) => MOVEMENT_ACTIONS.has(actionId)));
+  const movement = pick(random, partyActions([crosser], [], (actionId) => RELOCATING_ACTIONS.has(actionId)));
   if (!movement) {
     return undefined;
   }
