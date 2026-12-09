@@ -3,7 +3,7 @@ import { dummyFighter, dummyPriest, dummyRogue, type ActionId, type Hero, type H
 import { classActionIds, emptyLevel, type Level, type PlacedHero, type PlacedMonster } from "../level";
 import { MONSTER_TEMPLATES, type Monster, type MonsterKind } from "../monsters";
 import { getUnit, tokensOnTile, type PuzzleState, type TileTokens } from "../puzzle";
-import type { StatusId } from "../statuses";
+import type { StatusId, TileStatus } from "../statuses";
 import type { Token, TokenType } from "../tokens";
 
 export type TokenCounts = Partial<Record<TokenType, number>>;
@@ -52,6 +52,10 @@ export function aMonster(
 
 export function aTile(position: Position, owned: TokenCounts): TileTokens {
   return { position, tokens: tokens(owned) };
+}
+
+export function fogAt(position: Position): TileStatus {
+  return { position, status: "fog" };
 }
 
 export function aPuzzle({

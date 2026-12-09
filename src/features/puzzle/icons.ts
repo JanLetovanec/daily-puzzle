@@ -34,6 +34,7 @@ import zap from "@/assets/actions/zap.svg";
 import blinded from "@/assets/statuses/blinded.svg";
 import evasive from "@/assets/statuses/evasive.svg";
 import fireBurst from "@/assets/statuses/fireBurst.svg";
+import fog from "@/assets/statuses/fog.svg";
 import overwatch from "@/assets/statuses/overwatch.svg";
 import retaliate from "@/assets/statuses/retaliate.svg";
 import arrow from "@/assets/tokens/arrow.svg";
@@ -111,7 +112,7 @@ export const STATUS_ICONS: Record<StatusId, SvgIcon> = {
   blinded,
 };
 
-export const TILE_STATUS_ICONS: Record<TileStatusId, SvgIcon> = { hallowed: hallowedGround };
+export const TILE_STATUS_ICONS: Record<TileStatusId, SvgIcon> = { hallowed: hallowedGround, fog };
 
 export const HERO_ICONS: Record<HeroClass, SvgIcon> = { Fighter: helmet, Priest: mitre, Rogue: hood };
 

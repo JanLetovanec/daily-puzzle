@@ -26,6 +26,13 @@ const WALL_ENTRY: PaletteEntry = {
   icon: <span className={styles.wallSwatch} />,
 };
 
+const FOG_ENTRY: PaletteEntry = {
+  label: "Fog",
+  detail: "hides sight both ways · adds Darkness",
+  tool: { kind: "place", piece: { kind: "fog" } },
+  icon: <span className={styles.fogSwatch} />,
+};
+
 function heroEntry(heroClass: HeroClass, level: Level): PaletteEntry {
   const HeroIcon = HERO_ICONS[heroClass];
   const isPlaced = level.heroes.some((hero) => hero.heroClass === heroClass);
@@ -57,7 +64,7 @@ export function Palette({ level, tool, onPick }: { level: Level; tool: Tool; onP
     { title: "Edit", entries: EDIT_ENTRIES },
     { title: "Heroes", entries: HERO_CLASSES.map((heroClass) => heroEntry(heroClass, level)) },
     { title: "Monsters", entries: MONSTER_KINDS.map(monsterEntry) },
-    { title: "Terrain", entries: [WALL_ENTRY] },
+    { title: "Terrain", entries: [WALL_ENTRY, FOG_ENTRY] },
   ];
 
   return (

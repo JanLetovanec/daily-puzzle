@@ -4,7 +4,7 @@ import { HERO_TEMPLATES, type ActionId, type HeroClass } from "./heroes";
 import { MAX_MONSTER_HP, MONSTER_TEMPLATES, type MonsterKind } from "./monsters";
 import { setTileTokens, tokensOnTile, type PuzzleState, type TileTokens } from "./puzzle";
 import { HERO_STATUS_IDS, endStatusesWithoutTokens, type StatusId } from "./statuses";
-import { OPPOSING_PAIRS, TOKEN_INFO, addCount, type Token, type TokenType } from "./tokens";
+import { OPPOSING_PAIRS, TOKEN_INFO, addCount, countOf, type Token, type TokenType } from "./tokens";
 
 export type PlacedHero = {
   heroClass: HeroClass;
@@ -22,14 +22,15 @@ export type Level = {
   monsters: PlacedMonster[];
   tiles: TileTokens[];
   walls: Position[];
+  fog: Position[];
 };
 
-export type Piece = { kind: "hero"; heroClass: HeroClass } | { kind: "monster"; monsterKind: MonsterKind } | { kind: "wall" };
+export type Piece = { kind: "hero"; heroClass: HeroClass } | { kind: "monster"; monsterKind: MonsterKind } | { kind: "wall" } | { kind: "fog" };
 
 const DATE_FORMAT = /^\d{4}-\d{2}-\d{2}$/;
 
 export function emptyLevel(date: string): Level {
-  return { date, heroes: [], monsters: [], tiles: [], walls: [] };
+  return { date, heroes: [], monsters: [], tiles: [], walls: [], fog: [] };
 }
 
 export function monsterId({ kind, position }: PlacedMonster) {
@@ -61,7 +62,7 @@ export function puzzleFromLevel(level: Level): PuzzleState {
     })),
     tiles: level.tiles,
     walls: level.walls,
-    tileStatuses: [],
+    tileStatuses: level.fog.map((position) => ({ position, status: "fog" })),
   });
 }
 
@@ -85,6 +86,10 @@ export function hasWall(level: Level, position: Position) {
   return level.walls.some((wall) => samePosition(wall, position));
 }
 
+export function hasFog(level: Level, position: Position) {
+  return level.fog.some((fogged) => samePosition(fogged, position));
+}
+
 function withoutUnitAt(level: Level, position: Position): Level {
   return {
     ...level,
@@ -95,6 +100,10 @@ function withoutUnitAt(level: Level, position: Position): Level {
 
 function withoutWallAt(level: Level, position: Position): Level {
   return { ...level, walls: level.walls.filter((wall) => !samePosition(wall, position)) };
+}
+
+function withoutFogAt(level: Level, position: Position): Level {
+  return { ...level, fog: level.fog.filter((fogged) => !samePosition(fogged, position)) };
 }
 
 function placeHero(level: Level, heroClass: HeroClass, position: Position): Level {
@@ -117,8 +126,16 @@ function placeMonster(level: Level, kind: MonsterKind, position: Position): Leve
 }
 
 function placeWall(level: Level, position: Position): Level {
-  const cleared = setTileTokens(withoutWallAt(withoutUnitAt(level, position), position), position, []);
+  const emptied = withoutFogAt(withoutWallAt(withoutUnitAt(level, position), position), position);
+  const cleared = setTileTokens(emptied, position, []);
   return { ...cleared, walls: [...cleared.walls, position] };
+}
+
+function placeFog(level: Level, position: Position): Level {
+  const cleared = withoutFogAt(withoutWallAt(level, position), position);
+  const isDark = countOf(tokensOnTile(cleared, position), "darkness") > 0;
+  const darkened = isDark ? cleared : changeTileTokens(cleared, position, "darkness", 1);
+  return { ...darkened, fog: [...darkened.fog, position] };
 }
 
 export function placePiece(level: Level, piece: Piece, position: Position): Level {
@@ -129,6 +146,8 @@ export function placePiece(level: Level, piece: Piece, position: Position): Leve
       return placeMonster(level, piece.monsterKind, position);
     case "wall":
       return placeWall(level, position);
+    case "fog":
+      return placeFog(level, position);
   }
 }
 
@@ -138,6 +157,9 @@ export function eraseTopmost(level: Level, position: Position): Level {
   }
   if (hasWall(level, position)) {
     return withoutWallAt(level, position);
+  }
+  if (hasFog(level, position)) {
+    return withoutFogAt(level, position);
   }
   return setTileTokens(level, position, []);
 }
@@ -217,12 +239,19 @@ function alchemyProblems(level: Level): string[] {
   );
 }
 
+function fogProblems(level: Level): string[] {
+  return level.fog
+    .filter((position) => countOf(tokensOnTile(level, position), "darkness") === 0)
+    .map(({ column, row }) => `Fog at ${column},${row} has no Darkness, so it lifts at the start.`);
+}
+
 export function levelProblems(level: Level): string[] {
   return [
     ...(DATE_FORMAT.test(level.date) ? [] : ["Pick a date."]),
     ...(level.heroes.length === 0 ? ["Place at least one hero."] : []),
     ...(level.monsters.length === 0 ? ["Place at least one monster."] : []),
     ...alchemyProblems(level),
+    ...fogProblems(level),
   ];
 }
 
@@ -317,6 +346,7 @@ export function levelFromValue(value: unknown): Level {
     monsters: listAt(value, "monsters").map(parseMonster),
     tiles: listAt(value, "tiles").map(parseTile),
     walls: listAt(value, "walls").map(parsePosition),
+    fog: value.fog === undefined ? [] : listAt(value, "fog").map(parsePosition),
   };
   const heroClasses = level.heroes.map((hero) => hero.heroClass);
   ensure(new Set(heroClasses).size === heroClasses.length, "each hero class may appear only once.");

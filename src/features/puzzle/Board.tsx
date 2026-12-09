@@ -4,6 +4,7 @@ import { useId, useRef, type CSSProperties, type MouseEvent, type ReactNode } fr
 import { BOARD_COLUMNS, BOARD_ROWS, adjacentPositions, allPositions, samePosition, type Position } from "@/game/board";
 import type { Monster, MonsterKind } from "@/game/monsters";
 import { getUnit, tokensOnTile, unitAt, type PuzzleState } from "@/game/puzzle";
+import type { TileStatusId } from "@/game/statuses";
 import type { StepCause } from "@/game/steps";
 import {
   SHAKE,
@@ -164,6 +165,34 @@ function BrickPattern({ id }: { id: string }) {
   );
 }
 
+function tilesWith(state: PuzzleState, wanted: TileStatusId) {
+  return state.tileStatuses.filter(({ status }) => status === wanted).map(({ position }) => position);
+}
+
+const FOG_WISPS = [
+  { height: 0.3, indent: 0.1 },
+  { height: 0.55, indent: 0.2 },
+  { height: 0.8, indent: 0.1 },
+];
+
+function FogGround({ position }: { position: Position }) {
+  const x = position.column * TILE_SIZE;
+  const y = position.row * TILE_SIZE;
+  const wave = TILE_SIZE * 0.17;
+  return (
+    <g className={styles.fog}>
+      <rect className={styles.fogMist} x={x} y={y} width={TILE_SIZE} height={TILE_SIZE} />
+      {FOG_WISPS.map(({ height, indent }) => (
+        <path
+          key={height}
+          className={styles.fogWisp}
+          d={`M ${x + indent * TILE_SIZE} ${y + height * TILE_SIZE} q ${wave} ${-wave / 2} ${wave * 2} 0 t ${wave * 2} 0`}
+        />
+      ))}
+    </g>
+  );
+}
+
 type BoardProps = {
   state: PuzzleState;
   selectedTile?: Position;
@@ -232,9 +261,9 @@ export function Board({
             onContextMenu={rightClickHandler(position)}
           />
         ))}
-        {state.tileStatuses.map(({ position, status }) => (
+        {tilesWith(state, "hallowed").map((position) => (
           <rect
-            key={`${status}-${tileKey(position)}`}
+            key={`hallowed-${tileKey(position)}`}
             className={styles.hallowed}
             x={position.column * TILE_SIZE + 4}
             y={position.row * TILE_SIZE + 4}
@@ -242,6 +271,9 @@ export function Board({
             height={TILE_SIZE - 8}
             rx={TILE_SIZE * 0.08}
           />
+        ))}
+        {tilesWith(state, "fog").map((position) => (
+          <FogGround key={`fog-${tileKey(position)}`} position={position} />
         ))}
         {state.walls.map((wall) => (
           <rect
@@ -294,6 +326,16 @@ export function Board({
       })}
       {monsters.present.map((presence) => (
         <MonsterOnTile key={presence.key} presence={presence} cause={cause} onExited={monsters.finishLeaving} />
+      ))}
+      {tilesWith(state, "fog").map((position) => (
+        <rect
+          key={`haze-${tileKey(position)}`}
+          className={styles.fogHaze}
+          x={position.column * TILE_SIZE}
+          y={position.row * TILE_SIZE}
+          width={TILE_SIZE}
+          height={TILE_SIZE}
+        />
       ))}
       {cause?.kind === "teleport" && (
         <TeleportCloud

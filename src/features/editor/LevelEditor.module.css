@@ -236,6 +236,14 @@
   background: repeating-linear-gradient(0deg, #6e6352 0 5px, #463e33 5px 7px);
 }
 
+.fogSwatch {
+  width: 22px;
+  height: 22px;
+  border: 2px solid #9a93ad;
+  border-radius: 3px;
+  background: repeating-linear-gradient(0deg, #e4dfee 0 4px, #ffffff 4px 7px);
+}
+
 .twoColumns {
   display: grid;
   grid-template-columns: 1fr 1fr;

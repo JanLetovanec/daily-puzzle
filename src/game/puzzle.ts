@@ -84,12 +84,23 @@ export function isFree(state: PuzzleState, position: Position) {
   return isOpen(state, position) && !unitAt(state, position);
 }
 
+export function isInFog(state: PuzzleState, position: Position) {
+  return state.tileStatuses.some((tile) => tile.status === "fog" && samePosition(tile.position, position));
+}
+
+function letsSightThrough(state: PuzzleState, position: Position) {
+  return isOpen(state, position) && !isInFog(state, position);
+}
+
 export function visibleTiles(state: PuzzleState, origin: Position): Position[] {
+  if (isInFog(state, origin)) {
+    return [origin];
+  }
   return [
     origin,
     ...ROOK_DIRECTIONS.flatMap((direction) => {
       const seen: Position[] = [];
-      for (let position = step(origin, direction); isOpen(state, position); position = step(position, direction)) {
+      for (let position = step(origin, direction); letsSightThrough(state, position); position = step(position, direction)) {
         seen.push(position);
         if (unitAt(state, position)) {
           break;

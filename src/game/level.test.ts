@@ -15,7 +15,7 @@ import {
   toggleHeroStatus,
 } from "./level";
 import { getHero, getUnit, tokensOnTile } from "./puzzle";
-import { aLevel, aPlacedHero, aPlacedMonster, aTile, at, counts } from "./testing/testFactory";
+import { aLevel, aPlacedHero, aPlacedMonster, aTile, at, counts, fogAt } from "./testing/testFactory";
 
 describe("placePiece", () => {
   it("moves an already placed hero, keeping its tokens and statuses", () => {
@@ -60,6 +60,41 @@ describe("placePiece", () => {
     expect(next.tiles).toEqual([]);
   });
 
+  it("puts Darkness under new fog on a tile without any, keeping the unit on it", () => {
+    // Arrange
+    const level = aLevel({ monsters: [aPlacedMonster("rat", at(1, 1))] });
+
+    // Act
+    const next = placePiece(level, { kind: "fog" }, at(1, 1));
+
+    // Assert
+    expect(next.fog).toEqual([at(1, 1)]);
+    expect(next.monsters).toEqual([aPlacedMonster("rat", at(1, 1))]);
+    expect(counts(tokensOnTile(next, at(1, 1)))).toEqual({ darkness: 1 });
+  });
+
+  it("keeps the Darkness already under new fog", () => {
+    // Arrange
+    const level = aLevel({ tiles: [aTile(at(1, 1), { darkness: 2 })] });
+
+    // Act
+    const next = placePiece(level, { kind: "fog" }, at(1, 1));
+
+    // Assert
+    expect(counts(tokensOnTile(next, at(1, 1)))).toEqual({ darkness: 2 });
+  });
+
+  it("clears fog under a new wall", () => {
+    // Arrange
+    const level = aLevel({ fog: [at(2, 2)] });
+
+    // Act
+    const next = placePiece(level, { kind: "wall" }, at(2, 2));
+
+    // Assert
+    expect(next.fog).toEqual([]);
+  });
+
   it("knocks down a wall to place a unit", () => {
     // Arrange
     const level = aLevel({ walls: [at(2, 2)] });
@@ -84,6 +119,18 @@ describe("eraseTopmost", () => {
     // Assert
     expect(next.monsters).toEqual([]);
     expect(next.tiles).toEqual([aTile(at(0, 1), { storm: 1 })]);
+  });
+
+  it("removes fog before the tile's tokens", () => {
+    // Arrange
+    const level = aLevel({ fog: [at(0, 1)], tiles: [aTile(at(0, 1), { darkness: 1 })] });
+
+    // Act
+    const next = eraseTopmost(level, at(0, 1));
+
+    // Assert
+    expect(next.fog).toEqual([]);
+    expect(next.tiles).toEqual([aTile(at(0, 1), { darkness: 1 })]);
   });
 
   it("removes the tile's tokens when nothing stands on it", () => {
@@ -193,6 +240,21 @@ describe("levelProblems", () => {
     ]);
   });
 
+  it("warns about fog without Darkness, which lifts at the start", () => {
+    // Arrange
+    const level = aLevel({
+      heroes: [aPlacedHero("Fighter", at(0, 0))],
+      monsters: [aPlacedMonster("rat", at(2, 2))],
+      fog: [at(3, 3)],
+    });
+
+    // Act
+    const problems = levelProblems(level);
+
+    // Assert
+    expect(problems).toEqual(["Fog at 3,3 has no Darkness, so it lifts at the start."]);
+  });
+
   it("accepts a monster without the token its gimmick needs", () => {
     // Arrange
     const level = aLevel({
@@ -282,6 +344,17 @@ describe("puzzleFromLevel", () => {
     expect(getUnit(puzzle, "goblin-2-4").statuses).toEqual([]);
   });
 
+  it("gives fogged tiles with Darkness the Fog status", () => {
+    // Arrange
+    const level = aLevel({ fog: [at(1, 1)], tiles: [aTile(at(1, 1), { darkness: 1 })] });
+
+    // Act
+    const puzzle = puzzleFromLevel(level);
+
+    // Assert
+    expect(puzzle.tileStatuses).toEqual([fogAt(at(1, 1))]);
+  });
+
   it("uses the placement's HP over the template's", () => {
     // Arrange
     const level = aLevel({ monsters: [aPlacedMonster("ogre", at(2, 4), {}, 1)] });
@@ -315,6 +388,7 @@ describe("parseLevel", () => {
       monsters: [aPlacedMonster("goblin", at(4, 5))],
       tiles: [aTile(at(1, 1), { ice: 3 })],
       walls: [at(2, 2)],
+      fog: [at(3, 3)],
     });
 
     // Act
@@ -322,6 +396,17 @@ describe("parseLevel", () => {
 
     // Assert
     expect(parsed).toEqual(level);
+  });
+
+  it("gives a level saved before fog existed no fog", () => {
+    // Arrange
+    const json = JSON.stringify({ date: "2026-11-26", heroes: [], monsters: [], tiles: [], walls: [] });
+
+    // Act
+    const parsed = parseLevel(json);
+
+    // Assert
+    expect(parsed.fog).toEqual([]);
   });
 
   it("gives a hero saved without an action list all its class's actions", () => {

@@ -365,7 +365,14 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
 
 export function actionTargets(state: PuzzleState, hero: Hero, actionId: ActionId): Position[] {
   const { sightless, targets } = ACTION_RULES[actionId];
-  return sightless || !hasStatus(hero, "blinded") ? targets(state, hero) : [];
+  if (sightless) {
+    return targets(state, hero);
+  }
+  if (hasStatus(hero, "blinded")) {
+    return [];
+  }
+  const seen = visibleTiles(state, hero.position);
+  return targets(state, hero).filter((target) => seen.some((position) => samePosition(position, target)));
 }
 
 export function slaysAlly(state: PuzzleState, heroId: string, actionId: ActionId, target: Position) {

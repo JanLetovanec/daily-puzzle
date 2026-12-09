@@ -58,7 +58,8 @@
 
 ### Classes
 
-- **Elementalist**: magic; little damage; places tokens; token-based non-damage effects (freeze, burn-down, reveal).
+- **Elementalists**: magic; little damage; places tokens; token-based non-damage effects (freeze, burn-down, reveal).
+  One class per Element (Pyromancer first); all share the General Elementalist actions.
 - **Rogue**: sneaking, Darkness; high mobility; high damage with the right setup.
 - **Ranger**: ranged damage; grants Radiance to tiles.
 - **Fighter**: melee; defensive actions; distinct actions per weapon; pushes.
@@ -67,7 +68,7 @@
 - **Commander**: grants movement; mostly gives other heroes actions.
 - **Bard**: stronger the more light (Radiance) around.
 
-First set to design: Elementalist, Rogue, Fighter, Priest.
+First set to design: Pyromancer, Rogue, Fighter, Priest.
 
 ## Actions
 
@@ -89,7 +90,7 @@ Targeting uses straight lines: rook (orthogonal) or queen (orthogonal + diagonal
 - **Consume**: taken from the target.
 - **Remove**: destroyed with no effect.
 - **Visible / in line**: rook's move, until line of sight is broken.
-- **Reachable**: in line, and every tile between you and it is free.
+- **Reachable**: in a straight line, and every tile between you and it is free; needs no sight.
 - **You have X**: counts X on you and on your tile.
 - **Adjacent**: orthogonal (4 tiles).
 - **Attack**: any action that deals damage.
@@ -106,25 +107,29 @@ Tokens in action text show as their icon; tapping one shows the token's details.
 - **Push N**: move the unit N tiles away from you in a straight line. Stops dead at the first obstacle; no damage.
 - **Teleport**: go straight to the target tile; the tiles in between trigger nothing.
 
-### Elementalist (draft)
+### Elementalists (draft)
 
-General:
+General (every Elementalist):
 
 - **Absorb**: take all visible elemental tokens to yourself.
 - **Elemental Walk**: move 2; take elemental tokens from the walked tiles to yourself.
 - **Magic Missile**: cost 1 elemental token; put the same element on a target unit.
 
-Fire:
+Pyromancer (Fire):
 
 - **Kindle**: place Fire on each tile in a line, stopping at the first non-visible tile or the board edge.
 - **Spread Fire**: cost 1 Fire; choose a tile with Fire; add 1 Fire to each adjacent tile.
-- **Scorch**: cost 2 Fire; choose a unit with at least 3 Fire; consume all its Fire; deal 1 damage. (Weak; buff later.)
-- **Burn Down**: choose a tile with Fire; remove all tokens from the tile and the unit on it (including Fire).
-- **Steam**: cost 1 Fire; choose a tile; all its Ice becomes Darkness; tile gains Steam status (blocks line of sight).
+- **Scorch**: cost 1 Fire; choose a visible unit with at least 3 Fire; deal 2 damage; consume all Fire it has.
+- **Searing Flame**: choose a visible unit with Fire and Radiance; all Radiance it has becomes Darkness on it;
+  it gains Blinded status; deal 1 damage.
+- **Blast Off**: cost all Fire (minimum 1); **Move** up to N tiles straight away from an adjacent unit, wall or board
+  edge, where N is the Fire paid; stops early at the first obstacle (unit, wall, edge). A Move, so Hasted adds 1 tile.
+- **Fireball**: cost 3 Fire; choose a visible tile; deal 1 damage to each monster on it and on the adjacent tiles
+  (the adjacent tiles need not be visible).
+- **Steam**: cost 1 Fire; choose a tile with Ice; all its Ice becomes Darkness; tile gains **Fog** status.
 - **Fan the Flames**: cost 1 Storm; double the Fire on a target unit or tile.
-- **Combust**: consume all Fire on a unit; put 1 Fire on each adjacent tile.
 
-Earth:
+Earth (future class):
 
 - **Rampart**: cost 1 Earth; an adjacent tile gains Wall status (blocks movement and line of sight). Removed when the tile has no Earth.
 
@@ -347,7 +352,7 @@ Tokens are the backbone of the puzzle.
 
 - Tokens are inert; statuses are active.
 - Statuses apply to tiles (terrain, e.g. Steam blocks line of sight) and units (e.g. Stunned).
-- All statuses are applied by actions, or given to monsters by the level. No stacking, no expiry.
+- All statuses are applied by actions, or given to monsters and tiles by the level. No stacking, no expiry.
 - A status may carry a removal condition depending on tokens.
   - e.g. **Frozen**: unit is unable to act. Removed when the unit has no Ice tokens.
 - Actions only name the status they apply ("Gain **Blocking** status"); tapping it shows its description.
@@ -373,6 +378,13 @@ Defined statuses are written as Effect / Ends:
 
 **Effect:** Your attacks deal extra damage equal to the Fire the target has (on it and its tile).  
 **Ends:** When you have no Fire.
+
+#### Fog
+
+**Effect:** (Tile.) Blocks line of sight both ways: lines stop before the tile, so it and any unit on it are not
+visible, and a unit on it sees only its own tile. Units still walk through it. A level may start a tile with Fog and
+Darkness.  
+**Ends:** When the tile has no Darkness.
 
 #### Blinded
 
@@ -425,10 +437,11 @@ Pairs:
 
 - Fighter Shield source: nothing creates Shields since Brace was removed (only puzzle setup). Revisit with Brace.
 - Do units/walls block line targeting?
+- Other Elementalists: one class per Element, or pair non-opposed Elements (e.g. Ice + Earth)?
+- Ice and Storm sources: Steam and Fan the Flames need them; no hero places them yet.
 - Terrain (pits, hazards) in v1? Terrain = tile statuses. Walls exist: permanent, they act exactly like the board edge.
 - Token vocabulary.
 - Later: statuses ending on non-token conditions (e.g. "next attack").
-- Does Darkness hide heroes from monster reactions (reaction text reading Darkness)? Leaning no for plain Darkness; revisit.
 - Later: Provoke and boxing monsters in as neutralisation.
 - Later: special days / challenge rule twists.
 - Later (special mechanics): tokens with innate effects (e.g. fire tile burns whoever enters).
@@ -453,6 +466,13 @@ Elementalist actions:
 
 - First pass (Frost, Freeze, Transmute, Displace, Tremor, Flare): not combo-y enough.
 - Cauterize (remove Ice from a hero): alchemy already makes Fire clear Ice.
+- Combust (spread a unit's Fire to adjacent tiles): overlaps Spread Fire.
+- Heat Swap (swap with a visible unit with Fire): teleport swap; Intercede was cut.
+- Fire Shield (Fire into Shields on a hero): cut.
+- Stoke (Earth on your tile into Fire): plain converter.
+- Beacon (Fire into Radiance on a tile): the Priest already makes Radiance.
+- Smother (a tile's Fire into Darkness): Steam and Dust Bomb already place Darkness.
+- Burn Down (remove all tokens from a Fire tile and its unit): same job as Blessed Water.
 
 Rogue actions:
 

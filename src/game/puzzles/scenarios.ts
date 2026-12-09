@@ -1,11 +1,20 @@
 import type { PuzzleState } from "../puzzle";
-import { aFighter, aMonster, aPriest, aPuzzle, aRogue, aTile, at } from "../testing/testFactory";
+import { aFighter, aMonster, aPriest, aPuzzle, aRogue, aTile, at, fogAt } from "../testing/testFactory";
 import { tokenTestPuzzle } from "./tokenTestPuzzle";
 
 const SCENARIOS: Record<string, PuzzleState> = {
   blockedPound: aPuzzle({
     heroes: [aFighter(at(2, 3), { earth: 1, sword: 1, storm: 1 })],
     monsters: [aMonster("ogre", at(2, 4), 3), aMonster("rat", at(2, 5), 1)],
+  }),
+  fog: aPuzzle({
+    heroes: [aRogue(at(2, 4), { darkness: 1 })],
+    monsters: [
+      { ...aMonster("goblin", at(2, 0), 2, { arrow: 1 }, ["overwatch"]), name: "Goblin" },
+      { ...aMonster("rat", at(3, 3), 1, {}, ["evasive"]), name: "Rat" },
+    ],
+    tiles: [aTile(at(2, 2), { darkness: 1 }), aTile(at(3, 3), { darkness: 2 })],
+    tileStatuses: [fogAt(at(2, 2)), fogAt(at(3, 3))],
   }),
   friendlyFire: aPuzzle({
     heroes: [aFighter(at(2, 3), { darkness: 1 }), aPriest(at(2, 2), { shield: 1 }, ["blocking"]), aRogue(at(1, 3))],

@@ -29,7 +29,9 @@ export const TERMS: Record<TermId, Term> = {
   element: { name: "Element", text: "Any token of {earth}, {ice}, {fire} or {storm}." },
   visible: {
     name: "Visible",
-    text: "Your own tile, or a tile in a straight line (rook's move) up to and including the first unit or wall in the way.",
+    text:
+      "Your own tile, or a tile in a straight line (rook's move) up to and including the first unit or wall in the way. " +
+      "A [[fog|Fog]] tile blocks the line before it; from inside Fog only your own tile is visible.",
   },
   blocking: {
     name: "Blocking",
@@ -91,5 +93,12 @@ export const TERMS: Record<TermId, Term> = {
     name: "Hallowed",
     effect: "Whenever a monster enters this tile, it takes damage equal to the {radiance} on the tile.",
     ends: "When the tile has no {radiance}.",
+  },
+  fog: {
+    name: "Fog",
+    effect:
+      "This tile and any unit on it are not [[visible|visible]], and a unit on it sees only its own tile. " +
+      "Units still walk through it.",
+    ends: "When the tile has no {darkness}.",
   },
 };

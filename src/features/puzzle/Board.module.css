@@ -53,6 +53,27 @@
   pointer-events: none;
 }
 
+.fog {
+  pointer-events: none;
+}
+
+.fogMist {
+  fill: #b9b3c9;
+}
+
+.fogWisp {
+  fill: none;
+  stroke: #ece9f2;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.fogHaze {
+  fill: #ece9f2;
+  opacity: 0.25;
+  pointer-events: none;
+}
+
 .target,
 .fatalTarget {
   fill: #2f7de1;

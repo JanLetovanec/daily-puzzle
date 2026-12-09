@@ -11,7 +11,7 @@ export type ConditionId = "blinded";
 
 export type StatusId = HeroStatusId | MonsterStatusId | ConditionId;
 
-export type TileStatusId = "hallowed";
+export type TileStatusId = "hallowed" | "fog";
 
 export type TileStatus = { position: Position; status: TileStatusId };
 
@@ -42,6 +42,7 @@ const ENDS_WITHOUT: Record<StatusId, TokenType | undefined> = {
 
 const TILE_ENDS_WITHOUT: Record<TileStatusId, TokenType> = {
   hallowed: "radiance",
+  fog: "darkness",
 };
 
 export const HERO_STATUS_IDS = Object.keys(HERO_ENDS_WITHOUT) as HeroStatusId[];
