@@ -345,3 +345,44 @@ Why attempts fail (96 seeds, 19k attempts, 1 in 200 makes a plan; no plan for 37
 - The freed Priest-crosser attempts mostly die there, so they did not add plans.
 
 Not done: the crossing skipping the line; the real tool that cannot be poised.
+
+### Problems named, fixes picked per problem (2026-12-09)
+
+Every way a plan attempt ends is named (stage, step, why) and reported through `MotifOptions.report`; the motif bench
+prints them as histograms. The harvest passes no report and pays nothing. Fixes are then picked by the problem:
+- Board fixes (`remedies.ts`), in up to two rounds (Ward: pay its Radiance, then bring in a crosser holding a Shield),
+  used in the rollouts and when placing the fake, the real tool and the crosser. A step that cannot pay gets the token on
+  or under its hero; one with no target or no fitting move gets the tokens its action needs on a tile or a hero, a party
+  hero brought in holding them, a plain monster beside or in reach of it, or a hero moved. Placing tries spots near the
+  motif first.
+- Hero steps over board fixes: a core rollout's board gifts become provider steps ("readies ...") where a hero can
+  supply them; a stuck core step gets a lead-in (its hero relocates, or an ally pushes); links allow chains of two
+  lead-ins.
+- The crosser's follow-up is checked after the tool acts, with one lead-in allowed. Checked at the start, a hero that
+  both uses the tool and crosses never fit: Blind needs the Goblin's row or column, and from there no Move reaches the
+  line.
+- Shortcuts are named once a plan is built, and that variant's fixes are tried in order, each re-rolling the plan:
+  crosses for nothing (needed later: a crosser attack on a monster beyond the line, then walls, then the crosser's start
+  moved), reaches the monster beyond from this side (walls, then that monster moved beyond), gets across another way
+  (walls). Walls are uncapped. Plans that need the real step beat deeper ones that do not.
+- A teleport (Sneak, Shadow Blade) crosses only when it lands on the line: Overwatch fires on the tiles a hero enters,
+  and a teleport enters only its landing tile. The plan's Bless on the crosser may reach it by spill but must not add
+  Radiance to the line. That is plan intent only: a player may Bless anywhere, so it cannot make crossing needed.
+
+The 59 plans above were measured before "any relocation can be used to cross"; this code's parent measured plans 43,
+real tool needed in 34, droppable 9 (all skip the line); unpadded 3/24 in 2.8 min, padded to 8 steps 0/24 in 3.6 min.
+Board fixes, hero steps and lead-ins: plans 79, needed 70, droppable 8; unpadded 5/24, padded to 8 steps 4/24, both
+5.7 min (more plans reach the fill and use its full minute). The 8 droppable: crosses for nothing 4 (the reason was
+Bless, which a player casts anywhere; the crosser stops short of the line or steps back, onto tiles its real route
+uses), the only go-around was on the real route 2, Sneak jumped the line 2.
+
+Shortcut variants (96 seeds): plans 83 (was 79), real tool needed in 82 (was 70), droppable 1; bench 3.6 min (was 4.1).
+Ten final plans were fixed, all crossing for nothing: walls 5, needed later 3, the crosser's start moved 2. No plan
+got across another way or reached the monster beyond from this side. Harvest not re-run.
+
+Why attempts fail now (96 seeds, 18.7k attempts; no plan for 13 seeds):
+- 41%, the real tool cannot be placed: mostly the pushes as an LoS blocker or a kill (a unit beside the line with the
+  pusher right behind it), and combinations no fix can make, such as Blind spending all the Rogue's Darkness before a
+  Sneak crossing that needs it.
+- 17%, the core crossing has no fitting move (Charge, Sneak, Skulk). 15%, the reason step (Flank needs a hero behind
+  its monster; Haste and Ward on the crosser). 10%, no fake can be placed. 8%, the kill.
