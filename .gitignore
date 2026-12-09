@@ -46,6 +46,9 @@ next-env.d.ts
 # icon drafts under review (dev-only /icon-drafts page)
 /icon-drafts/
 
+# puzzle drafts under review (dev-only /puzzle-drafts page)
+/puzzle-drafts/
+
 # repo-local Playwright browser and system libs
 /.playwright-libs/
 

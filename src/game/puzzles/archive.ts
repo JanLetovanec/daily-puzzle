@@ -1,7 +1,11 @@
 import { levelFromValue, type Level } from "../level";
 import { parseSequence } from "../solver/sequence";
 
-export type ArchivedPuzzle = { id: string; addedOn: string; solution: string; level: Level };
+export const GENERATORS = ["Random sequence", "Given sequence", "Overwatch line motif", "Hand-made"] as const;
+
+export type Generator = (typeof GENERATORS)[number];
+
+export type ArchivedPuzzle = { id: string; addedOn: string; generator: Generator; solution: string; level: Level };
 
 export type ArchiveAddition = { archive: ArchivedPuzzle[]; puzzle: ArchivedPuzzle; isNew: boolean };
 
@@ -17,6 +21,18 @@ function textAt(record: Record<string, unknown>, key: string, index: number) {
   return value;
 }
 
+function isGenerator(value: string): value is Generator {
+  return GENERATORS.some((generator) => generator === value);
+}
+
+function generatorAt(record: Record<string, unknown>, index: number) {
+  const generator = textAt(record, "generator", index);
+  if (!isGenerator(generator)) {
+    throw new Error(`Archive entry ${index + 1}: "generator" must be one of ${GENERATORS.join(", ")}.`);
+  }
+  return generator;
+}
+
 function parseEntry(value: unknown, index: number): ArchivedPuzzle {
   if (!isRecord(value)) {
     throw new Error(`Archive entry ${index + 1} must be an object.`);
@@ -26,6 +42,7 @@ function parseEntry(value: unknown, index: number): ArchivedPuzzle {
   return {
     id: textAt(value, "id", index),
     addedOn: textAt(value, "addedOn", index),
+    generator: generatorAt(value, index),
     solution,
     level: levelFromValue(value.level),
   };

@@ -3,11 +3,13 @@ import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import path from "node:path";
 import { Worker } from "node:worker_threads";
+import { addDraft } from "../src/features/puzzleDrafts/draftsFile";
 import { BOARD_COLUMNS, BOARD_ROWS, type Position } from "../src/game/board";
 import { HERO_TEMPLATES, type HeroClass } from "../src/game/heroes";
 import { emptyLevel, hasWall, heroAt, levelJson, parseLevel, placedMonsterAt, type Level } from "../src/game/level";
 import { MONSTER_TEMPLATES } from "../src/game/monsters";
 import { tokensOnTile } from "../src/game/puzzle";
+import type { Generator } from "../src/game/puzzles/archive";
 import { addToArchive } from "../src/game/puzzles/archiveFile";
 import { commonestRejections, fillLevel, fillOptionsFor } from "../src/game/solver/fill";
 import { generateSequences } from "../src/game/solver/generate";
@@ -21,7 +23,7 @@ import type { HarvestJob, HarvestResult } from "./harvestWorker.mts";
 import type { MotifJob, MotifResult } from "./motifWorker.mts";
 
 const LEVELS_DIRECTORY = path.join(process.cwd(), "src", "game", "puzzles", "levels");
-const FLAGS = new Set(["save", "force", "fill", "archive", "directions", "pad"]);
+const FLAGS = new Set(["save", "force", "fill", "archive", "draft", "directions", "pad"]);
 const SHOWN_REJECTIONS = 6;
 const HARVEST_SEQUENCES = 1000;
 const BENCH_SETS = 4;
@@ -31,18 +33,18 @@ const MOTIF_TRIES = 1000;
 
 const USAGE = `Usage:
   npm run puzzle [-- --count <n>] [--steps <n | min-max>] [--heroes Fighter,Priest] [--time <seconds per sequence>]
-                 [--seed <n>]
-  npm run puzzle -- check <date | level.json> "<sequence>" [--time <seconds>] [--archive]
+                 [--seed <n>] [--draft]
+  npm run puzzle -- check <date | level.json> "<sequence>" [--time <seconds>] [--archive] [--draft]
   npm run puzzle -- fill "<sequence>" [--from <date | level.json>] [--date <yyyy-mm-dd>] [--seed <n>]
                          [--pad [--heroes Fighter,Priest]] [--min-steps <n>] [--time <seconds>]
-                         [--save] [--force] [--archive]
+                         [--save] [--force] [--archive] [--draft]
   npm run puzzle -- generate [--steps <n | min-max>] [--must "<steps>"] [--heroes Fighter,Priest] [--count <n>]
                              [--seed <n>] [--directions]
-                             [--fill [--time <seconds per sequence>] [--min-steps <n>] [--archive]]
+                             [--fill [--time <seconds per sequence>] [--min-steps <n>] [--archive] [--draft]]
   npm run puzzle -- bench [--sequences <n per set>] [--steps <n | min-max>] [--heroes Fighter,Priest]
-                          [--time <seconds per sequence>] [--archive]
+                          [--time <seconds per sequence>] [--archive] [--draft]
   npm run puzzle -- motif [--count <n>] [--steps <n>] [--heroes Fighter,Priest] [--time <seconds per plan>]
-                          [--seed <n>] [--tries <n>] [--archive]
+                          [--seed <n>] [--tries <n>] [--archive] [--draft]
 
 A sequence is "<hero> <action> [direction]" steps separated by commas,
 e.g. "Priest move northwest, Fighter charge north".
@@ -51,7 +53,9 @@ one step; the heroes of a --must step are always in it.
 --pad lets the filler reshape the sequence with random actions of the sequence's heroes (or --heroes): it swaps steps
 that turn out not to matter and may add up to 3 steps, never ending below the asked length; generate always does,
 with the sequence's heroes. --min-steps accepts a shorter solution, down to that many steps, when the full length is not found.
---archive adds every puzzle that passes to src/game/puzzles/archive.json, with its solution.
+--archive adds every puzzle that passes to src/game/puzzles/archive.json, with its solution and generator.
+--draft adds every puzzle that passes to the git-ignored puzzle-drafts/drafts.json, shown by the dev-only /puzzle-drafts page
+with how it was made and its spoilers; delete that file to start a new round.
 With no command it fills random sequences (10 steps, a party of 2-3 heroes, 60s each) on every core, padding like generate, and
 archives every puzzle that passes until it has --count of them (5 by default).
 bench fills the same sequences every run, so variants of the filler can be compared: 4 sets (seeds 5000, 6000, 7000,
@@ -165,19 +169,39 @@ function printBoard(level: Level) {
   console.log();
 }
 
-async function archive(level: Level, steps: SequenceStep[]) {
-  const { puzzle, isNew } = await addToArchive({ addedOn: today(), solution: describeSequence(steps), level });
+async function archive(level: Level, steps: SequenceStep[], generator: Generator) {
+  const entry = { addedOn: today(), generator, solution: describeSequence(steps), level };
+  const { puzzle, isNew } = await addToArchive(entry);
   return isNew ? `archived as #${puzzle.id}` : `already archived as #${puzzle.id}`;
 }
 
-async function verifyAndReport(level: Level, steps: SequenceStep[], options: Map<string, string>) {
+type Made = { generator: Generator; how: string; interest?: string; spoilers?: string[] };
+
+async function draft(level: Level, steps: SequenceStep[], { generator, how, interest, spoilers = [] }: Made) {
+  const approach = `${generator} · ${how}`;
+  const key = await addDraft({ approach, interest, spoilers, solution: describeSequence(steps), level });
+  return `drafted as #${key}`;
+}
+
+function askedSpoilers(asked: SequenceStep[], solved: SequenceStep[]) {
+  const text = describeSequence(asked);
+  return text === describeSequence(solved) ? [] : [`Asked for: ${text}`];
+}
+
+async function verifyAndReport(level: Level, steps: SequenceStep[], options: Map<string, string>, made: Made) {
   const verification = verifySolution(level, steps, numberOption(options, "time", 20) * 1000);
   for (const line of verificationReport(verification, steps)) {
     console.log(line);
   }
   console.log(verification.passed ? "\nPASSED" : "\nFAILED");
   if (options.has("archive")) {
-    console.log(verification.passed ? `\n${await archive(level, steps)}.` : "\nNot archived: it did not pass.");
+    console.log(verification.passed ? `\n${await archive(level, steps, made.generator)}.` : "\nNot archived: it did not pass.");
+  }
+  if (options.has("draft")) {
+    const interest = verification.interest && describeInterest(verification.interest);
+    console.log(
+      verification.passed ? `\n${await draft(level, steps, { interest, ...made })}.` : "\nNot drafted: it did not pass.",
+    );
   }
   return verification.passed;
 }
@@ -190,7 +214,7 @@ async function check({ positional, options }: Arguments) {
   const level = await loadLevel(reference);
   const steps = parseSequence(sequenceWords.join(" "));
   printBoard(level);
-  return verifyAndReport(level, steps, options);
+  return verifyAndReport(level, steps, options, { generator: "Hand-made", how: reference });
 }
 
 async function save(level: Level, force: boolean) {
@@ -255,7 +279,11 @@ async function fill({ positional, options }: Arguments) {
     console.log(reshaped);
   }
   printBoard(result.level);
-  const passed = await verifyAndReport(result.level, result.steps, options);
+  const passed = await verifyAndReport(result.level, result.steps, options, {
+    generator: "Given sequence",
+    how: `seed ${seed}${paddingHeroes(options, steps) ? " · padded" : ""}`,
+    spoilers: askedSpoilers(steps, result.steps),
+  });
   if (options.has("save")) {
     await save(result.level, options.has("force"));
   } else {
@@ -311,17 +339,25 @@ async function generate({ options }: Arguments) {
     const result = fillLevel(steps, fillOptions(emptyLevel(today()), fillSeed, options, 5, heroesIn(steps)));
     if (result.level && result.line) {
       filled++;
-      const archived = options.has("archive") ? `, ${await archive(result.level, result.steps)}` : "";
+      const interest = describeInterest(interestOf(result.level, result.line));
+      const made: Made = {
+        generator: "Random sequence",
+        how: `generate · seed ${fillSeed} · padded`,
+        interest,
+        spoilers: askedSpoilers(steps, result.steps),
+      };
+      const archived = options.has("archive") ? `, ${await archive(result.level, result.steps, made.generator)}` : "";
+      const drafted = options.has("draft") ? `, ${await draft(result.level, result.steps, made)}` : "";
       const reproduce = [
         `--seed ${fillSeed} --pad`,
         ...(options.has("min-steps") ? [`--min-steps ${options.get("min-steps")}`] : []),
       ].join(" ");
-      console.log(`    ✓ board found${archived}: npm run puzzle -- fill "${text}" ${reproduce}`);
+      console.log(`    ✓ board found${archived}${drafted}: npm run puzzle -- fill "${text}" ${reproduce}`);
       const reshaped = reshapedText(steps, result.steps);
       if (reshaped) {
         console.log(`      ${reshaped}`);
       }
-      console.log(`      ${describeInterest(interestOf(result.level, result.line))}`);
+      console.log(`      ${interest}`);
     } else {
       const [[reason, count] = ["nothing tried", 0]] = commonestRejections(result);
       console.log(`    ✗ no board in ${result.attempts} attempts, mostly: ${reason} (${count}×)`);
@@ -389,8 +425,15 @@ async function harvest({ options }: Arguments) {
         void stopWorkers();
       }
       archiving = archiving.then(async () => {
-        const archived = await archive(result.level, result.steps);
-        console.log(`${label} ✓ ${archived} · ${result.interest}\n        ${describeSequence(result.steps)}`);
+        const made: Made = {
+          generator: "Random sequence",
+          how: `harvest · seed ${job.seed} · padded`,
+          interest: result.interest,
+          spoilers: askedSpoilers(steps, result.steps),
+        };
+        const archived = await archive(result.level, result.steps, made.generator);
+        const drafted = options.has("draft") ? ` · ${await draft(result.level, result.steps, made)}` : "";
+        console.log(`${label} ✓ ${archived}${drafted} · ${result.interest}\n        ${describeSequence(result.steps)}`);
       });
       await archiving;
     }
@@ -464,8 +507,15 @@ async function bench({ options }: Arguments) {
       }
       hits++;
       archiving = archiving.then(async () => {
-        const archived = options.has("archive") ? `, ${await archive(result.level, result.steps)}` : "";
-        console.log(`${timed} ✓ ${result.steps.length} steps${archived} · ${result.interest}`);
+        const made: Made = {
+          generator: "Random sequence",
+          how: `bench ${label} · seed ${seed} · padded`,
+          interest: result.interest,
+          spoilers: askedSpoilers(steps, result.steps),
+        };
+        const archived = options.has("archive") ? `, ${await archive(result.level, result.steps, made.generator)}` : "";
+        const drafted = options.has("draft") ? `, ${await draft(result.level, result.steps, made)}` : "";
+        console.log(`${timed} ✓ ${result.steps.length} steps${archived}${drafted} · ${result.interest}`);
         console.log(`             ${describeSequence(result.steps)}`);
       });
       await archiving;
@@ -522,8 +572,15 @@ async function motif({ options }: Arguments) {
         void stopWorkers();
       }
       archiving = archiving.then(async () => {
-        const archived = options.has("archive") ? ` · ${await archive(result.level, result.steps)}` : "";
-        console.log(`${label} ✓${archived} · ${result.interest}\n        ${result.plan}\n        ${describeSequence(result.steps)}`);
+        const made: Made = {
+          generator: "Overwatch line motif",
+          how: `seed ${jobSeed}`,
+          interest: result.interest,
+          spoilers: result.plan.split("; "),
+        };
+        const archived = options.has("archive") ? ` · ${await archive(result.level, result.steps, made.generator)}` : "";
+        const drafted = options.has("draft") ? ` · ${await draft(result.level, result.steps, made)}` : "";
+        console.log(`${label} ✓${archived}${drafted} · ${result.interest}\n        ${result.plan}\n        ${describeSequence(result.steps)}`);
         printBoard(result.level);
       });
       await archiving;

@@ -11,7 +11,7 @@ const level = aLevel({
   monsters: [aPlacedMonster("goblin", at(2, 1), { arrow: 1 }, 1)],
 });
 
-const entry = { addedOn: "2026-11-27", solution: "Fighter Charge north", level };
+const entry = { addedOn: "2026-11-27", generator: "Hand-made" as const, solution: "Fighter Charge north", level };
 
 describe("every archived puzzle", () => {
   it("has a unique id", () => {
@@ -52,6 +52,17 @@ describe("parseArchive", () => {
 
     // Assert
     expect(parse).toThrow(/no action "juggle"/);
+  });
+
+  it("refuses an entry tagged with a generator it does not know", () => {
+    // Arrange
+    const archived = [{ id: "1", ...entry, generator: "Dice roll" }];
+
+    // Act
+    const parse = () => parseArchive(archived);
+
+    // Assert
+    expect(parse).toThrow(/"generator" must be one of/);
   });
 });
 

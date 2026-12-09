@@ -1,0 +1,171 @@
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 12px 16px 16px;
+  font-family: var(--font-geist-sans);
+}
+
+.playing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100dvh;
+  padding: 12px 16px;
+  font-family: var(--font-geist-sans);
+}
+
+.header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+}
+
+.backLink {
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.control,
+.verdict,
+.verdictPicked {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.verdictPicked {
+  border-color: #f5c400;
+  background: rgba(245, 196, 0, 0.2);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(127, 127, 127, 0.1);
+}
+
+.preview {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.preview svg {
+  pointer-events: none;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.cardTitle {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.spoilers summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.spoilers ul,
+.spoilers ol {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+
+.solutionTitle {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.verdicts {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.comment {
+  width: 100%;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: 13px;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.summary {
+  width: 100%;
+  padding: 6px;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 12px;
+}
+
+.copyRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+}
+
+@media (max-width: 420px) {
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

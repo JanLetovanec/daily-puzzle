@@ -2,6 +2,7 @@
   {
     "id": "4",
     "addedOn": "2026-11-30",
+    "generator": "Random sequence",
     "solution": "Priest Pray, Fighter Move, Fighter Stand Ground, Fighter Zap, Priest Move, Fighter Shadow Blade, Fighter Sweep, Priest Hallowed Ground, Fighter Pound, Fighter Sliding Shove",
     "level": {
       "date": "2026-11-30",
@@ -203,6 +204,7 @@
   {
     "id": "5",
     "addedOn": "2026-12-01",
+    "generator": "Random sequence",
     "solution": "Priest Move, Fighter Shield Bash, Fighter Elemental Blade, Fighter Flaming Slash, Fighter Pound, Fighter Charge, Priest Hallowed Ground, Fighter Sweep, Fighter Shadow Blade, Fighter Sliding Shove, Fighter Zap",
     "level": {
       "date": "2026-12-01",
@@ -421,6 +423,7 @@
   {
     "id": "6",
     "addedOn": "2026-12-01",
+    "generator": "Random sequence",
     "solution": "Fighter Charge, Fighter Elemental Blade, Fighter Sliding Shove, Priest Haste, Priest Bless, Fighter Smite, Fighter Charge, Fighter Zap, Fighter Move, Fighter Sweep",
     "level": {
       "date": "2026-12-01",
@@ -563,6 +566,7 @@
   {
     "id": "7",
     "addedOn": "2026-12-01",
+    "generator": "Random sequence",
     "solution": "Fighter Shadow Blade, Priest Haste, Fighter Wind Up, Fighter Shadow Blade, Priest Pray, Fighter Sweep, Priest Hallowed Ground, Fighter Charge, Fighter Pound, Fighter Sliding Shove",
     "level": {
       "date": "2026-12-01",
@@ -776,6 +780,7 @@
   {
     "id": "8",
     "addedOn": "2026-12-01",
+    "generator": "Random sequence",
     "solution": "Fighter Sliding Shove, Fighter Charge, Priest Haste, Fighter Move, Fighter Zap, Fighter Wind Up, Fighter Charge, Fighter Sweep, Fighter Pound, Fighter Shadow Blade",
     "level": {
       "date": "2026-12-01",
@@ -955,6 +960,7 @@
   {
     "id": "9",
     "addedOn": "2026-12-01",
+    "generator": "Random sequence",
     "solution": "Priest Pray, Priest Move, Priest Haste, Fighter Sliding Shove, Priest Move, Fighter Charge, Fighter Pound, Fighter Move, Fighter Sweep, Fighter Shadow Blade, Fighter Zap",
     "level": {
       "date": "2026-12-01",
@@ -1113,6 +1119,7 @@
   {
     "id": "10",
     "addedOn": "2026-12-01",
+    "generator": "Random sequence",
     "solution": "Fighter Pound, Fighter Shield Bash, Fighter Elemental Blade, Priest Pray, Fighter Sweep, Priest Ward, Fighter Charge, Fighter Move, Fighter Stand Ground, Fighter Zap, Fighter Shadow Blade",
     "level": {
       "date": "2026-12-01",
@@ -1282,6 +1289,7 @@
   {
     "id": "11",
     "addedOn": "2026-12-01",
+    "generator": "Random sequence",
     "solution": "Priest Pray, Fighter Zap, Fighter Move, Fighter Shadow Blade, Priest Hallowed Ground, Fighter Shield Bash, Fighter Sliding Shove, Fighter Charge, Fighter Sweep, Fighter Pound",
     "level": {
       "date": "2026-12-01",
@@ -1483,6 +1491,7 @@
   {
     "id": "12",
     "addedOn": "2026-12-01",
+    "generator": "Random sequence",
     "solution": "Fighter Move, Fighter Zap, Fighter Shadow Blade, Fighter Wind Up, Priest Pray, Priest Hallowed Ground, Fighter Sliding Shove, Fighter Charge, Fighter Pound, Fighter Sweep",
     "level": {
       "date": "2026-12-01",
@@ -1671,6 +1680,7 @@
   {
     "id": "13",
     "addedOn": "2026-12-01",
+    "generator": "Random sequence",
     "solution": "Priest Pray, Fighter Flaming Slash, Fighter Pound, Fighter Wind Up, Priest Blessed Water, Priest Hallowed Ground, Fighter Sweep, Fighter Charge, Fighter Shadow Blade, Fighter Zap",
     "level": {
       "date": "2026-12-01",
@@ -1876,6 +1886,7 @@
   {
     "id": "14",
     "addedOn": "2026-12-01",
+    "generator": "Random sequence",
     "solution": "Fighter Shadow Blade, Fighter Move, Fighter Smite, Priest Bless, Fighter Zap, Priest Move, Priest Hallowed Ground, Fighter Charge, Fighter Flaming Slash, Fighter Sweep",
     "level": {
       "date": "2026-12-01",
@@ -2068,6 +2079,7 @@
   {
     "id": "15",
     "addedOn": "2026-12-01",
+    "generator": "Random sequence",
     "solution": "Fighter Guard, Fighter Pound, Priest Move, Priest Hallowed Ground, Fighter Shadow Blade, Fighter Smite, Fighter Sweep, Fighter Sliding Shove, Fighter Charge, Fighter Zap",
     "level": {
       "date": "2026-12-01",
@@ -2299,6 +2311,7 @@
   {
     "id": "16",
     "addedOn": "2026-12-01",
+    "generator": "Random sequence",
     "solution": "Fighter Shadow Blade, Priest Bless, Fighter Pound, Fighter Charge, Fighter Wind Up, Fighter Zap, Priest Move, Fighter Sweep, Priest Haste, Fighter Zap",
     "level": {
       "date": "2026-12-01",
@@ -2445,6 +2458,7 @@
   {
     "id": "17",
     "addedOn": "2026-12-01",
+    "generator": "Random sequence",
     "solution": "Fighter Move, Priest Move, Fighter Elemental Blade, Priest Pray, Priest Haste, Fighter Wind Up, Fighter Move, Fighter Smite, Fighter Sweep, Fighter Zap",
     "level": {
       "date": "2026-12-01",
@@ -2606,6 +2620,7 @@
   {
     "id": "18",
     "addedOn": "2026-12-01",
+    "generator": "Random sequence",
     "solution": "Fighter Charge, Fighter Smite, Priest Move, Priest Haste, Priest Move, Priest Blessed Water, Fighter Pound, Fighter Move, Fighter Sweep, Fighter Shadow Blade, Fighter Zap",
     "level": {
       "date": "2026-12-01",
@@ -2790,6 +2805,7 @@
   {
     "id": "19",
     "addedOn": "2026-12-01",
+    "generator": "Random sequence",
     "solution": "Priest Bless, Fighter Move, Fighter Smite, Fighter Sweep, Priest Haste, Priest Move, Fighter Move, Fighter Pound, Fighter Charge, Fighter Zap",
     "level": {
       "date": "2026-12-01",
@@ -2949,6 +2965,7 @@
   {
     "id": "20",
     "addedOn": "2026-12-01",
+    "generator": "Random sequence",
     "solution": "Fighter Charge, Fighter Move, Priest Pray, Fighter Pound, Fighter Shadow Blade, Fighter Wind Up, Fighter Zap, Fighter Sweep, Priest Haste, Fighter Zap",
     "level": {
       "date": "2026-12-01",
@@ -3109,6 +3126,7 @@
   {
     "id": "21",
     "addedOn": "2026-12-01",
+    "generator": "Random sequence",
     "solution": "Priest Bless, Fighter Wind Up, Fighter Elemental Blade, Fighter Move, Priest Haste, Fighter Smite, Fighter Pound, Fighter Sweep, Priest Bless, Priest Hallowed Ground, Fighter Charge, Fighter Shadow Blade, Fighter Shield Bash",
     "level": {
       "date": "2026-12-01",
@@ -3302,6 +3320,7 @@
   {
     "id": "22",
     "addedOn": "2026-12-01",
+    "generator": "Random sequence",
     "solution": "Fighter Wind Up, Priest Move, Fighter Smite, Fighter Elemental Blade, Fighter Pound, Fighter Charge, Fighter Sweep, Priest Hallowed Ground, Fighter Move, Fighter Sliding Shove",
     "level": {
       "date": "2026-12-01",
@@ -3470,6 +3489,7 @@
   {
     "id": "23",
     "addedOn": "2026-12-01",
+    "generator": "Random sequence",
     "solution": "Fighter Stand Ground, Fighter Shield Bash, Fighter Pound, Fighter Wind Up, Fighter Charge, Fighter Move, Fighter Shadow Blade, Fighter Smite, Fighter Sweep, Fighter Zap, Priest Haste, Fighter Zap",
     "level": {
       "date": "2026-12-01",
@@ -3675,6 +3695,7 @@
   {
     "id": "24",
     "addedOn": "2026-12-01",
+    "generator": "Random sequence",
     "solution": "Fighter Charge, Fighter Zap, Fighter Move, Priest Bless, Priest Move, Fighter Shadow Blade, Priest Hallowed Ground, Fighter Pound, Fighter Shield Bash, Fighter Wind Up, Fighter Sweep",
     "level": {
       "date": "2026-12-01",
@@ -3823,6 +3844,1218 @@
           "tokens": [
             {
               "type": "arrow",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "walls": []
+    }
+  },
+  {
+    "id": "25",
+    "addedOn": "2026-12-09",
+    "generator": "Overwatch line motif",
+    "solution": "Rogue Dust Bomb, Rogue Blind, Fighter Charge, Fighter Guard, Fighter Shadow Blade, Priest Bless, Fighter Smite, Fighter Pound",
+    "level": {
+      "date": "2026-12-09",
+      "heroes": [
+        {
+          "heroClass": "Fighter",
+          "position": {
+            "column": 1,
+            "row": 0
+          },
+          "tokens": [
+            {
+              "type": "shield",
+              "count": 1
+            },
+            {
+              "type": "earth",
+              "count": 1
+            }
+          ],
+          "statuses": [],
+          "actions": [
+            "charge",
+            "guard",
+            "smite",
+            "shadowBlade",
+            "pound"
+          ]
+        },
+        {
+          "heroClass": "Rogue",
+          "position": {
+            "column": 1,
+            "row": 2
+          },
+          "tokens": [
+            {
+              "type": "earth",
+              "count": 1
+            }
+          ],
+          "statuses": [],
+          "actions": [
+            "dustBomb",
+            "blind"
+          ]
+        },
+        {
+          "heroClass": "Priest",
+          "position": {
+            "column": 3,
+            "row": 3
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "bless"
+          ]
+        }
+      ],
+      "monsters": [
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 2,
+            "row": 2
+          },
+          "hp": 3,
+          "tokens": []
+        },
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 4,
+            "row": 0
+          },
+          "hp": 1,
+          "tokens": []
+        },
+        {
+          "kind": "imp",
+          "position": {
+            "column": 3,
+            "row": 1
+          },
+          "hp": 1,
+          "tokens": []
+        }
+      ],
+      "tiles": [
+        {
+          "position": {
+            "column": 2,
+            "row": 0
+          },
+          "tokens": [
+            {
+              "type": "radiance",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 0
+          },
+          "tokens": [
+            {
+              "type": "darkness",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 2
+          },
+          "tokens": [
+            {
+              "type": "sword",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 2,
+            "row": 2
+          },
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 2,
+            "row": 1
+          },
+          "tokens": [
+            {
+              "type": "radiance",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 1
+          },
+          "tokens": [
+            {
+              "type": "fire",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "walls": [
+        {
+          "column": 0,
+          "row": 5
+        },
+        {
+          "column": 1,
+          "row": 1
+        },
+        {
+          "column": 3,
+          "row": 4
+        },
+        {
+          "column": 4,
+          "row": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "26",
+    "addedOn": "2026-12-09",
+    "generator": "Overwatch line motif",
+    "solution": "Fighter Sliding Shove, Rogue Skulk, Rogue Move, Rogue Flank, Fighter Move, Fighter Guard, Fighter Pound, Fighter Charge",
+    "level": {
+      "date": "2026-12-09",
+      "heroes": [
+        {
+          "heroClass": "Fighter",
+          "position": {
+            "column": 1,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "shield",
+              "count": 1
+            },
+            {
+              "type": "earth",
+              "count": 1
+            },
+            {
+              "type": "ice",
+              "count": 1
+            }
+          ],
+          "statuses": [],
+          "actions": [
+            "move",
+            "charge",
+            "guard",
+            "pound",
+            "slidingShove"
+          ]
+        },
+        {
+          "heroClass": "Rogue",
+          "position": {
+            "column": 1,
+            "row": 2
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "move",
+            "skulk",
+            "flank"
+          ]
+        },
+        {
+          "heroClass": "Priest",
+          "position": {
+            "column": 4,
+            "row": 0
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": []
+        }
+      ],
+      "monsters": [
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 3,
+            "row": 0
+          },
+          "hp": 1,
+          "tokens": []
+        },
+        {
+          "kind": "imp",
+          "position": {
+            "column": 4,
+            "row": 3
+          },
+          "hp": 2,
+          "tokens": []
+        },
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 0,
+            "row": 3
+          },
+          "hp": 1,
+          "tokens": []
+        }
+      ],
+      "tiles": [
+        {
+          "position": {
+            "column": 3,
+            "row": 0
+          },
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 1
+          },
+          "tokens": [
+            {
+              "type": "radiance",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 2
+          },
+          "tokens": [
+            {
+              "type": "radiance",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "radiance",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 4
+          },
+          "tokens": [
+            {
+              "type": "radiance",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 4,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "fire",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 5
+          },
+          "tokens": [
+            {
+              "type": "radiance",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "walls": [
+        {
+          "column": 2,
+          "row": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "27",
+    "addedOn": "2026-12-09",
+    "generator": "Overwatch line motif",
+    "solution": "Fighter Elemental Blade, Fighter Sweep, Fighter Charge, Fighter Move, Fighter Shadow Blade, Fighter Pound, Rogue Move, Rogue Flank, Rogue Sneak, Rogue Backstab",
+    "level": {
+      "date": "2026-12-09",
+      "heroes": [
+        {
+          "heroClass": "Rogue",
+          "position": {
+            "column": 4,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "darkness",
+              "count": 1
+            }
+          ],
+          "statuses": [],
+          "actions": [
+            "move",
+            "sneak",
+            "backstab",
+            "flank"
+          ]
+        },
+        {
+          "heroClass": "Fighter",
+          "position": {
+            "column": 3,
+            "row": 1
+          },
+          "tokens": [
+            {
+              "type": "darkness",
+              "count": 1
+            },
+            {
+              "type": "earth",
+              "count": 1
+            }
+          ],
+          "statuses": [],
+          "actions": [
+            "move",
+            "charge",
+            "sweep",
+            "elementalBlade",
+            "shadowBlade",
+            "pound"
+          ]
+        }
+      ],
+      "monsters": [
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 3,
+            "row": 3
+          },
+          "hp": 3,
+          "tokens": []
+        },
+        {
+          "kind": "imp",
+          "position": {
+            "column": 4,
+            "row": 5
+          },
+          "hp": 2,
+          "tokens": []
+        },
+        {
+          "kind": "imp",
+          "position": {
+            "column": 3,
+            "row": 2
+          },
+          "hp": 1,
+          "tokens": []
+        },
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 4,
+            "row": 4
+          },
+          "hp": 3,
+          "tokens": []
+        }
+      ],
+      "tiles": [
+        {
+          "position": {
+            "column": 3,
+            "row": 4
+          },
+          "tokens": [
+            {
+              "type": "radiance",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 5
+          },
+          "tokens": [
+            {
+              "type": "radiance",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            },
+            {
+              "type": "darkness",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 4,
+            "row": 4
+          },
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 4,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "darkness",
+              "count": 3
+            }
+          ]
+        }
+      ],
+      "walls": [
+        {
+          "column": 1,
+          "row": 3
+        },
+        {
+          "column": 3,
+          "row": 0
+        }
+      ]
+    }
+  },
+  {
+    "id": "28",
+    "addedOn": "2026-12-09",
+    "generator": "Overwatch line motif",
+    "solution": "Rogue Move, Rogue Skulk, Rogue Flank, Fighter Charge, Fighter Move, Fighter Stand Ground, Rogue Dust Bomb, Fighter Shadow Blade, Fighter Zap",
+    "level": {
+      "date": "2026-12-09",
+      "heroes": [
+        {
+          "heroClass": "Fighter",
+          "position": {
+            "column": 3,
+            "row": 1
+          },
+          "tokens": [
+            {
+              "type": "shield",
+              "count": 1
+            }
+          ],
+          "statuses": [],
+          "actions": [
+            "move",
+            "charge",
+            "standGround",
+            "shadowBlade",
+            "zap"
+          ]
+        },
+        {
+          "heroClass": "Rogue",
+          "position": {
+            "column": 4,
+            "row": 4
+          },
+          "tokens": [
+            {
+              "type": "earth",
+              "count": 1
+            }
+          ],
+          "statuses": [],
+          "actions": [
+            "move",
+            "skulk",
+            "dustBomb",
+            "flank"
+          ]
+        }
+      ],
+      "monsters": [
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 3,
+            "row": 2
+          },
+          "hp": 1,
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 0,
+            "row": 1
+          },
+          "hp": 1,
+          "tokens": []
+        },
+        {
+          "kind": "ogre",
+          "position": {
+            "column": 1,
+            "row": 4
+          },
+          "hp": 2,
+          "tokens": []
+        },
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 0,
+            "row": 3
+          },
+          "hp": 1,
+          "tokens": []
+        }
+      ],
+      "tiles": [
+        {
+          "position": {
+            "column": 2,
+            "row": 2
+          },
+          "tokens": [
+            {
+              "type": "radiance",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 1,
+            "row": 2
+          },
+          "tokens": [
+            {
+              "type": "radiance",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 1,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "storm",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 1,
+            "row": 5
+          },
+          "tokens": [
+            {
+              "type": "storm",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 1,
+            "row": 4
+          },
+          "tokens": [
+            {
+              "type": "storm",
+              "count": 1
+            },
+            {
+              "type": "sword",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 2,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 0,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "storm",
+              "count": 1
+            },
+            {
+              "type": "arrow",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 0,
+            "row": 2
+          },
+          "tokens": [
+            {
+              "type": "radiance",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "walls": []
+    }
+  },
+  {
+    "id": "29",
+    "addedOn": "2026-12-09",
+    "generator": "Overwatch line motif",
+    "solution": "Fighter Wind Up, Fighter Sweep, Fighter Move, Fighter Shadow Blade, Rogue Skulk, Rogue Move, Rogue Dust Bomb, Rogue Backstab",
+    "level": {
+      "date": "2026-12-09",
+      "heroes": [
+        {
+          "heroClass": "Rogue",
+          "position": {
+            "column": 4,
+            "row": 0
+          },
+          "tokens": [
+            {
+              "type": "earth",
+              "count": 1
+            }
+          ],
+          "statuses": [],
+          "actions": [
+            "move",
+            "skulk",
+            "dustBomb",
+            "backstab"
+          ]
+        },
+        {
+          "heroClass": "Fighter",
+          "position": {
+            "column": 0,
+            "row": 2
+          },
+          "tokens": [
+            {
+              "type": "darkness",
+              "count": 1
+            }
+          ],
+          "statuses": [],
+          "actions": [
+            "move",
+            "windUp",
+            "sweep",
+            "shadowBlade"
+          ]
+        }
+      ],
+      "monsters": [
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 3,
+            "row": 2
+          },
+          "hp": 1,
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 1,
+            "row": 1
+          },
+          "hp": 3,
+          "tokens": []
+        },
+        {
+          "kind": "ogre",
+          "position": {
+            "column": 1,
+            "row": 2
+          },
+          "hp": 1,
+          "tokens": []
+        },
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 1,
+            "row": 3
+          },
+          "hp": 1,
+          "tokens": []
+        }
+      ],
+      "tiles": [
+        {
+          "position": {
+            "column": 3,
+            "row": 1
+          },
+          "tokens": [
+            {
+              "type": "radiance",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 0
+          },
+          "tokens": [
+            {
+              "type": "radiance",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 2,
+            "row": 1
+          },
+          "tokens": [
+            {
+              "type": "darkness",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 1,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "walls": [
+        {
+          "column": 3,
+          "row": 4
+        },
+        {
+          "column": 0,
+          "row": 4
+        },
+        {
+          "column": 4,
+          "row": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "30",
+    "addedOn": "2026-12-09",
+    "generator": "Overwatch line motif",
+    "solution": "Rogue Skulk, Rogue Move, Rogue Dust Bomb, Rogue Backstab, Fighter Charge, Fighter Guard, Fighter Shadow Blade, Fighter Pound",
+    "level": {
+      "date": "2026-12-09",
+      "heroes": [
+        {
+          "heroClass": "Fighter",
+          "position": {
+            "column": 0,
+            "row": 5
+          },
+          "tokens": [
+            {
+              "type": "shield",
+              "count": 1
+            },
+            {
+              "type": "earth",
+              "count": 1
+            }
+          ],
+          "statuses": [],
+          "actions": [
+            "charge",
+            "guard",
+            "shadowBlade",
+            "pound"
+          ]
+        },
+        {
+          "heroClass": "Rogue",
+          "position": {
+            "column": 3,
+            "row": 1
+          },
+          "tokens": [
+            {
+              "type": "earth",
+              "count": 1
+            }
+          ],
+          "statuses": [],
+          "actions": [
+            "move",
+            "skulk",
+            "dustBomb",
+            "backstab"
+          ]
+        }
+      ],
+      "monsters": [
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 1,
+            "row": 3
+          },
+          "hp": 1,
+          "tokens": []
+        },
+        {
+          "kind": "imp",
+          "position": {
+            "column": 4,
+            "row": 5
+          },
+          "hp": 1,
+          "tokens": []
+        },
+        {
+          "kind": "imp",
+          "position": {
+            "column": 3,
+            "row": 4
+          },
+          "hp": 1,
+          "tokens": []
+        },
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 4,
+            "row": 3
+          },
+          "hp": 2,
+          "tokens": []
+        }
+      ],
+      "tiles": [
+        {
+          "position": {
+            "column": 1,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 1,
+            "row": 4
+          },
+          "tokens": [
+            {
+              "type": "radiance",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 1,
+            "row": 5
+          },
+          "tokens": [
+            {
+              "type": "radiance",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 5
+          },
+          "tokens": [
+            {
+              "type": "darkness",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 4
+          },
+          "tokens": [
+            {
+              "type": "fire",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "walls": []
+    }
+  },
+  {
+    "id": "31",
+    "addedOn": "2026-12-09",
+    "generator": "Overwatch line motif",
+    "solution": "Rogue Skulk, Priest Move, Priest Blessed Water, Rogue Move, Rogue Dust Bomb, Rogue Backstab, Fighter Shield Bash, Fighter Charge",
+    "level": {
+      "date": "2026-12-09",
+      "heroes": [
+        {
+          "heroClass": "Fighter",
+          "position": {
+            "column": 4,
+            "row": 2
+          },
+          "tokens": [
+            {
+              "type": "shield",
+              "count": 1
+            }
+          ],
+          "statuses": [],
+          "actions": [
+            "charge",
+            "shieldBash"
+          ]
+        },
+        {
+          "heroClass": "Priest",
+          "position": {
+            "column": 2,
+            "row": 0
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "diagonalMove",
+            "blessedWater"
+          ]
+        },
+        {
+          "heroClass": "Rogue",
+          "position": {
+            "column": 2,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "earth",
+              "count": 1
+            }
+          ],
+          "statuses": [],
+          "actions": [
+            "move",
+            "skulk",
+            "dustBomb",
+            "backstab"
+          ]
+        }
+      ],
+      "monsters": [
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 3,
+            "row": 2
+          },
+          "hp": 1,
+          "tokens": []
+        },
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 0,
+            "row": 1
+          },
+          "hp": 1,
+          "tokens": []
+        }
+      ],
+      "tiles": [
+        {
+          "position": {
+            "column": 2,
+            "row": 2
+          },
+          "tokens": [
+            {
+              "type": "radiance",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 1,
+            "row": 2
+          },
+          "tokens": [
+            {
+              "type": "radiance",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 0,
+            "row": 2
+          },
+          "tokens": [
+            {
+              "type": "radiance",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 2
+          },
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            },
+            {
+              "type": "ice",
+              "count": 1
+            },
+            {
+              "type": "radiance",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 1,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "darkness",
               "count": 1
             }
           ]

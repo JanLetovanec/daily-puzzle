@@ -29,7 +29,9 @@ function ArchiveCard({ puzzle }: { puzzle: ArchivedPuzzle }) {
           <Link href={playLink}>Puzzle #{puzzle.id}</Link>
         </h2>
         <p>{summary(puzzle)}</p>
-        <p className={styles.muted}>Added {puzzle.addedOn}</p>
+        <p className={styles.muted}>
+          Added {puzzle.addedOn} · {puzzle.generator}
+        </p>
         <details className={styles.solution}>
           <summary>Solution</summary>
           <p>{puzzle.solution}</p>

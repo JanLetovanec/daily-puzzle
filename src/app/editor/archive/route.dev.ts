@@ -26,7 +26,8 @@ export async function POST(request: Request) {
       return failed(`Not archived, it does not pass: ${failures.join(" ")}`);
     }
     const today = new Date().toISOString().slice(0, 10);
-    const { puzzle, isNew } = await addToArchive({ addedOn: today, solution: describeSequence(steps), level });
+    const entry = { addedOn: today, generator: "Hand-made" as const, solution: describeSequence(steps), level };
+    const { puzzle, isNew } = await addToArchive(entry);
     const archived: Archived = { id: puzzle.id, isNew };
     return Response.json(archived);
   } catch (error) {
