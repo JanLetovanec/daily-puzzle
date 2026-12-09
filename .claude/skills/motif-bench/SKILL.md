@@ -23,7 +23,8 @@ Each uses every core: run them one after another, never side by side or next to 
      didn't work). Retried counts come in blocks of 100 when one broken core burns every rollout, so rank fixes by the
      ended table. The problems come from `MotifOptions.report`; the harvest doesn't pass it and pays nothing.
      Retried-only stages: `lift` (a board gift that could not become a hero step, so it stays a gift) and `shortcut` (the
-     plan still wins without its real step and no wall stopped it; such plans lose to ones that need it). Role `lifted`
+     plan still wins without its real step, named by variant - crosses for nothing, gets across another way, reaches the
+     monster beyond from this side - and none of that variant's fixes worked; such plans lose to ones that need it). Role `lifted`
      is a hero step that replaced a gift ("readies ...").
 2. Harvest, unpadded (~4 min):
    `npm run puzzle -- motif --seed 1 --tries 24 --count 24 --steps 0 --time 60 > <scratchpad>/harvest-<label>-unpadded.txt 2>&1`

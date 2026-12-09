@@ -12,9 +12,6 @@ export type ShortcutRules = { reserved: Position[]; isSound: (level: Level) => b
 
 export type Unshortcut = { level: Level; walls: number } | { shortcut: Move[] };
 
-const MAX_WALLS = 3;
-const WALL_SPOTS_TRIED = 8;
-
 function isAmong(positions: Position[]) {
   return (position: Position) => positions.some((other) => samePosition(other, position));
 }
@@ -54,13 +51,9 @@ export function withoutShortcut(
     const spots = freePositions(current, touchedTiles(fitted, shortcut)).filter(
       (position) => !isAmong(kept)(position) && !isAmong(reserved)(position),
     );
-    const walled =
-      walls < MAX_WALLS
-        ? shuffled(random, spots)
-            .slice(0, WALL_SPOTS_TRIED)
-            .map((position) => withWall(current, position))
-            .find(isSound)
-        : undefined;
+    const walled = shuffled(random, spots)
+      .map((position) => withWall(current, position))
+      .find(isSound);
     if (!walled) {
       return { shortcut };
     }

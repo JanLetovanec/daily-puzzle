@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { puzzleFromLevel, settledLevel } from "../level";
 import type { PuzzleState } from "../puzzle";
-import { aFighter, aMonster, aPlacedHero, aPuzzle, at, tileCounts } from "../testing/testFactory";
+import { aFighter, aMonster, aPlacedHero, aPuzzle, aRogue, at, tileCounts } from "../testing/testFactory";
 import { sequenceProblems } from "./feasibility";
 import { fitHitPoints } from "./fill";
 import type { Move } from "./moves";
@@ -126,6 +126,30 @@ describe("crossingFits", () => {
 
     // Assert
     expect(crosses).toBe(false);
+  });
+
+  it("does not fit a teleport that jumps over the line, since Overwatch never sees it enter", () => {
+    // Arrange
+    const fits = crossingFits(overwatchLineAt(at(1, 1), EAST), "rogue");
+    const sneak: Move = { heroId: "rogue", actionId: "sneak", target: at(2, 2) };
+
+    // Act
+    const crosses = fits(aPuzzle({ heroes: [aRogue(at(2, 0))] }), sneak, aPuzzle({ heroes: [aRogue(at(2, 2))] }));
+
+    // Assert
+    expect(crosses).toBe(false);
+  });
+
+  it("fits a teleport that lands on the line", () => {
+    // Arrange
+    const fits = crossingFits(overwatchLineAt(at(1, 1), EAST), "rogue");
+    const sneak: Move = { heroId: "rogue", actionId: "sneak", target: at(2, 1) };
+
+    // Act
+    const crosses = fits(aPuzzle({ heroes: [aRogue(at(2, 0))] }), sneak, aPuzzle({ heroes: [aRogue(at(2, 1))] }));
+
+    // Assert
+    expect(crosses).toBe(true);
   });
 });
 

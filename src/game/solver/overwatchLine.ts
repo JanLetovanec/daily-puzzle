@@ -15,7 +15,8 @@ import { tokensOnTile, visibleTiles, type PuzzleState } from "../puzzle";
 import { hasStatus } from "../statuses";
 import { countOf, opposites } from "../tokens";
 import { rayFrom } from "./boardEdits";
-import { ACTION_TRAITS, RELOCATING_ACTIONS, PRODUCED_TOKEN, sequenceProblems } from "./feasibility";
+import { withoutCrossingShortcut } from "./crossingShortcuts";
+import { ACTION_TRAITS, RELOCATING_ACTIONS, PRODUCED_TOKEN, TELEPORTING_ACTIONS, sequenceProblems } from "./feasibility";
 import { fitHitPoints, type MotifCheck } from "./fill";
 import { paddedSequence } from "./generate";
 import { tryMove } from "./moves";
@@ -46,7 +47,6 @@ import {
 import { between, pick, shuffled, type Random } from "./random";
 import { isStepProblem } from "./remedies";
 import { MAX_SETUP_DEPTH, liftedBefore, linkedBefore, protectedBefore, setUp, type NeededLink } from "./setups";
-import { withoutShortcut } from "./shortcuts";
 import { describeStep, directionName, type SequenceStep, type StepRole } from "./sequence";
 
 export type OverwatchLine = { goblin: Position; goblinId: string; line: Position[]; arrowOnGoblin: boolean };
@@ -231,10 +231,13 @@ export function toolFits(tool: Tool, motif: OverwatchLine, crossingHeroId: strin
 }
 
 export function crossingFits(motif: OverwatchLine, crossingHeroId: string): Fits {
-  return (before, _move, after) => {
+  return (before, move, after) => {
     const from = heroWithId(before, crossingHeroId)?.position;
     const to = heroWithId(after, crossingHeroId)?.position;
-    return from !== undefined && to !== undefined && pathTo(from, to).some(isOnLine(motif));
+    if (from === undefined || to === undefined) {
+      return false;
+    }
+    return TELEPORTING_ACTIONS.has(move.actionId) ? isOnLine(motif)(to) : pathTo(from, to).some(isOnLine(motif));
   };
 }
 
@@ -264,9 +267,15 @@ function reasonFits(reason: Reason, motif: OverwatchLine, crossingHeroId: string
   if (reason === "monsterBeyond") {
     return (before, _move, after) => otherMonstersHp(after, motif) < otherMonstersHp(before, motif);
   }
-  return (before, move) => {
+  return (before, move, after) => {
     const crossed = heroWithId(before, crossingHeroId);
-    return crossed !== undefined && samePosition(move.target, crossed.position);
+    const reached = heroWithId(after, crossingHeroId);
+    if (!crossed || !reached) {
+      return false;
+    }
+    const isBlessed = tokensYouHave(after, reached, "radiance") > tokensYouHave(before, crossed, "radiance");
+    const keepsLineAsItWas = lineRadiance(after, motif) <= lineRadiance(before, motif);
+    return (samePosition(move.target, crossed.position) || isBlessed) && keepsLineAsItWas;
   };
 }
 
@@ -581,47 +590,62 @@ function aPlan(random: Random, { heroClasses, steps: length, date, report }: Mot
       if (sequenceProblem) {
         return ended("sequence", sequenceProblem);
       }
-      const planProblem = ({ level, line }: Rollout) => {
-        const start = settledLevel(level);
-        if (worksAtStart(puzzleFromLevel(start), realStep, clears)) {
-          return "the real step works without its setup";
-        }
-        const fitted = fitHitPoints(start, planned, line);
-        return typeof fitted === "string" ? `fitting HP fails: ${fitted}` : undefined;
-      };
+      const planProblem =
+        (steps: SequenceStep[]) =>
+        ({ level, line }: Rollout) => {
+          const start = settledLevel(level);
+          if (worksAtStart(puzzleFromLevel(start), realStep, clears)) {
+            return "the real step works without its setup";
+          }
+          const fitted = fitHitPoints(start, steps, line);
+          return typeof fitted === "string" ? `fitting HP fails: ${fitted}` : undefined;
+        };
+      const isPlanSound = (steps: SequenceStep[]) => (rollout: Rollout) =>
+        motifProblem(rollout.level) === undefined && planProblem(steps)(rollout) === undefined;
       const planMisses = tallied("plan");
       const planRules = { reserved, staysSound, report: planMisses?.missed };
       const isPlanRolledOut = (rollout: Rollout) =>
-        accepted(motifProblem(rollout.level) ?? planProblem(rollout), planMisses?.missed);
+        accepted(motifProblem(rollout.level) ?? planProblem(planned)(rollout), planMisses?.missed);
       const rollout = rolledOutPlan(random, setup.level, planned, planRules, isPlanRolledOut);
       if (!rollout) {
         return exhausted("plan", planMisses);
       }
-      const unshortcut = withoutShortcut(random, rollout.level, planned, rollout.line, planned.indexOf(realStep), {
-        reserved: setupReserved,
-        isSound: (level) => motifProblem(level) === undefined && planProblem({ level, line: rollout.line }) === undefined,
-      });
-      if ("shortcut" in unshortcut) {
-        retried("shortcut")("it still wins without the real step and no wall stops that", realStep);
-      }
-      const walled = "level" in unshortcut ? unshortcut : { level: rollout.level, walls: 0 };
+      const rerolled = (level: Level, steps: SequenceStep[]) => {
+        const again = sequenceProblems(steps).length === 0 && rolledOutPlan(random, level, steps, { reserved, staysSound }, isPlanSound(steps));
+        return again ? { level: again.level, steps, line: again.line } : undefined;
+      };
+      const unshortcut = withoutCrossingShortcut(
+        { level: rollout.level, steps: planned, line: rollout.line },
+        {
+          random,
+          motif,
+          real: realStep,
+          crossing,
+          reasonAttack: reason === "monsterBeyond" ? because : undefined,
+          reserved: setupReserved,
+          isSound: ({ level, steps, line }) => isPlanSound(steps)({ level, line }),
+          rerolled,
+          missed: retried("shortcut"),
+        },
+      );
+      const final = unshortcut.planned;
       const summary = [
         `Overwatch line ${directionName(directionTo(motif.goblin, motif.line[0]))} of ${motif.goblin.column},${motif.goblin.row}`,
         `${crosser} crosses (${reason})`,
         `real ${real.tool}: ${describeStep(realStep)}`,
         `setup of depth ${setup.depth}: ${setup.steps.map((step) => `${describeStep(step)} (${step.role?.name})`).join(", ")}`,
         `fake ${fakeTool}: ${describeStep(fake)}, ${tail.find(isSameStepAs(fake))?.role?.name ?? "never used later"}`,
-        ...(walled.walls > 0 ? [`${walled.walls} wall(s) block shortcuts`] : []),
+        ...unshortcut.fixes.map((fix) => `shortcut fixed: ${fix}`),
       ].join("; ");
       return {
-        base: walled.level,
-        steps: paddedSequence(random, planned, Math.max(length, planned.length), party) ?? planned,
-        preferredMoves: new Map(planned.map((step, index) => [step, rollout.line[index]])),
+        base: final.level,
+        steps: paddedSequence(random, final.steps, Math.max(length, final.steps.length), party) ?? final.steps,
+        preferredMoves: new Map(final.steps.map((step, index) => [step, final.line[index]])),
         party,
         check: motifCheck(motif, crossingHeroId, fake, realStep),
         summary,
         depth: setup.depth,
-        needsRealStep: "level" in unshortcut,
+        needsRealStep: unshortcut.unfixed === undefined,
       };
     }
   }

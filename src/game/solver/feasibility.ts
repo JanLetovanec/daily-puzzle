@@ -67,6 +67,8 @@ export const MOVEMENT_ACTIONS: ReadonlySet<ActionId> = new Set(["move", "diagona
 
 export const RELOCATING_ACTIONS: ReadonlySet<ActionId> = new Set([...MOVEMENT_ACTIONS, "sneak", "charge", "shadowBlade"]);
 
+export const TELEPORTING_ACTIONS: ReadonlySet<ActionId> = new Set(["sneak", "shadowBlade"]);
+
 export const PRODUCED_TOKEN: Partial<Record<ActionId, TokenType>> = {
   windUp: "sword",
   elementalBlade: "sword",
