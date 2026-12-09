@@ -15,8 +15,8 @@ import { monsterAt, tokensOnTile, unitAt, type PuzzleState } from "../puzzle";
 import { hasStatus } from "../statuses";
 import { TOKEN_INFO, countOf, type Token, type TokenType } from "../tokens";
 import { freePositions, rayFrom, withMonsterKind, withMonsterMoved, withoutGimmick } from "./boardEdits";
-import { ACTION_TRAITS, DEFENSIVE_ACTIONS, PRODUCED_TOKEN, RELOCATING_ACTIONS } from "./feasibility";
-import { isReserved, neededTokens, partyActions, poisedTokenBundles, withHero } from "./motifs";
+import { ACTION_TRAITS, DEFENSIVE_ACTIONS, PRODUCED_TOKEN, RELOCATING_ACTIONS, neededTokens } from "./feasibility";
+import { isReserved, leading, partyActions, poisedTokenBundles, withHero } from "./motifs";
 import { tryMove } from "./moves";
 import { pick, shuffled, type Random } from "./random";
 import { describeStep, roleMoves, type SequenceStep, type StepRole } from "./sequence";
@@ -45,7 +45,9 @@ type Context = SetupOptions & {
   later: SequenceStep[];
   insertAt: number;
   forced?: SequenceStep;
-  leadIns?: SequenceStep[];
+  piece?: SetupPiece;
+  repositions?: boolean;
+  verb?: string;
 };
 
 export type NeededLink = { level: Level; steps: SequenceStep[]; withheld: SetupPiece[] };
@@ -59,6 +61,7 @@ const MAX_SETUP_STEPS = 6;
 const BRANCH_CHANCE = 0.4;
 const RELOCATIONS_TRIED = 6;
 const PROVIDER_SPOTS_TRIED = 8;
+const LEAD_IN_PAIRS_TRIED = 3;
 const BLOCKER_KINDS: MonsterKind[] = ["imp", "ogre"];
 const BLOCKER_HP = 1;
 const THREAT_KIND: MonsterKind = "imp";
@@ -150,9 +153,9 @@ function placeOf(state: PuzzleState, piece: SetupPiece) {
   return piece.kind === "held" || piece.kind === "protected" ? heroOf(state, piece.heroClass)?.position : piece.position;
 }
 
-function supplying(piece: SetupPiece, consumer: SequenceStep): StepRole {
+function supplying(piece: SetupPiece, consumer: SequenceStep, verb = "prepares"): StepRole {
   return {
-    name: `prepares ${describeStep(consumer)}: ${pieceName(piece)}`,
+    name: `${verb} ${describeStep(consumer)}: ${pieceName(piece)}`,
     fits: (before, _move, after) => !after.failure && supply(after, piece) > supply(before, piece),
   };
 }
@@ -172,10 +175,14 @@ function piecesOf(level: Level, consumer: SequenceStep, atConsumer: PuzzleState,
   const monsters = atConsumer.monsters.map(({ position }): SetupPiece => ({ kind: "monster", position }));
   const paths = hero ? roleMoves(atConsumer, consumer).flatMap(({ target }) => pathTo(hero.position, target)) : [];
   const blockers = freePositions(level, uniquePositions(paths)).map((position): SetupPiece => ({ kind: "blocker", position }));
-  return [...tokens, ...heroes, ...monsters, ...blockers].filter((piece) => {
+  return [...tokens, ...heroes, ...monsters, ...blockers].filter(isWithholdable(start, atConsumer, reserved));
+}
+
+function isWithholdable(start: PuzzleState, atConsumer: PuzzleState, reserved: Position[]) {
+  return (piece: SetupPiece) => {
     const place = placeOf(start, piece);
-    return place && !isReserved(reserved)(place) && supply(atConsumer, piece) > 0 && supply(start, piece) > 0;
-  });
+    return place !== undefined && !isReserved(reserved)(place) && supply(atConsumer, piece) > 0 && supply(start, piece) > 0;
+  };
 }
 
 function withoutTileTokens(level: Level, position: Position, type: TokenType) {
@@ -291,18 +298,18 @@ function isSameStep(first: SequenceStep, second: SequenceStep) {
   return first.heroClass === second.heroClass && first.actionId === second.actionId;
 }
 
-function leading(leadIn: SequenceStep, provider: SequenceStep): SequenceStep {
-  return {
-    ...leadIn,
-    role: {
-      name: `lets ${describeStep(provider)} reach`,
-      fits: (_before, _move, after) => !after.failure && roleMoves(after, provider).length > 0,
-    },
-  };
-}
-
 function chainsFor(random: Random, step: SequenceStep, leadIns: SequenceStep[]) {
-  return [[step], ...shuffled(random, leadIns).map((leadIn) => [leading(leadIn, step), step])];
+  const singles = shuffled(random, leadIns).map((leadIn) => [leading(leadIn, step), step]);
+  const pairs = shuffled(
+    random,
+    leadIns.flatMap((first) => leadIns.filter((second) => second !== first).map((second) => [first, second])),
+  )
+    .slice(0, LEAD_IN_PAIRS_TRIED)
+    .map(([first, second]) => {
+      const reaching = leading(second, step);
+      return [leading(first, reaching), reaching, step];
+    });
+  return [[step], ...singles, ...pairs];
 }
 
 function isSoundLink(board: Level, inserted: SequenceStep[], { root, withheld, later, insertAt }: Context) {
@@ -321,7 +328,10 @@ function suppliedLink(random: Random, level: Level, consumer: SequenceStep, cont
   if (!atConsumer) {
     return undefined;
   }
-  for (const piece of shuffled(random, piecesOf(level, consumer, atConsumer, context.reserved))) {
+  const pieces = context.piece
+    ? [context.piece].filter(isWithholdable(startOf(level), atConsumer, context.reserved))
+    : shuffled(random, piecesOf(level, consumer, atConsumer, context.reserved));
+  for (const piece of pieces) {
     const linked = { ...context, withheld: [...context.withheld, piece] };
     for (const lacking of withheldBoards(random, level, piece, context.reserved)) {
       if (playedForward(startOf(lacking), upToConsumer)) {
@@ -331,8 +341,9 @@ function suppliedLink(random: Random, level: Level, consumer: SequenceStep, cont
         (provider) => !context.forced || isSameStep(provider, context.forced),
       );
       for (const provider of shuffled(random, providers)) {
-        const step = { ...provider, role: supplying(piece, consumer) };
-        for (const chain of chainsFor(random, step, context.leadIns ?? [])) {
+        const step = { ...provider, role: supplying(piece, consumer, context.verb) };
+        const leadIns = context.repositions ? leadInsFor(provider, consumer, context.used) : [];
+        for (const chain of chainsFor(random, step, leadIns)) {
           const provided = providedBoards(random, lacking, step, context.reserved).find((board) =>
             isSoundLink(board, chain, linked),
           );
@@ -384,7 +395,7 @@ export function setUp(random: Random, level: Level, root: SequenceStep, options:
 }
 
 function leadInsFor(provider: SequenceStep, consumer: SequenceStep, used: SequenceStep[]) {
-  const movers = [provider.heroClass, consumer.heroClass];
+  const movers = [...new Set([provider.heroClass, consumer.heroClass])];
   return partyActions(movers, [...used, provider], (actionId) => RELOCATING_ACTIONS.has(actionId));
 }
 
@@ -397,8 +408,21 @@ export function linkedBefore(
   { party, used, reserved }: Pick<SetupOptions, "party" | "used" | "reserved">,
 ): NeededLink | undefined {
   const insertAt = steps.indexOf(consumer);
-  const leadIns = leadInsFor(provider, consumer, used);
-  const context = { party, used, reserved, tail: [], withheld: [], later: steps, insertAt, forced: provider, leadIns };
+  const context = { party, used, reserved, tail: [], withheld: [], later: steps, insertAt, forced: provider, repositions: true };
+  const link = insertAt === -1 ? undefined : suppliedLink(random, level, consumer, context);
+  return link && { level: link.level, steps: link.steps, withheld: [link.piece] };
+}
+
+export function liftedBefore(
+  random: Random,
+  level: Level,
+  steps: SequenceStep[],
+  consumer: SequenceStep,
+  piece: SetupPiece,
+  { party, used, reserved, withheld = [] }: Pick<SetupOptions, "party" | "used" | "reserved" | "withheld">,
+): NeededLink | undefined {
+  const insertAt = steps.indexOf(consumer);
+  const context = { party, used, reserved, tail: [], withheld, later: steps, insertAt, piece, repositions: true, verb: "readies" };
   const link = insertAt === -1 ? undefined : suppliedLink(random, level, consumer, context);
   return link && { level: link.level, steps: link.steps, withheld: [link.piece] };
 }

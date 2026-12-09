@@ -77,6 +77,11 @@ export const PRODUCED_TOKEN: Partial<Record<ActionId, TokenType>> = {
   dustBomb: "darkness",
 };
 
+export function neededTokens(actionId: ActionId): TokenType[] {
+  const { cost } = ACTION_RULES[actionId];
+  return [...new Set([...(cost ? [cost.type] : []), ...ACTION_TRAITS[actionId].needs])];
+}
+
 function usesToken(actionId: ActionId, type: TokenType) {
   return ACTION_RULES[actionId].cost?.type === type || ACTION_TRAITS[actionId].needs.includes(type);
 }

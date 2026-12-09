@@ -23,6 +23,7 @@ import {
   PROTECTION_RECEIVERS,
   attacksNeedingTokenOf,
   attacksProtectedBy,
+  missTally,
   partyActions,
   poisedHero,
   readyHero,
@@ -31,18 +32,26 @@ import {
   toolActions,
   worksAtStart,
   type Clears,
+  type Gift,
+  type GiftedRollout,
+  type Missed,
+  type MissTally,
   type MotifPlan,
+  type PoiseRules,
+  type ProblemReport,
   type Rollout,
   type RolloutRules,
   type Tool,
 } from "./motifs";
 import { between, pick, shuffled, type Random } from "./random";
-import { MAX_SETUP_DEPTH, linkedBefore, protectedBefore, setUp } from "./setups";
+import { isStepProblem } from "./remedies";
+import { MAX_SETUP_DEPTH, liftedBefore, linkedBefore, protectedBefore, setUp, type NeededLink } from "./setups";
+import { withoutShortcut } from "./shortcuts";
 import { describeStep, directionName, type SequenceStep, type StepRole } from "./sequence";
 
 export type OverwatchLine = { goblin: Position; goblinId: string; line: Position[]; arrowOnGoblin: boolean };
 
-export type MotifOptions = { heroClasses: HeroClass[]; steps: number; date: string };
+export type MotifOptions = { heroClasses: HeroClass[]; steps: number; date: string; report?: ProblemReport };
 
 type Fits = NonNullable<StepRole["fits"]>;
 
@@ -307,6 +316,10 @@ function plannedTool(random: Random, party: HeroClass[], used: SequenceStep[], c
 
 type FakeBinding = { kind: "token" | "protect"; attack: SequenceStep };
 
+type CoreChecks = { isRolledOut: (rollout: Rollout) => boolean; isSound: (level: Level) => boolean; liftMissed?: Missed };
+
+type LiftOptions = Pick<FakeNeed, "party" | "used" | "reserved"> & { isSound: (level: Level) => boolean; missed?: Missed };
+
 type FakeNeed = {
   fake: SequenceStep;
   fakeTool: Tool;
@@ -369,20 +382,17 @@ function coreWithFakeNeeded(
   poisedCore: Level,
   steps: SequenceStep[],
   rules: RolloutRules,
-  isRolledOut: (rollout: Rollout) => boolean,
+  { isRolledOut, isSound, liftMissed }: CoreChecks,
   { fake, fakeTool, needing, protects, ...options }: FakeNeed,
 ) {
   const neededLink = protects ? protectedBefore : linkedBefore;
-  const linked = (rollout: Rollout) => {
-    const { level } = rollout;
-    if (!isRolledOut(rollout)) {
-      return undefined;
-    }
+  const fakeNeeded = ({ level, steps }: GiftedRollout): NeededLink | undefined => {
     if (!needing) {
       return { level, steps, withheld: [] };
     }
-    const link = neededLink(random, level, steps, needing, fake, options);
+    const link = neededLink(random, level, steps, needing, fake, { ...options, used: [...options.used, ...steps] });
     if (!link) {
+      rules.report?.(`the fake's ${protects ? "protection" : "token"} cannot be made needed later`, needing);
       return undefined;
     }
     const at = steps.indexOf(needing);
@@ -391,38 +401,81 @@ function coreWithFakeNeeded(
     );
     return { level: link.level, steps: [...steps.slice(0, at), ...named, ...steps.slice(at)], withheld: link.withheld };
   };
+  const linked = (rollout: GiftedRollout) => {
+    const needed = isRolledOut(rollout) ? fakeNeeded(rollout) : undefined;
+    const liftable = rollout.gifts.filter(({ consumer }) => consumer !== rollout.steps[0]);
+    return needed && liftedGifts(random, needed, liftable, { ...options, isSound, missed: liftMissed });
+  };
   return rolledOutInto(random, poisedCore, steps, rules, linked);
+}
+
+function liftedGifts(random: Random, core: NeededLink, gifts: Gift[], { isSound, missed, used, ...options }: LiftOptions) {
+  return shuffled(random, gifts).reduce((current, { piece, consumer }) => {
+    const withheld = current.withheld;
+    const link = liftedBefore(random, current.level, current.steps, consumer, piece, {
+      ...options,
+      used: [...used, ...current.steps],
+      withheld,
+    });
+    if (!link || !isSound(link.level)) {
+      missed?.(`its gifted ${piece.kind} cannot become a hero step`, consumer);
+      return current;
+    }
+    const at = current.steps.indexOf(consumer);
+    const steps = [...current.steps.slice(0, at), ...link.steps, ...current.steps.slice(at)];
+    return { level: link.level, steps, withheld: [...withheld, ...link.withheld] };
+  }, core);
 }
 
 function isSameStepAs({ heroClass, actionId }: SequenceStep) {
   return (step: SequenceStep) => step.heroClass === heroClass && step.actionId === actionId;
 }
 
-function withCrosserReady(random: Random, level: Level, crossing: SequenceStep, reserved: Position[]) {
-  if (level.heroes.some(({ heroClass }) => heroClass === crossing.heroClass)) {
-    return level;
-  }
-  const crosser = readyHero(random, level, crossing, reserved);
-  return crosser && { ...level, heroes: [...level.heroes, crosser] };
+function withCrosserReady(random: Random, level: Level, crossing: SequenceStep, rules: PoiseRules) {
+  return level.heroes.some(({ heroClass }) => heroClass === crossing.heroClass) ? level : readyHero(random, level, crossing, rules);
 }
 
-function aPlan(random: Random, { heroClasses, steps: length, date }: MotifOptions): MotifPlan | undefined {
+function heroPositions(level: Level, heroClass: HeroClass) {
+  return level.heroes.filter((hero) => hero.heroClass === heroClass).map(({ position }) => position);
+}
+
+function accepted(problem: string | undefined, missed: Missed | undefined) {
+  if (problem !== undefined) {
+    missed?.(problem);
+  }
+  return problem === undefined;
+}
+
+function aPlan(random: Random, { heroClasses, steps: length, date, report }: MotifOptions): MotifPlan | undefined {
+  const ended = (stage: string, why: string, step?: SequenceStep) => {
+    report?.({ stage, why, step, final: true });
+    return undefined;
+  };
+  const retried =
+    (stage: string): Missed =>
+    (why, step) =>
+      report?.({ stage, why, step, final: false });
+  const tallied = (stage: string) => (report ? missTally(retried(stage)) : undefined);
+  const exhausted = (stage: string, misses: MissTally | undefined) => {
+    const mostly = misses?.mostly();
+    return ended(stage, `no rollout stays sound${mostly ? `, mostly: ${mostly.why}` : ""}`, mostly?.step);
+  };
   const party = randomParty(random, heroClasses);
   const motif = randomOverwatchLine(random);
   const crosser = pick(random, possibleCrossers(party));
   if (!motif || !crosser) {
-    return undefined;
+    return ended("party", motif ? "nobody in the party can cross the line" : "no room for an Overwatch line");
   }
   const crossingHeroId = HERO_TEMPLATES[crosser].id;
   const movement = pick(random, partyActions([crosser], [], (actionId) => RELOCATING_ACTIONS.has(actionId)));
   if (!movement) {
-    return undefined;
+    return ended("party", "the crosser cannot relocate");
   }
   const crossing = { ...movement, role: { name: "crosses the line", fits: crossingFits(motif, crossingHeroId) } };
   const chosenReason = reasonStep(random, motif, crosser, party, [crossing]);
   const real = chosenReason && plannedTool(random, party, [crossing, chosenReason.step], crosser);
   if (!chosenReason || !real) {
-    return undefined;
+    return ended("party", chosenReason ? "no tool left for the real step" : "no reason to cross the line");
   }
   const { reason, step: because } = chosenReason;
   const realStep = {
@@ -430,6 +483,7 @@ function aPlan(random: Random, { heroClasses, steps: length, date }: MotifOption
     role: { name: `${real.tool} the Goblin's line`, fits: toolFits(real.tool, motif, crossingHeroId) },
   };
   const used = [crossing, because, realStep];
+  const crossingLeadIns = partyActions([crosser], used, (actionId) => RELOCATING_ACTIONS.has(actionId));
   const testBase = overwatchLineLevel(date, motif, KILLABLE_GOBLIN_HP);
   const reserved = [motif.goblin, ...motif.line];
   const clears = clearsLine(motif, crossingHeroId);
@@ -443,12 +497,13 @@ function aPlan(random: Random, { heroClasses, steps: length, date }: MotifOption
     for (const candidate of shuffled(random, fakes)) {
       const fake = { ...candidate, role: { name: `${fakeTool} at the start`, fits: toolFits(fakeTool, motif, crossingHeroId) } };
       const alsoReady = candidate.heroClass === crosser ? [crossing] : [];
-      const poised = poisedHero(random, testBase, fake, clears, reserved, alsoReady);
-      if (!poised) {
+      const poised = poisedHero(random, testBase, fake, clears, { reserved, alsoReady, party, leadIns: crossingLeadIns });
+      if (isStepProblem(poised)) {
+        retried("fake")(`no spot works: ${poised.why}`, fake);
         continue;
       }
       const startingHp = real.tool === "kill" ? KILLABLE_GOBLIN_HP : MAX_MONSTER_HP;
-      const withFake = { ...overwatchLineLevel(date, motif, startingHp), heroes: [poised] };
+      const withFake = withGoblinHp(poised, motif, startingHp);
       const binding = fakeBinding(random, candidate, party, used);
       const unboundFake = { ...candidate, role: { name: `the fake ${fakeTool}, needed later` } };
       const killsWithBinding = binding?.kind === "token" && real.tool !== "kill";
@@ -456,7 +511,7 @@ function aPlan(random: Random, { heroClasses, steps: length, date }: MotifOption
       const killerPool = partyActions(party, notKillers, (actionId) => ACTION_TRAITS[actionId].attacks);
       const killer = real.tool === "kill" ? undefined : killsWithBinding ? binding.attack : pick(random, killerPool);
       if (real.tool !== "kill" && !killer) {
-        return undefined;
+        return ended("killer", "no attack left to kill the Goblin");
       }
       const kill = killer && { ...killer, role: { name: "kills the Goblin", fits: toolFits("kill", motif, crossingHeroId) } };
       const attacksAnother =
@@ -467,32 +522,48 @@ function aPlan(random: Random, { heroClasses, steps: length, date }: MotifOption
       const lateSteps = [because, ...(needing ? [] : [unboundFake]), ...[kill, attacksAnother].filter((step) => step !== undefined)];
       const afterCrossing = withAttackLast(random, lateSteps);
       const realAlsoReady = real.step.heroClass === crosser ? [crossing] : [];
-      const poisedReal = poisedHero(random, withFake, realStep, clears, reserved, realAlsoReady);
-      const poisedCore = poisedReal && withCrosserReady(random, { ...withFake, heroes: [poised, poisedReal] }, crossing, reserved);
-      const isMotifSound = (level: Level) => {
-        const killableStart = puzzleFromLevel(settledLevel(withGoblinHp(level, motif, KILLABLE_GOBLIN_HP)));
-        return isLineGuarded(puzzleFromLevel(settledLevel(level)), motif) && worksAtStart(killableStart, fake, clears);
-      };
-      const rules = {
+      const poisedReal = poisedHero(random, withFake, realStep, clears, {
         reserved,
-        staysSound: (rollout: Rollout, steps: SequenceStep[]) => crossingFollows(crossingRule, rollout, steps, crossing),
+        alsoReady: realAlsoReady,
+        party,
+        leadIns: crossingLeadIns,
+      });
+      if (isStepProblem(poisedReal)) {
+        return ended("real", `no spot works: ${poisedReal.why}`, realStep);
+      }
+      const poisedCore = withCrosserReady(random, poisedReal, crossing, { reserved, party });
+      if (isStepProblem(poisedCore)) {
+        return ended("crosser", `no spot works: ${poisedCore.why}`, crossing);
+      }
+      const motifProblem = (level: Level) => {
+        if (!isLineGuarded(puzzleFromLevel(settledLevel(level)), motif)) {
+          return "the line is not guarded at the start";
+        }
+        const killableStart = puzzleFromLevel(settledLevel(withGoblinHp(level, motif, KILLABLE_GOBLIN_HP)));
+        return worksAtStart(killableStart, fake, clears) ? undefined : "the fake no longer clears the line at the start";
       };
+      const staysSound = (rollout: Rollout, steps: SequenceStep[]) => crossingFollows(crossingRule, rollout, steps, crossing);
+      const coreMisses = tallied("core");
+      const repositioning = { party, used: [...notKillers, ...afterCrossing] };
+      const coreRules = { reserved, staysSound, report: coreMisses?.missed, repositioning };
       const coreSteps = [realStep, crossing, ...afterCrossing];
-      const isCoreRolledOut = ({ level }: Rollout) => isMotifSound(level);
-      const setupReserved = [...reserved, poised.position];
-      const core =
-        poisedCore &&
-        coreWithFakeNeeded(random, poisedCore, coreSteps, rules, isCoreRolledOut, {
-          fake: candidate,
-          fakeTool,
-          needing,
-          protects: binding?.kind === "protect",
-          party,
-          used: [...used, ...afterCrossing],
-          reserved: setupReserved,
-        });
+      const coreChecks = {
+        isRolledOut: ({ level }: Rollout) => accepted(motifProblem(level), coreMisses?.missed),
+        isSound: (level: Level) => motifProblem(level) === undefined,
+        liftMissed: retried("lift"),
+      };
+      const setupReserved = [...reserved, ...heroPositions(withFake, candidate.heroClass)];
+      const core = coreWithFakeNeeded(random, poisedCore, coreSteps, coreRules, coreChecks, {
+        fake: candidate,
+        fakeTool,
+        needing,
+        protects: binding?.kind === "protect",
+        party,
+        used: [...used, ...afterCrossing],
+        reserved: setupReserved,
+      });
       if (!core) {
-        return undefined;
+        return exhausted("core", coreMisses);
       }
       const tail = core.steps.slice(1);
       const setup = setUp(random, core.level, realStep, {
@@ -503,40 +574,69 @@ function aPlan(random: Random, { heroClasses, steps: length, date }: MotifOption
         withheld: core.withheld,
       });
       const planned = [...setup.steps, realStep, ...tail];
-      if (setup.steps.length === 0 || sequenceProblems(planned).length > 0) {
-        return undefined;
+      if (setup.steps.length === 0) {
+        return ended("setup", "nothing the real step needs can be withheld and provided");
       }
+      const [sequenceProblem] = sequenceProblems(planned);
+      if (sequenceProblem) {
+        return ended("sequence", sequenceProblem);
+      }
+      const planProblem = ({ level, line }: Rollout) => {
+        const start = settledLevel(level);
+        if (worksAtStart(puzzleFromLevel(start), realStep, clears)) {
+          return "the real step works without its setup";
+        }
+        const fitted = fitHitPoints(start, planned, line);
+        return typeof fitted === "string" ? `fitting HP fails: ${fitted}` : undefined;
+      };
+      const planMisses = tallied("plan");
+      const planRules = { reserved, staysSound, report: planMisses?.missed };
       const isPlanRolledOut = (rollout: Rollout) =>
-        isMotifSound(rollout.level) &&
-        !worksAtStart(puzzleFromLevel(settledLevel(rollout.level)), realStep, clears) &&
-        typeof fitHitPoints(settledLevel(rollout.level), planned, rollout.line) !== "string";
-      const rollout = rolledOutPlan(random, setup.level, planned, rules, isPlanRolledOut);
+        accepted(motifProblem(rollout.level) ?? planProblem(rollout), planMisses?.missed);
+      const rollout = rolledOutPlan(random, setup.level, planned, planRules, isPlanRolledOut);
       if (!rollout) {
-        return undefined;
+        return exhausted("plan", planMisses);
       }
+      const unshortcut = withoutShortcut(random, rollout.level, planned, rollout.line, planned.indexOf(realStep), {
+        reserved: setupReserved,
+        isSound: (level) => motifProblem(level) === undefined && planProblem({ level, line: rollout.line }) === undefined,
+      });
+      if ("shortcut" in unshortcut) {
+        retried("shortcut")("it still wins without the real step and no wall stops that", realStep);
+      }
+      const walled = "level" in unshortcut ? unshortcut : { level: rollout.level, walls: 0 };
       const summary = [
         `Overwatch line ${directionName(directionTo(motif.goblin, motif.line[0]))} of ${motif.goblin.column},${motif.goblin.row}`,
         `${crosser} crosses (${reason})`,
         `real ${real.tool}: ${describeStep(realStep)}`,
         `setup of depth ${setup.depth}: ${setup.steps.map((step) => `${describeStep(step)} (${step.role?.name})`).join(", ")}`,
         `fake ${fakeTool}: ${describeStep(fake)}, ${tail.find(isSameStepAs(fake))?.role?.name ?? "never used later"}`,
+        ...(walled.walls > 0 ? [`${walled.walls} wall(s) block shortcuts`] : []),
       ].join("; ");
       return {
-        base: rollout.level,
+        base: walled.level,
         steps: paddedSequence(random, planned, Math.max(length, planned.length), party) ?? planned,
         preferredMoves: new Map(planned.map((step, index) => [step, rollout.line[index]])),
         party,
         check: motifCheck(motif, crossingHeroId, fake, realStep),
         summary,
         depth: setup.depth,
+        needsRealStep: "level" in unshortcut,
       };
     }
   }
-  return undefined;
+  return ended("fake", "no fake can be poised");
+}
+
+function isBetterPlan(plan: MotifPlan, than: MotifPlan | undefined) {
+  if (!than) {
+    return true;
+  }
+  return plan.needsRealStep === than.needsRealStep ? plan.depth > than.depth : plan.needsRealStep;
 }
 
 export function overwatchLinePlan(random: Random, options: MotifOptions): MotifPlan | undefined {
-  let deepest: MotifPlan | undefined;
+  let best: MotifPlan | undefined;
   let compared = 0;
   for (let attempt = 0; attempt < PLAN_ATTEMPTS && compared < PLANS_COMPARED; attempt++) {
     const plan = aPlan(random, options);
@@ -544,10 +644,10 @@ export function overwatchLinePlan(random: Random, options: MotifOptions): MotifP
       continue;
     }
     compared++;
-    deepest = deepest && deepest.depth >= plan.depth ? deepest : plan;
-    if (plan.depth >= MAX_SETUP_DEPTH) {
+    best = isBetterPlan(plan, best) ? plan : best;
+    if (plan.needsRealStep && plan.depth >= MAX_SETUP_DEPTH) {
       break;
     }
   }
-  return deepest;
+  return best;
 }

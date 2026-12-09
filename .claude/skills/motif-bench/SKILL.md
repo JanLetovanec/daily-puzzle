@@ -17,6 +17,14 @@ Each uses every core: run them one after another, never side by side or next to 
      `Goblin blinded`, `crosser carries Darkness`, ...) and the step that made it so (`by the start` = already at the start).
    - Ends with: plans N/96; per real tool `needed X of Y, droppable, broken` (broken = fitting HP broke the board); the
      droppable reasons. `--against` adds the earlier run's summary for the same seeds and the plans lost and gained per tool.
+   - Then two problem histograms over every plan attempt (`stage | role | why · top actions`, with `(was N)` under
+     `--against`): "Plan attempts ended by" (one per failed attempt; a rollout stage that ran out names its most common
+     miss) and "Retried failures" (each failed rollout's stuck step, at the furthest any try got, plus fake spots that
+     didn't work). Retried counts come in blocks of 100 when one broken core burns every rollout, so rank fixes by the
+     ended table. The problems come from `MotifOptions.report`; the harvest doesn't pass it and pays nothing.
+     Retried-only stages: `lift` (a board gift that could not become a hero step, so it stays a gift) and `shortcut` (the
+     plan still wins without its real step and no wall stopped it; such plans lose to ones that need it). Role `lifted`
+     is a hero step that replaced a gift ("readies ...").
 2. Harvest, unpadded (~4 min):
    `npm run puzzle -- motif --seed 1 --tries 24 --count 24 --steps 0 --time 60 > <scratchpad>/harvest-<label>-unpadded.txt 2>&1`
 3. Harvest, padded to 8 steps (~4 min): the same with `--steps 8`, into `harvest-<label>-padded.txt`.

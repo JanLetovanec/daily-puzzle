@@ -1,4 +1,4 @@
-import { ACTION_RULES, actionAvailability, actionTargets } from "../actions";
+import { ACTION_RULES, actionAvailability, actionTargets, type Availability } from "../actions";
 import { samePosition, step, type Position } from "../board";
 import { HERO_TEMPLATES, type ActionId, type HeroClass } from "../heroes";
 import type { PuzzleState } from "../puzzle";
@@ -156,26 +156,38 @@ export function playedAsStep(state: PuzzleState, { heroClass, actionId, directio
   return isAsStep ? tryMove(state, move) : undefined;
 }
 
-export function whyStepIsStuck(state: PuzzleState, sequenceStep: SequenceStep) {
-  const { heroClass, actionId, direction } = sequenceStep;
+export type StepStuck = Availability | "noHero" | "lacksAction" | "noFittingMove";
+
+export function howStepIsStuck(state: PuzzleState, sequenceStep: SequenceStep): StepStuck {
+  const { heroClass, actionId, role } = sequenceStep;
   const hero = state.heroes.find((candidate) => candidate.heroClass === heroClass);
   if (!hero) {
-    return `there is no ${heroClass}`;
+    return "noHero";
   }
   if (!hero.actions.some(({ id }) => id === actionId)) {
-    return `the ${heroClass} does not have ${actionName(hero, actionId)} in this level`;
+    return "lacksAction";
   }
   const availability = actionAvailability(state, hero, actionId);
-  if (availability === "ready" && sequenceStep.role && stepMoves(state, sequenceStep).length > 0) {
-    return `no move fits its role (${sequenceStep.role.name})`;
-  }
+  return availability === "ready" && role && stepMoves(state, sequenceStep).length > 0 ? "noFittingMove" : availability;
+}
+
+export function describeStuck(stuck: StepStuck, { heroClass, actionId, direction }: SequenceStep) {
   const { cost } = ACTION_RULES[actionId];
-  const reasons: Record<ReturnType<typeof actionAvailability>, string> = {
+  const reasons: Record<StepStuck, string> = {
+    noHero: `there is no ${heroClass}`,
+    lacksAction: `the ${heroClass} does not have ${actionName({ heroClass }, actionId)} in this level`,
+    noFittingMove: "no move fits its role",
     ready: `it has no target ${direction ? directionName(direction) : ""}`.trim(),
     failed: "the puzzle has already failed",
     used: "it was already used",
     cannotPay: cost ? `it cannot pay its ${TOKEN_INFO[cost.type].name}` : "the cost cannot be paid",
     noTarget: "it has no target at all",
   };
-  return reasons[availability];
+  return reasons[stuck];
+}
+
+export function whyStepIsStuck(state: PuzzleState, sequenceStep: SequenceStep) {
+  const stuck = howStepIsStuck(state, sequenceStep);
+  const reason = describeStuck(stuck, sequenceStep);
+  return stuck === "noFittingMove" ? `${reason} (${sequenceStep.role?.name})` : reason;
 }

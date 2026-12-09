@@ -41,6 +41,9 @@ function stepKind(roleName: string) {
   if (roleName.endsWith("the Goblin's line")) {
     return "real";
   }
+  if (roleName.startsWith("readies") || roleName.startsWith("lets")) {
+    return "readies";
+  }
   return roleName === "crosses the line" ? "crossing" : "after";
 }
 
@@ -165,14 +168,14 @@ describe("possibleCrossers", () => {
 
 describe("overwatchLinePlan", () => {
   it(
-    "plans the real tool's prep, then the real tool, then the crossing, then the rest",
+    "plans the real tool's prep, then the real tool, then the crossing and its readying, then the rest",
     () => {
       // Act
       const plan = firstPlan(8);
 
       // Assert
       const kinds = plan?.steps.flatMap(({ role }) => (role ? [stepKind(role.name)] : []));
-      expect(kinds?.join(" ")).toMatch(/^(prep )+real crossing( after)+$/);
+      expect(kinds?.join(" ")).toMatch(/^(prep )+real (readies )*crossing( readies| after)+$/);
     },
     PLANNING_TIME_MS,
   );

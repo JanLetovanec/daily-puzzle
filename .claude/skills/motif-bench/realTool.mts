@@ -10,29 +10,45 @@ import { hasStatus } from "../../../src/game/statuses";
 import { countOf } from "../../../src/game/tokens";
 import { rayFrom } from "../../../src/game/solver/boardEdits";
 import { fitHitPoints } from "../../../src/game/solver/fill";
+import type { GenerationProblem, MotifPlan } from "../../../src/game/solver/motifs";
 import { applyMove, type Move } from "../../../src/game/solver/moves";
 import { overwatchLinePlan } from "../../../src/game/solver/overwatchLine";
 import { mulberry32 } from "../../../src/game/solver/random";
 import { describeStep, directionName, type SequenceStep } from "../../../src/game/solver/sequence";
 import { lineWithoutStep } from "../../../src/game/solver/verify";
 
-type Row =
+type Verdict =
   | { seed: number; result: "no plan" }
   | { seed: number; tool: string; action: string; result: "needed" }
   | { seed: number; tool: string; action: string; result: "board broken"; why: string }
   | { seed: number; tool: string; action: string; result: "droppable"; why: string; by: string };
 
+type Tally = Record<string, number>;
+
+type Row = Verdict & { problems?: Tally };
+
 type Geometry = { goblinAt: Position; goblinId: string; line: Position[] };
+
+type ProblemTable = "ended" | "retried";
 
 const HERO_CLASSES: HeroClass[] = ["Fighter", "Priest", "Rogue"];
 const PLAN_DATE = "2026-12-04";
 const REAL_ROLE_SUFFIX = " the Goblin's line";
 const UNTRACEABLE = new Set(["crossing skips the line", "crosser gone", "other"]);
+const KEY_SEPARATOR = "\t";
+const PROBLEM_TABLES: { table: ProblemTable; title: string; shown: number }[] = [
+  { table: "ended", title: "Plan attempts ended by", shown: Infinity },
+  { table: "retried", title: "Retried failures (rollouts, fake spots)", shown: 30 },
+];
+const ACTIONS_SHOWN = 3;
 
 function roleKind({ role }: SequenceStep) {
   const name = role?.name ?? "";
   if (name.startsWith("prepares")) {
     return "setup";
+  }
+  if (name.startsWith("readies")) {
+    return "lifted";
   }
   if (name.endsWith(REAL_ROLE_SUFFIX)) {
     return "real";
@@ -111,8 +127,24 @@ function culpritOf(why: string, states: PuzzleState[], steps: SequenceStep[], cr
   return culprit ? `${roleKind(culprit)} ${describeStep(culprit)}` : "-";
 }
 
+function problemKey({ stage, why, step, final }: GenerationProblem) {
+  const table: ProblemTable = final ? "ended" : "retried";
+  const role = step ? roleKind(step) : "-";
+  const action = step ? describeStep(step) : "-";
+  return [table, stage, role, why.replace(/\d+,\d+/g, "x,y"), action].join(KEY_SEPARATOR);
+}
+
 function analysed(seed: number): Row {
-  const plan = overwatchLinePlan(mulberry32(seed), { heroClasses: HERO_CLASSES, steps: 0, date: PLAN_DATE });
+  const problems: Tally = {};
+  const report = (problem: GenerationProblem) => {
+    const key = problemKey(problem);
+    problems[key] = (problems[key] ?? 0) + 1;
+  };
+  const plan = overwatchLinePlan(mulberry32(seed), { heroClasses: HERO_CLASSES, steps: 0, date: PLAN_DATE, report });
+  return { ...verdictOn(seed, plan), problems };
+}
+
+function verdictOn(seed: number, plan: MotifPlan | undefined): Verdict {
   if (!plan) {
     return { seed, result: "no plan" };
   }
@@ -163,10 +195,59 @@ function analysedIn(seeds: number[]): Promise<Row[]> {
   });
 }
 
+function byCount(counts: Map<string, number>) {
+  return [...counts].sort(([, first], [, second]) => second - first);
+}
+
 function tally(values: string[]) {
   const counts = new Map<string, number>();
   values.forEach((value) => counts.set(value, (counts.get(value) ?? 0) + 1));
-  return [...counts].sort(([, first], [, second]) => second - first);
+  return byCount(counts);
+}
+
+function summedProblems(rows: Row[]) {
+  const summed = new Map<string, number>();
+  for (const { problems } of rows) {
+    Object.entries(problems ?? {}).forEach(([key, count]) => summed.set(key, (summed.get(key) ?? 0) + count));
+  }
+  return summed;
+}
+
+function groupedProblems(summed: Map<string, number>, wanted: ProblemTable) {
+  const groups = new Map<string, { count: number; actions: Map<string, number> }>();
+  for (const [key, count] of summed) {
+    const [table, stage, role, why, action] = key.split(KEY_SEPARATOR);
+    if (table !== wanted) {
+      continue;
+    }
+    const name = [stage, ...(role === "-" ? [] : [role]), why].join(" | ");
+    const group = groups.get(name) ?? { count: 0, actions: new Map<string, number>() };
+    group.count += count;
+    if (action !== "-") {
+      group.actions.set(action, (group.actions.get(action) ?? 0) + count);
+    }
+    groups.set(name, group);
+  }
+  return [...groups].sort(([, first], [, second]) => second.count - first.count);
+}
+
+function printProblems(rows: Row[], before: Row[] | undefined) {
+  const summed = summedProblems(rows);
+  const earlier = before?.some(({ problems }) => problems) ? summedProblems(before) : undefined;
+  for (const { table, title, shown } of PROBLEM_TABLES) {
+    const groups = groupedProblems(summed, table);
+    const was = earlier && new Map(groupedProblems(earlier, table).map(([name, { count }]) => [name, count]));
+    const total = groups.reduce((sum, [, { count }]) => sum + count, 0);
+    console.log(`\n${title}: ${total} in ${groups.length} kinds`);
+    for (const [name, { count, actions }] of groups.slice(0, shown)) {
+      const top = byCount(actions)
+        .slice(0, ACTIONS_SHOWN)
+        .map(([action, times]) => `${action} ${times}`)
+        .join(", ");
+      const earlierCount = was ? ` (was ${was.get(name) ?? 0})` : "";
+      console.log(`  ${String(count).padStart(7)}x ${name}${earlierCount}${top ? ` · ${top}` : ""}`);
+    }
+  }
 }
 
 function printSummary(label: string, rows: Row[]) {
@@ -232,6 +313,7 @@ async function main() {
   if (before) {
     printChanges(before, rows);
   }
+  printProblems(rows, before);
 }
 
 if (isMainThread) {
