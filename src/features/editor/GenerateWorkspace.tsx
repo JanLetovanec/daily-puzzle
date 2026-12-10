@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { HERO_TEMPLATES, type HeroClass } from "@/game/heroes";
+import { HERO_TEMPLATES } from "@/game/heroes";
 import { emptyLevel, puzzleFromLevel, type Level } from "@/game/level";
 import { ACTION_TRAITS, AIM_DIRECTIONS, sequenceProblems } from "@/game/solver/feasibility";
-import { generateSequences } from "@/game/solver/generate";
+import { GENERATOR_HERO_CLASSES, generateSequences } from "@/game/solver/generate";
 import { actionName } from "@/game/solver/moves";
 import { describeSequence, directionName, type SequenceStep } from "@/game/solver/sequence";
 import { Board } from "@/features/puzzle/Board";
@@ -25,7 +25,6 @@ type GenerateWorkspaceProps = {
   onNotice: (tone: NoticeTone, text: string) => void;
 };
 
-const HERO_CLASSES = Object.keys(HERO_TEMPLATES) as HeroClass[];
 const SUGGESTION_ATTEMPTS = 10_000;
 
 function errorText(error: unknown) {
@@ -35,7 +34,7 @@ function errorText(error: unknown) {
 function ActionPicker({ onAdd }: { onAdd: (step: SequenceStep) => void }) {
   return (
     <nav className={styles.palette} aria-label="Actions">
-      {HERO_CLASSES.map((heroClass) => (
+      {GENERATOR_HERO_CLASSES.map((heroClass) => (
         <section key={heroClass} className={styles.paletteGroup}>
           <h2 className={styles.sectionTitle}>{heroClass}</h2>
           {HERO_TEMPLATES[heroClass].actions.map(({ id, name }) => {
@@ -163,7 +162,7 @@ export function GenerateWorkspace({
     const { sequences } = generateSequences({
       minSteps: stepCount,
       maxSteps: stepCount,
-      heroClasses: HERO_CLASSES,
+      heroClasses: GENERATOR_HERO_CLASSES,
       mustUse: steps,
       count: 1,
       seed: Math.floor(Math.random() * 2 ** 31),

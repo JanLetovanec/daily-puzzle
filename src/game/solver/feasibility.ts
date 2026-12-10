@@ -37,6 +37,17 @@ export const ACTION_TRAITS: Record<ActionId, ActionTraits> = {
   blind: { aim: "line", attacks: false, pushes: false, needs: [] },
   backstab: { aim: "line", attacks: true, pushes: false, needs: [] },
   flank: { aim: "line", attacks: true, pushes: false, needs: [] },
+  elementalWalk: { aim: "line", attacks: false, pushes: false, needs: [] },
+  absorb: { aim: "self", attacks: false, pushes: false, needs: [] },
+  magicMissile: { aim: "line", attacks: false, pushes: false, needs: ["earth", "ice", "fire", "storm"] },
+  kindle: { aim: "line", attacks: false, pushes: false, needs: [] },
+  spreadFire: { aim: "line", attacks: false, pushes: false, needs: ["fire"] },
+  scorch: { aim: "line", attacks: true, pushes: false, needs: ["fire"] },
+  searingFlame: { aim: "line", attacks: true, pushes: false, needs: ["fire", "radiance"] },
+  steam: { aim: "line", attacks: false, pushes: false, needs: ["fire", "ice"] },
+  fanTheFlames: { aim: "line", attacks: false, pushes: false, needs: ["storm", "fire"] },
+  blastOff: { aim: "line", attacks: false, pushes: false, needs: ["fire"] },
+  fireball: { aim: "line", attacks: true, pushes: false, needs: ["fire"] },
 };
 
 export const DISARMING_ACTIONS: ReadonlySet<ActionId> = new Set([

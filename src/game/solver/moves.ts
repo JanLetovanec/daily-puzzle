@@ -1,14 +1,21 @@
-import { actionChoices, actionTargets, isActionAvailable, performAction, tryPerformAction } from "../actions";
+import {
+  actionChoices,
+  actionTargets,
+  isActionAvailable,
+  performAction,
+  tryPerformAction,
+  type ActionChoice,
+} from "../actions";
 import type { Position } from "../board";
 import { HERO_TEMPLATES, type ActionId, type Hero } from "../heroes";
 import type { PuzzleState } from "../puzzle";
-import type { Token } from "../tokens";
+import { TOKEN_INFO, isTokenType, type Token } from "../tokens";
 
-export type Move = { heroId: string; actionId: ActionId; target: Position; choice?: ActionId };
+export type Move = { heroId: string; actionId: ActionId; target: Position; choice?: ActionChoice };
 
 export function movesOnto(state: PuzzleState, hero: Hero, actionId: ActionId, target: Position): Move[] {
   const move = { heroId: hero.id, actionId, target };
-  const choices = actionChoices(state, actionId, target);
+  const choices = actionChoices(state, hero.id, actionId, target);
   return choices ? choices.map((choice) => ({ ...move, choice })) : [move];
 }
 
@@ -49,13 +56,19 @@ function anyHeroActionName(actionId: ActionId) {
   return templates.flatMap(({ actions }) => actions).find(({ id }) => id === actionId)?.name ?? actionId;
 }
 
+function choiceNote(choice: ActionChoice | undefined) {
+  if (!choice) {
+    return "";
+  }
+  return isTokenType(choice) ? ` (${TOKEN_INFO[choice].name})` : ` (refresh ${anyHeroActionName(choice)})`;
+}
+
 export function describeMove(state: PuzzleState, move: Move) {
   const hero = state.heroes.find(({ id }) => id === move.heroId);
   if (!hero) {
     return moveKey(move);
   }
-  const refreshed = move.choice ? ` (refresh ${anyHeroActionName(move.choice)})` : "";
-  return `${hero.name} ${actionName(hero, move.actionId)} ${move.target.column},${move.target.row}${refreshed}`;
+  return `${hero.name} ${actionName(hero, move.actionId)} ${move.target.column},${move.target.row}${choiceNote(move.choice)}`;
 }
 
 export function describeLine(state: PuzzleState, line: Move[]) {

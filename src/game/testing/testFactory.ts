@@ -1,5 +1,13 @@
 import type { Position } from "../board";
-import { dummyFighter, dummyPriest, dummyRogue, type ActionId, type Hero, type HeroClass } from "../heroes";
+import {
+  dummyFighter,
+  dummyPriest,
+  dummyPyromancer,
+  dummyRogue,
+  type ActionId,
+  type Hero,
+  type HeroClass,
+} from "../heroes";
 import { classActionIds, emptyLevel, type Level, type PlacedHero, type PlacedMonster } from "../level";
 import { MONSTER_TEMPLATES, type Monster, type MonsterKind } from "../monsters";
 import { getUnit, tokensOnTile, type PuzzleState, type TileTokens } from "../puzzle";
@@ -30,6 +38,10 @@ export function aPriest(position: Position, owned: TokenCounts = {}, statuses: S
 
 export function aRogue(position: Position, owned: TokenCounts = {}, statuses: StatusId[] = []): Hero {
   return { ...dummyRogue, position, tokens: tokens(owned), usedActionIds: [], statuses };
+}
+
+export function aPyromancer(position: Position, owned: TokenCounts = {}, statuses: StatusId[] = []): Hero {
+  return { ...dummyPyromancer, position, tokens: tokens(owned), usedActionIds: [], statuses };
 }
 
 export function anAlly(id: string, position: Position, owned: TokenCounts = {}, statuses: StatusId[] = []): Hero {

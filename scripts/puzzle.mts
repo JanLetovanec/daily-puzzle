@@ -12,7 +12,7 @@ import { tokensOnTile } from "../src/game/puzzle";
 import type { Generator } from "../src/game/puzzles/archive";
 import { addToArchive } from "../src/game/puzzles/archiveFile";
 import { commonestRejections, fillLevel, fillOptionsFor } from "../src/game/solver/fill";
-import { generateSequences } from "../src/game/solver/generate";
+import { GENERATOR_HERO_CLASSES, generateSequences } from "../src/game/solver/generate";
 import { describeInterest, interestOf } from "../src/game/solver/interest";
 import { actionName } from "../src/game/solver/moves";
 import { verificationReport } from "../src/game/solver/report";
@@ -303,7 +303,7 @@ function parseStepCount(text: string) {
 function parseHeroClasses(text: string | undefined): HeroClass[] {
   const known = Object.keys(HERO_TEMPLATES) as HeroClass[];
   if (text === undefined) {
-    return known;
+    return GENERATOR_HERO_CLASSES;
   }
   return text.split(",").map((name) => {
     const heroClass = known.find((candidate) => candidate.toLowerCase() === name.trim().toLowerCase());

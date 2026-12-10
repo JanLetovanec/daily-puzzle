@@ -31,11 +31,22 @@ export type ActionId =
   | "blind"
   | "skulk"
   | "dustBomb"
-  | "flank";
+  | "flank"
+  | "elementalWalk"
+  | "absorb"
+  | "magicMissile"
+  | "kindle"
+  | "spreadFire"
+  | "scorch"
+  | "searingFlame"
+  | "steam"
+  | "fanTheFlames"
+  | "blastOff"
+  | "fireball";
 
 export type HeroAction = { id: ActionId; name: string; cost?: RuleText; target: RuleText; effect: RuleText };
 
-export type HeroClass = "Fighter" | "Priest" | "Rogue";
+export type HeroClass = "Fighter" | "Priest" | "Rogue" | "Pyromancer";
 
 export type Hero = {
   id: string;
@@ -263,4 +274,96 @@ export const dummyRogue: Hero = {
   statuses: [],
 };
 
-export const HERO_TEMPLATES: Record<HeroClass, Hero> = { Fighter: dummyFighter, Priest: dummyPriest, Rogue: dummyRogue };
+export const dummyPyromancer: Hero = {
+  id: "pyromancer",
+  name: "Pyromancer",
+  heroClass: "Pyromancer",
+  position: { column: 4, row: 3 },
+  actions: [
+    {
+      id: "elementalWalk",
+      name: "Elemental Walk",
+      target: "A free reachable tile up to 2 tiles away.",
+      effect: "[[move]] to it; take the [[element|Elements]] from each tile you enter.",
+    },
+    {
+      id: "absorb",
+      name: "Absorb",
+      target: "Self, with an [[element|Element]] on a [[visible]] tile.",
+      effect: "Take all [[element|Elements]] from every [[visible]] tile.",
+    },
+    {
+      id: "magicMissile",
+      name: "Magic Missile",
+      cost: "1 [[element|Element]] of your choice.",
+      target: "Another [[visible]] unit.",
+      effect: "It **gains** the [[element|Element]] paid.",
+    },
+    {
+      id: "kindle",
+      name: "Kindle",
+      target: "A [[visible]] tile, giving a direction.",
+      effect: "**Put** 1 {fire} on each [[visible]] tile in that direction.",
+    },
+    {
+      id: "spreadFire",
+      name: "Spread Fire",
+      cost: "1 {fire}.",
+      target: "A [[visible]] tile with {fire}.",
+      effect: "**Put** 1 {fire} on each adjacent tile.",
+    },
+    {
+      id: "scorch",
+      name: "Scorch",
+      cost: "1 {fire}.",
+      target: "Another [[visible]] unit with at least 3 {fire}.",
+      effect: "[[damage|Damage]] it for 2, then consume all {fire} it has.",
+    },
+    {
+      id: "searingFlame",
+      name: "Searing Flame",
+      target: "Another [[visible]] unit with {fire} and {radiance}.",
+      effect: "All {radiance} it has becomes {darkness} on it; it **gains** [[blinded]] status; [[damage|Damage]] it for 1.",
+    },
+    {
+      id: "steam",
+      name: "Steam",
+      cost: "1 {fire}.",
+      target: "A [[visible]] tile with {ice}.",
+      effect: "All its {ice} becomes {darkness}; it gains [[fog]] status.",
+    },
+    {
+      id: "fanTheFlames",
+      name: "Fan the Flames",
+      cost: "1 {storm}.",
+      target: "A [[visible]] tile where it or the unit on it has {fire}.",
+      effect: "Double the {fire} on the tile and on the unit on it.",
+    },
+    {
+      id: "blastOff",
+      name: "Blast Off",
+      cost: "All your {fire} (minimum 1).",
+      target:
+        "The tile N tiles straight away from an adjacent unit, wall or board edge, where N is your {fire}; " +
+        "it stops early at the first obstacle.",
+      effect: "[[move]] to it.",
+    },
+    {
+      id: "fireball",
+      name: "Fireball",
+      cost: "3 {fire}.",
+      target: "A [[visible]] tile with a monster on it or next to it.",
+      effect: "[[damage|Damage]] each monster on it and on the adjacent tiles for 1 (they need not be visible).",
+    },
+  ],
+  usedActionIds: [],
+  tokens: [],
+  statuses: [],
+};
+
+export const HERO_TEMPLATES: Record<HeroClass, Hero> = {
+  Fighter: dummyFighter,
+  Priest: dummyPriest,
+  Rogue: dummyRogue,
+  Pyromancer: dummyPyromancer,
+};

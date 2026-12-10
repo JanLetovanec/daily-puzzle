@@ -1,6 +1,6 @@
 ---
 name: icon-draft
-description: Draft, compare and install an SVG icon (action, token or unit) for the daily puzzle - generate a few variants in the house style, preview them at real size, pick one with the user, wire it in. Use when the user asks for an icon, gives an icon idea ("bull with speed lines", "angled sword"), asks to tweak an existing icon, or invokes /icon-draft.
+description: Draft, compare and install an SVG icon (action, token or unit) for the daily puzzle - generate 3 variants in the house style, preview them at real size, pick one with the user, wire it in. Use when the user asks for an icon, gives an icon idea ("bull with speed lines", "angled sword"), asks to tweak an existing icon, or invokes /icon-draft.
 ---
 
 # Icon Draft
@@ -20,7 +20,7 @@ Read the neighbouring icons in `src/assets/<actions|tokens|units>/` first and ma
 
 ## Loop
 
-1. **Draft** 2-3 distinct variants per icon into the git-ignored `icon-drafts/` (empty it first; a Python script
+1. **Draft** 3 distinct variants per icon (always 3, even for small batches) into the git-ignored `icon-drafts/` (empty it first; a Python script
    writing the SVGs is fine; LF is fine there). Write `icon-drafts/drafts.json` for the review page:
    ```json
    { "title": "Rogue icons", "groups": [
@@ -46,7 +46,8 @@ Read the neighbouring icons in `src/assets/<actions|tokens|units>/` first and ma
    `[[term|label]]`, `**bold**`).
 7. Run `tsc --noEmit` and `eslint src`. Verify with a review round of the installed icons: one group per kind with
    the installed files and their neighbours in `compare` and no variants; the action bar scrolls off a phone screen,
-   so it is a poor check. Show the hero on the board with the visual-check skill. Then stop the dev server.
+   so it is a poor check. Show the hero on the board with the visual-check skill.
+   Then restart the dev server (stop and start it, so it serves the installed icons fresh) and leave it running for the user.
 
 ## Tweaks
 

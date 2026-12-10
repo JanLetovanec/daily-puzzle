@@ -17,6 +17,7 @@ import type { ActionId, Hero } from "./heroes";
 import { evade, push, teleport, walkTo } from "./movement";
 import {
   findUnit,
+  getHero,
   getUnit,
   isFree,
   isHero,
@@ -26,8 +27,10 @@ import {
   setTileTokens,
   tokensOnTile,
   unitAt,
+  updateUnit,
   visibleTiles,
   type PuzzleState,
+  type Unit,
 } from "./puzzle";
 import {
   clearStatusesAt,
@@ -38,16 +41,20 @@ import {
   type StatusId,
 } from "./statuses";
 import { checkpoint, recordSteps } from "./steps";
-import { ELEMENTS, addCount, countOf, type TokenType } from "./tokens";
+import { ELEMENTS, addCount, countOf, isTokenType, type TokenType } from "./tokens";
 
 const ONE_DARKNESS: Cost = { type: "darkness", count: 1 };
+
+const ONE_FIRE: Cost = { type: "fire", count: 1 };
+
+export type ActionChoice = ActionId | TokenType;
 
 type ActionRule = {
   cost?: Cost;
   sightless?: true;
   targets: (state: PuzzleState, hero: Hero) => Position[];
-  choices?: (state: PuzzleState, target: Position) => ActionId[];
-  resolve: (state: PuzzleState, heroId: string, target: Position, paid: number, choice?: ActionId) => PuzzleState;
+  choices?: (state: PuzzleState, hero: Hero, target: Position) => ActionChoice[];
+  resolve: (state: PuzzleState, heroId: string, target: Position, paid: number, choice?: ActionChoice) => PuzzleState;
 };
 
 function self(_state: PuzzleState, hero: Hero) {
@@ -146,6 +153,56 @@ function hasHeroBeyond(state: PuzzleState, hero: Hero, target: Position) {
   return beyond !== undefined && isHero(beyond);
 }
 
+function otherUnitsInSight(state: PuzzleState, hero: Hero, isEligible: (target: Unit) => boolean) {
+  return visibleTiles(state, hero.position).filter((position) => {
+    const unit = unitAt(state, position);
+    return unit !== undefined && unit.id !== hero.id && isEligible(unit);
+  });
+}
+
+function withoutTileTokens(state: PuzzleState, position: Position, type: TokenType) {
+  const tileTokens = tokensOnTile(state, position);
+  return setTileTokens(state, position, addCount(tileTokens, type, -countOf(tileTokens, type)));
+}
+
+function withoutTokensYouHave(state: PuzzleState, unitId: string, type: TokenType) {
+  const { position } = getUnit(state, unitId);
+  const unitCleared = updateUnit(state, unitId, (unit) => ({
+    tokens: addCount(unit.tokens, type, -countOf(unit.tokens, type)),
+  }));
+  return withoutTileTokens(unitCleared, position, type);
+}
+
+function hasElement(state: PuzzleState, position: Position) {
+  return ELEMENTS.some((element) => hasToken(state, position, element));
+}
+
+function takeElements(state: PuzzleState, heroId: string, position: Position) {
+  return ELEMENTS.reduce((current, element) => {
+    const count = countOf(tokensOnTile(current, position), element);
+    return count > 0 ? gainTokens(withoutTileTokens(current, position, element), heroId, element, count) : current;
+  }, state);
+}
+
+function fireOn(state: PuzzleState, position: Position) {
+  return countOf(tokensOnTile(state, position), "fire") + countOf(unitAt(state, position)?.tokens ?? [], "fire");
+}
+
+function hasMonsterAround(state: PuzzleState, position: Position) {
+  return [position, ...adjacentPositions(position)].some((nearby) => monsterAt(state, nearby));
+}
+
+function blastOffLandings(state: PuzzleState, hero: Hero) {
+  const reach = tokensYouHave(state, hero, "fire");
+  return ROOK_DIRECTIONS.flatMap((direction) => {
+    if (isFree(state, step(hero.position, direction, -1))) {
+      return [];
+    }
+    const path = straightLineTiles(hero.position, reach, (position) => !isFree(state, position), [direction]);
+    return path.slice(-1);
+  });
+}
+
 function skulkAgainIfDark(state: PuzzleState, heroId: string) {
   if (!canPay(state, getUnit(state, heroId), ONE_DARKNESS)) {
     return state;
@@ -187,10 +244,10 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
         hero,
         (target) => tokensYouHave(state, target, "storm") > 0 && target.usedActionIds.length > 0,
       ),
-    choices: (state, target) => heroAt(state, target).usedActionIds,
+    choices: (state, _hero, target) => heroAt(state, target).usedActionIds,
     resolve: (state, _heroId, target, _paid, choice) => {
       const { id } = heroAt(state, target);
-      if (!choice) {
+      if (!choice || isTokenType(choice)) {
         throw new Error("Haste needs a used action to refresh.");
       }
       return gainStatus(refreshAction(state, id, choice), id, "hasted");
@@ -361,6 +418,104 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     targets: (state, hero) => adjacentUnits(state, hero).filter((target) => hasHeroBeyond(state, hero, target)),
     resolve: (state, heroId, target) => attack(state, heroId, [unitIdAt(state, target)], 3),
   },
+  elementalWalk: {
+    sightless: true,
+    targets: (state, hero) => straightLineTiles(hero.position, 2, (position) => !isFree(state, position)),
+    resolve: (state, heroId, target) =>
+      walkTo(state, heroId, target, (current, position) => takeElements(current, heroId, position)),
+  },
+  absorb: {
+    targets: (state, hero) =>
+      visibleTiles(state, hero.position).some((position) => hasElement(state, position)) ? [hero.position] : [],
+    resolve: (state, heroId) =>
+      visibleTiles(state, getUnit(state, heroId).position).reduce(
+        (current, position) => takeElements(current, heroId, position),
+        state,
+      ),
+  },
+  magicMissile: {
+    targets: (state, hero) =>
+      ELEMENTS.some((element) => tokensYouHave(state, hero, element) > 0) ? otherUnitsInSight(state, hero, () => true) : [],
+    choices: (state, hero) => ELEMENTS.filter((element) => tokensYouHave(state, hero, element) > 0),
+    resolve: (state, heroId, target, _paid, choice) => {
+      if (!choice || !isTokenType(choice)) {
+        throw new Error("Magic Missile needs an Element to pay.");
+      }
+      const paid = endStatusesWithoutTokens(payCost(state, heroId, { type: choice, count: 1 }).state);
+      return gainTokens(checkpoint(paid, { kind: "pay" }), unitIdAt(paid, target), choice, 1);
+    },
+  },
+  kindle: {
+    targets: (state, hero) => visibleTiles(state, hero.position).filter((position) => !samePosition(position, hero.position)),
+    resolve: (state, heroId, target) => {
+      const { position } = getUnit(state, heroId);
+      const direction = directionTo(position, target);
+      return visibleTiles(state, position)
+        .filter((tile) => !samePosition(tile, position) && samePosition(directionTo(position, tile), direction))
+        .reduce((current, tile) => putTokens(current, tile, "fire", 1), state);
+    },
+  },
+  spreadFire: {
+    cost: ONE_FIRE,
+    targets: (state, hero) => visibleTiles(state, hero.position).filter((position) => hasToken(state, position, "fire")),
+    resolve: (state, _heroId, target) =>
+      adjacentPositions(target)
+        .filter((position) => !isWall(state, position))
+        .reduce((current, position) => putTokens(current, position, "fire", 1), state),
+  },
+  scorch: {
+    cost: ONE_FIRE,
+    targets: (state, hero) => otherUnitsInSight(state, hero, (target) => tokensYouHave(state, target, "fire") >= 3),
+    resolve: (state, heroId, target) => {
+      const unitId = unitIdAt(state, target);
+      const scorched = attack(state, heroId, [unitId], 2);
+      return findUnit(scorched, unitId)
+        ? withoutTokensYouHave(scorched, unitId, "fire")
+        : withoutTileTokens(scorched, target, "fire");
+    },
+  },
+  searingFlame: {
+    targets: (state, hero) =>
+      otherUnitsInSight(
+        state,
+        hero,
+        (target) => tokensYouHave(state, target, "fire") > 0 && tokensYouHave(state, target, "radiance") > 0,
+      ),
+    resolve: (state, heroId, target) => {
+      const unit = getUnit(state, unitIdAt(state, target));
+      const radiance = tokensYouHave(state, unit, "radiance");
+      const darkened = gainTokens(withoutTokensYouHave(state, unit.id, "radiance"), unit.id, "darkness", radiance);
+      return attack(gainStatus(darkened, unit.id, "blinded"), heroId, [unit.id], 1);
+    },
+  },
+  steam: {
+    cost: ONE_FIRE,
+    targets: (state, hero) => visibleTiles(state, hero.position).filter((position) => hasToken(state, position, "ice")),
+    resolve: (state, _heroId, target) => {
+      const ice = countOf(tokensOnTile(state, target), "ice");
+      return gainTileStatus(putTokens(withoutTileTokens(state, target, "ice"), target, "darkness", ice), target, "fog");
+    },
+  },
+  fanTheFlames: {
+    cost: { type: "storm", count: 1 },
+    targets: (state, hero) => visibleTiles(state, hero.position).filter((position) => fireOn(state, position) > 0),
+    resolve: (state, _heroId, target) => {
+      const unit = unitAt(state, target);
+      const tileDoubled = putTokens(state, target, "fire", countOf(tokensOnTile(state, target), "fire"));
+      return unit ? gainTokens(tileDoubled, unit.id, "fire", countOf(unit.tokens, "fire")) : tileDoubled;
+    },
+  },
+  blastOff: {
+    cost: { type: "fire", count: "all" },
+    sightless: true,
+    targets: blastOffLandings,
+    resolve: (state, heroId, target) => walkTo(state, heroId, target),
+  },
+  fireball: {
+    cost: { type: "fire", count: 3 },
+    targets: (state, hero) => visibleTiles(state, hero.position).filter((position) => hasMonsterAround(state, position)),
+    resolve: (state, heroId, target) => attackMonstersOn(state, heroId, [target, ...adjacentPositions(target)], 1),
+  },
 };
 
 export function actionTargets(state: PuzzleState, hero: Hero, actionId: ActionId): Position[] {
@@ -380,8 +535,13 @@ export function slaysAlly(state: PuzzleState, heroId: string, actionId: ActionId
   return failure !== undefined && "attackerId" in failure;
 }
 
-export function actionChoices(state: PuzzleState, actionId: ActionId, target: Position): ActionId[] | undefined {
-  return ACTION_RULES[actionId].choices?.(state, target);
+export function actionChoices(
+  state: PuzzleState,
+  heroId: string,
+  actionId: ActionId,
+  target: Position,
+): ActionChoice[] | undefined {
+  return ACTION_RULES[actionId].choices?.(state, getHero(state, heroId), target);
 }
 
 export type Availability = "ready" | "failed" | "used" | "cannotPay" | "noTarget";
@@ -418,7 +578,7 @@ export function performAction(
   heroId: string,
   actionId: ActionId,
   target: Position,
-  choice?: ActionId,
+  choice?: ActionChoice,
 ) {
   const performed = tryPerformAction(state, heroId, actionId, target, choice);
   if (!performed) {
@@ -432,7 +592,7 @@ export function tryPerformAction(
   heroId: string,
   actionId: ActionId,
   target: Position,
-  choice?: ActionId,
+  choice?: ActionChoice,
 ): PuzzleState | undefined {
   const hero = state.heroes.find((candidate) => candidate.id === heroId);
   if (
@@ -442,7 +602,7 @@ export function tryPerformAction(
   ) {
     return undefined;
   }
-  const choices = actionChoices(state, actionId, target);
+  const choices = actionChoices(state, heroId, actionId, target);
   if (choices && (!choice || !choices.includes(choice))) {
     return undefined;
   }
@@ -459,7 +619,7 @@ export function performActionSteps(
   heroId: string,
   actionId: ActionId,
   target: Position,
-  choice?: ActionId,
+  choice?: ActionChoice,
 ) {
   return recordSteps(() => performAction(state, heroId, actionId, target, choice));
 }

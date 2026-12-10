@@ -3,7 +3,9 @@ import type { HeroClass } from "@/game/heroes";
 import type { MonsterKind } from "@/game/monsters";
 import type { StatusId, TileStatusId } from "@/game/statuses";
 import type { TokenType } from "@/game/tokens";
+import absorb from "@/assets/actions/absorb.svg";
 import backstab from "@/assets/actions/backstab.svg";
+import blastOff from "@/assets/actions/blastOff.svg";
 import bless from "@/assets/actions/bless.svg";
 import blessedWater from "@/assets/actions/blessedWater.svg";
 import blind from "@/assets/actions/blind.svg";
@@ -11,22 +13,31 @@ import charge from "@/assets/actions/charge.svg";
 import diagonalMove from "@/assets/actions/diagonalMove.svg";
 import dustBomb from "@/assets/actions/dustBomb.svg";
 import elementalBlade from "@/assets/actions/elementalBlade.svg";
+import elementalWalk from "@/assets/actions/elementalWalk.svg";
+import fanTheFlames from "@/assets/actions/fanTheFlames.svg";
+import fireball from "@/assets/actions/fireball.svg";
 import flamingSlash from "@/assets/actions/flamingSlash.svg";
 import flank from "@/assets/actions/flank.svg";
 import guard from "@/assets/actions/guard.svg";
 import hallowedGround from "@/assets/actions/hallowedGround.svg";
 import haste from "@/assets/actions/haste.svg";
 import holyFire from "@/assets/actions/holyFire.svg";
+import kindle from "@/assets/actions/kindle.svg";
+import magicMissile from "@/assets/actions/magicMissile.svg";
 import move from "@/assets/actions/move.svg";
 import pound from "@/assets/actions/pound.svg";
 import pray from "@/assets/actions/pray.svg";
+import scorch from "@/assets/actions/scorch.svg";
+import searingFlame from "@/assets/actions/searingFlame.svg";
 import shadowBlade from "@/assets/actions/shadowBlade.svg";
 import shieldBash from "@/assets/actions/shieldBash.svg";
 import skulk from "@/assets/actions/skulk.svg";
 import slidingShove from "@/assets/actions/slidingShove.svg";
 import smite from "@/assets/actions/smite.svg";
 import sneak from "@/assets/actions/sneak.svg";
+import spreadFire from "@/assets/actions/spreadFire.svg";
 import standGround from "@/assets/actions/standGround.svg";
+import steam from "@/assets/actions/steam.svg";
 import sweep from "@/assets/actions/sweep.svg";
 import ward from "@/assets/actions/ward.svg";
 import windUp from "@/assets/actions/windUp.svg";
@@ -52,6 +63,7 @@ import hood from "@/assets/units/hood.svg";
 import imp from "@/assets/units/imp.svg";
 import mitre from "@/assets/units/mitre.svg";
 import ogre from "@/assets/units/ogre.svg";
+import pyromancer from "@/assets/units/pyromancer.svg";
 import rat from "@/assets/units/rat.svg";
 
 type SvgIcon = FC<SVGProps<SVGSVGElement>>;
@@ -69,30 +81,41 @@ export const TOKEN_ICONS: Record<TokenType, SvgIcon> = {
 };
 
 export const ACTION_ICONS: Record<string, SvgIcon> = {
+  absorb,
   backstab,
+  blastOff,
   bless,
-  blind,
   blessedWater,
+  blind,
   charge,
   diagonalMove,
   dustBomb,
   elementalBlade,
-  flank,
+  elementalWalk,
+  fanTheFlames,
+  fireball,
   flamingSlash,
+  flank,
   guard,
   hallowedGround,
   haste,
   holyFire,
+  kindle,
+  magicMissile,
   move,
   pound,
   pray,
+  scorch,
+  searingFlame,
   shadowBlade,
   shieldBash,
   skulk,
   slidingShove,
   smite,
   sneak,
+  spreadFire,
   standGround,
+  steam,
   sweep,
   ward,
   windUp,
@@ -114,6 +137,11 @@ export const STATUS_ICONS: Record<StatusId, SvgIcon> = {
 
 export const TILE_STATUS_ICONS: Record<TileStatusId, SvgIcon> = { hallowed: hallowedGround, fog };
 
-export const HERO_ICONS: Record<HeroClass, SvgIcon> = { Fighter: helmet, Priest: mitre, Rogue: hood };
+export const HERO_ICONS: Record<HeroClass, SvgIcon> = {
+  Fighter: helmet,
+  Priest: mitre,
+  Rogue: hood,
+  Pyromancer: pyromancer,
+};
 
 export const MONSTER_ICONS: Record<MonsterKind, SvgIcon> = { goblin, imp, ogre, rat };

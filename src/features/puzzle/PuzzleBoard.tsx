@@ -7,21 +7,47 @@ import {
   actionTargets,
   performActionSteps,
   slaysAlly,
+  type ActionChoice,
   type Availability,
 } from "@/game/actions";
 import { samePosition, type Position } from "@/game/board";
 import type { ActionId, HeroAction } from "@/game/heroes";
 import { harmedBy } from "@/game/combat";
-import { getHero, getUnit, isHero, isWall, tokensOnTile, unitAt, type Failure, type PuzzleState } from "@/game/puzzle";
+import {
+  getHero,
+  getUnit,
+  isHero,
+  isWall,
+  tokensOnTile,
+  unitAt,
+  type Failure,
+  type PuzzleState,
+  type Unit,
+} from "@/game/puzzle";
 import { isWon } from "@/game/solver/moves";
 import { endStatusesWithoutTokens, tileStatusesAt } from "@/game/statuses";
+import { TOKEN_INFO, isTokenType } from "@/game/tokens";
 import { Board } from "./Board";
 import styles from "./PuzzleBoard.module.css";
-import { TilePanel, type Choice, type Detail } from "./TilePanel";
+import { TilePanel, type Choice, type ChoiceOption, type Detail } from "./TilePanel";
 import { useStepPlayback } from "./useStepPlayback";
 
 function failureText(state: PuzzleState, failure: Failure) {
   return `The ${getHero(state, failure.heroId).name} was slain by the ${harmedBy(state, failure)}. Undo to try again.`;
+}
+
+function choicePrompt(action: HeroAction, choices: ActionChoice[], target: Unit | undefined) {
+  return choices.every(isTokenType)
+    ? `${action.name}: pick the token to pay.`
+    : `${action.name}: pick one of ${target?.name ?? "their"}'s used actions.`;
+}
+
+function choiceOption(choice: ActionChoice, target: Unit | undefined): ChoiceOption {
+  if (isTokenType(choice)) {
+    return { id: choice, name: TOKEN_INFO[choice].name };
+  }
+  const action = target && isHero(target) ? target.actions.find(({ id }) => id === choice) : undefined;
+  return { id: choice, name: action?.name ?? choice };
 }
 
 type Selection = { tile: Position; actionId?: ActionId; detail?: Detail; pendingTarget?: Position };
@@ -52,12 +78,16 @@ export function PuzzleBoard({ startingPuzzle, children }: { startingPuzzle: Puzz
       : [];
 
   const pendingTarget = selection?.pendingTarget;
-  const pendingChoices = selectedAction && pendingTarget && actionChoices(state, selectedAction.id, pendingTarget);
-  const pendingHero = pendingTarget && unitAt(state, pendingTarget);
+  const pendingChoices =
+    selectedHero &&
+    selectedAction &&
+    pendingTarget &&
+    actionChoices(state, selectedHero.id, selectedAction.id, pendingTarget);
+  const pendingUnit = pendingTarget && unitAt(state, pendingTarget);
 
   const commit = (next: PuzzleState) => setHistory([...history, next]);
 
-  const perform = (heroId: string, actionId: ActionId, target: Position, choice?: ActionId) => {
+  const perform = (heroId: string, actionId: ActionId, target: Position, choice?: ActionChoice) => {
     const steps = performActionSteps(state, heroId, actionId, target, choice);
     const next = steps[steps.length - 1].state;
     commit(next);
@@ -66,10 +96,10 @@ export function PuzzleBoard({ startingPuzzle, children }: { startingPuzzle: Puzz
   };
 
   const choice: Choice | undefined =
-    selectedHero && selectedAction && pendingTarget && pendingChoices && pendingHero && isHero(pendingHero)
+    selectedHero && selectedAction && pendingTarget && pendingChoices
       ? {
-          prompt: `${selectedAction.name}: pick one of ${pendingHero.name}'s used actions.`,
-          options: pendingHero.actions.filter((action) => pendingChoices.includes(action.id)),
+          prompt: choicePrompt(selectedAction, pendingChoices, pendingUnit),
+          options: pendingChoices.map((option) => choiceOption(option, pendingUnit)),
           onPick: (option) => perform(selectedHero.id, selectedAction.id, pendingTarget, option.id),
         }
       : undefined;
@@ -84,7 +114,7 @@ export function PuzzleBoard({ startingPuzzle, children }: { startingPuzzle: Puzz
       return;
     }
     if (selection && selectedHero && selectedAction && targets.some((target) => samePosition(target, position))) {
-      if (actionChoices(state, selectedAction.id, position)) {
+      if (actionChoices(state, selectedHero.id, selectedAction.id, position)) {
         setSelection({ ...selection, detail: undefined, pendingTarget: position });
         return;
       }

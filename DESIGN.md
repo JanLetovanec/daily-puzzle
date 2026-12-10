@@ -111,9 +111,9 @@ Tokens in action text show as their icon; tapping one shows the token's details.
 
 General (every Elementalist):
 
-- **Absorb**: take all visible elemental tokens to yourself.
+- **Absorb**: take all elemental tokens from every visible tile to yourself (tiles only, not units).
 - **Elemental Walk**: move 2; take elemental tokens from the walked tiles to yourself.
-- **Magic Missile**: cost 1 elemental token; put the same element on a target unit.
+- **Magic Missile**: cost 1 elemental token of your choice; put the same element on another visible unit.
 
 Pyromancer (Fire):
 
@@ -127,7 +127,7 @@ Pyromancer (Fire):
 - **Fireball**: cost 3 Fire; choose a visible tile; deal 1 damage to each monster on it and on the adjacent tiles
   (the adjacent tiles need not be visible).
 - **Steam**: cost 1 Fire; choose a tile with Ice; all its Ice becomes Darkness; tile gains **Fog** status.
-- **Fan the Flames**: cost 1 Storm; double the Fire on a target unit or tile.
+- **Fan the Flames**: cost 1 Storm; choose a visible tile; double the Fire on it and on the unit on it.
 
 Earth (future class):
 

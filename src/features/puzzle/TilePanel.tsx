@@ -1,16 +1,18 @@
-import type { Availability } from "@/game/actions";
+import type { ActionChoice, Availability } from "@/game/actions";
 import type { HeroAction } from "@/game/heroes";
 import type { StatusId, TileStatusId } from "@/game/statuses";
 import { isHero, type Unit } from "@/game/puzzle";
 import { TERMS } from "@/game/terms";
-import { TOKEN_INFO, type Token, type TokenType } from "@/game/tokens";
+import { TOKEN_INFO, isTokenType, type Token, type TokenType } from "@/game/tokens";
 import { ACTION_ICONS, STATUS_ICONS, TILE_STATUS_ICONS, TOKEN_ICONS } from "./icons";
 import { RuleDetails, type Detail, type DetailClick } from "./RuleDetails";
 import styles from "./TilePanel.module.css";
 
 export type { Detail };
 
-export type Choice = { prompt: string; options: HeroAction[]; onPick: (option: HeroAction) => void };
+export type ChoiceOption = { id: ActionChoice; name: string };
+
+export type Choice = { prompt: string; options: ChoiceOption[]; onPick: (option: ChoiceOption) => void };
 
 type TilePanelProps = {
   unit?: Unit;
@@ -145,7 +147,11 @@ function ChoicePrompt({ choice }: { choice: Choice }) {
       <div className={styles.chips}>
         {choice.options.map((option) => (
           <button key={option.id} type="button" className={styles.choiceOption} onClick={() => choice.onPick(option)}>
-            <ActionIcon actionId={option.id} />
+            {isTokenType(option.id) ? (
+              <TokenGlyph type={option.id} className={styles.actionIcon} />
+            ) : (
+              <ActionIcon actionId={option.id} />
+            )}
             <span>{option.name}</span>
           </button>
         ))}

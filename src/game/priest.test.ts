@@ -66,7 +66,7 @@ describe("Haste", () => {
 
     // Act
     const targets = actionTargets(state, getHero(state, "priest"), "haste");
-    const choices = actionChoices(state, "haste", at(2, 0));
+    const choices = actionChoices(state, "priest", "haste", at(2, 0));
 
     // Assert
     expect(targets).toEqual([at(2, 0)]);

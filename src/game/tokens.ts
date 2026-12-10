@@ -49,6 +49,10 @@ export function opposites(type: TokenType): TokenType[] {
   });
 }
 
+export function isTokenType(value: string): value is TokenType {
+  return value in TOKEN_INFO;
+}
+
 export function countOf(tokens: Token[], type: TokenType): number {
   return tokens.find((token) => token.type === type)?.count ?? 0;
 }

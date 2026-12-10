@@ -21,6 +21,8 @@ const PADDING_ATTEMPTS = 200;
 const INSERTION_ATTEMPTS = 20;
 const SMALLEST_PARTY = 2;
 const LARGEST_PARTY = 3;
+export const GENERATOR_HERO_CLASSES: HeroClass[] = ["Fighter", "Priest", "Rogue"];
+
 const PAIRED_HEROES: ReadonlySet<HeroClass> = new Set(["Priest"]);
 const FIRST_REPEAT_AFTER_HASTE: ActionId = "smite";
 
@@ -58,7 +60,7 @@ function unusedActions(heroClasses: HeroClass[], used: SequenceStep[]): Sequence
     .filter((candidate) => !used.some((step) => isSameAction(step, candidate)));
 }
 
-const EVERY_ACTION = unusedActions(Object.keys(HERO_TEMPLATES) as HeroClass[], []);
+const EVERY_ACTION = unusedActions(GENERATOR_HERO_CLASSES, []);
 
 function needsPartner(step: SequenceStep) {
   return (

@@ -18,6 +18,10 @@ import { countOf } from "./tokens";
 
 export type PushResult = { state: PuzzleState; blocked: boolean };
 
+type AfterEntering = (state: PuzzleState, position: Position) => PuzzleState;
+
+const NOTHING_MORE: AfterEntering = (state) => state;
+
 function enterTile(state: PuzzleState, unitId: string, position: Position, cause: StepCause): PuzzleState {
   const moved = loseStatus(updateUnit(state, unitId, () => ({ position })), unitId, "blockingArea");
   const entered = checkpoint(endStatusesWithoutTokens(mixWithTile(moved, unitId)), cause);
@@ -33,18 +37,33 @@ function hallowedStrike(state: PuzzleState, position: Position): PuzzleState {
   return damage(state, monster.id, radiance);
 }
 
-export function walkTo(state: PuzzleState, unitId: string, destination: Position): PuzzleState {
+export function walkTo(
+  state: PuzzleState,
+  unitId: string,
+  destination: Position,
+  afterEntering = NOTHING_MORE,
+): PuzzleState {
   const from = getUnit(state, unitId).position;
-  const walked = moveAlong(state, unitId, pathTo(from, destination));
+  const walked = moveAlong(state, unitId, pathTo(from, destination), afterEntering);
   const walker = findUnit(walked, unitId);
   if (!walker || !hasStatus(walker, "hasted")) {
     return walked;
   }
-  return push(walked, unitId, directionTo(from, destination), 1).state;
+  const { state: hastened, blocked } = push(walked, unitId, directionTo(from, destination), 1);
+  const hastenedWalker = findUnit(hastened, unitId);
+  return blocked || !hastenedWalker ? hastened : afterEntering(hastened, hastenedWalker.position);
 }
 
-export function moveAlong(state: PuzzleState, unitId: string, path: Position[]): PuzzleState {
-  return path.reduce((current, position) => enterTile(current, unitId, position, { kind: "walk", unitId }), state);
+export function moveAlong(
+  state: PuzzleState,
+  unitId: string,
+  path: Position[],
+  afterEntering = NOTHING_MORE,
+): PuzzleState {
+  return path.reduce(
+    (current, position) => afterEntering(enterTile(current, unitId, position, { kind: "walk", unitId }), position),
+    state,
+  );
 }
 
 export function teleport(state: PuzzleState, unitId: string, destination: Position): PuzzleState {

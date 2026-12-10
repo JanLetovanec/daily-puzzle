@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-55 -55 110 110">
+  <path d="M 0.0 -18.0 L 6.9 1.4 L 25.5 -7.5 L 16.6 11.1 L 36.0 18.0 L 16.6 24.9 L 25.5 43.5 L 6.9 34.6 L 0.0 54.0 L -6.9 34.6 L -25.5 43.5 L -16.6 24.9 L -36.0 18.0 L -16.6 11.1 L -25.5 -7.5 L -6.9 1.4 Z" fill="#d64545" stroke="#1c1f23" stroke-width="6" stroke-linejoin="round" />
+  <path d="M 0.0 2.0 L 3.1 10.6 L 11.3 6.7 L 7.4 14.9 L 16.0 18.0 L 7.4 21.1 L 11.3 29.3 L 3.1 25.4 L 0.0 34.0 L -3.1 25.4 L -11.3 29.3 L -7.4 21.1 L -16.0 18.0 L -7.4 14.9 L -11.3 6.7 L -3.1 10.6 Z" fill="#f2c53d" stroke="#1c1f23" stroke-width="4" stroke-linejoin="round" />
+  <g transform="translate(-32 -30) scale(0.24)"><path d="M 2 -48 C 26 -24 40 -6 40 16 C 40 36 22 48 0 48 C -22 48 -40 36 -40 16 C -40 -4 -28 -14 -20 -30 C -14 -16 -8 -10 0 -8 C 6 -22 4 -36 2 -48 Z" fill="#e8711a" stroke="#1c1f23" stroke-width="20.8" stroke-linejoin="round" /></g>
+  <g transform="translate(0 -40) scale(0.24)"><path d="M 2 -48 C 26 -24 40 -6 40 16 C 40 36 22 48 0 48 C -22 48 -40 36 -40 16 C -40 -4 -28 -14 -20 -30 C -14 -16 -8 -10 0 -8 C 6 -22 4 -36 2 -48 Z" fill="#e8711a" stroke="#1c1f23" stroke-width="20.8" stroke-linejoin="round" /></g>
+  <g transform="translate(32 -30) scale(0.24)"><path d="M 2 -48 C 26 -24 40 -6 40 16 C 40 36 22 48 0 48 C -22 48 -40 36 -40 16 C -40 -4 -28 -14 -20 -30 C -14 -16 -8 -10 0 -8 C 6 -22 4 -36 2 -48 Z" fill="#e8711a" stroke="#1c1f23" stroke-width="20.8" stroke-linejoin="round" /></g>
+</svg>
