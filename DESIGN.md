@@ -59,7 +59,7 @@
 ### Classes
 
 - **Elementalists**: magic; little damage; places tokens; token-based non-damage effects (freeze, burn-down, reveal).
-  One class per Element (Pyromancer first); all share the General Elementalist actions.
+  One class per Element (Pyromancer: Fire; Tempestarius: Storm); all share the General Elementalist actions.
 - **Rogue**: sneaking, Darkness; high mobility; high damage with the right setup.
 - **Ranger**: ranged damage; grants Radiance to tiles.
 - **Fighter**: melee; defensive actions; distinct actions per weapon; pushes.
@@ -104,7 +104,8 @@ Tokens in action text show as their icon; tapping one shows the token's details.
 
 - **Move**: go to the target tile one step at a time; everything resolves after each step.
 - **Damage** for N: deal N damage to the target.
-- **Push N**: move the unit N tiles away from you in a straight line. Stops dead at the first obstacle; no damage.
+- **Push N**: move the unit N tiles in a straight line, away from you unless the action names a direction. Stops dead
+  at the first obstacle; no damage.
 - **Teleport**: go straight to the target tile; the tiles in between trigger nothing.
 
 ### Elementalists (draft)
@@ -128,6 +129,30 @@ Pyromancer (Fire):
   (the adjacent tiles need not be visible).
 - **Steam**: cost 1 Fire; choose a tile with Ice; all its Ice becomes Darkness; tile gains **Fog** status.
 - **Fan the Flames**: cost 1 Storm; choose a visible tile; double the Fire on it and on the unit on it.
+
+Tempestarius (Storm):
+
+- General Elementalist actions: Absorb, Elemental Walk, Magic Missile.
+- **Tailwind**: cost 1 Storm; a visible hero (yourself included) gains the Storm paid (on the hero, not its tile) and
+  **Hasted** status (Haste without the refresh).
+- **Closed Circuit**: choose a tile with Earth in line with you and another tile in line with you in a different
+  direction (neither needs to be visible; units don't block the lines, walls do); put 1 Storm on your tile and on each
+  tile between you and each chosen tile (not on the chosen tiles). The two lines may meet at an angle: an L through
+  your tile.
+- **Strong Wind**: cost 1 Storm; choose a visible unit; **Push 1** in a direction you choose.
+- **Electrocute**: cost 1 Storm; choose a visible monster with Ice and Storm (each on it or its tile); it and every
+  monster on a tile connected to its tile through Storm lose all their Swords and Arrows and gain **Electrocuted**
+  status.
+- **Teleport**: **Teleport** to a free tile connected to your tile through Storm (need not be visible).
+- **Storm Cloud**: cost 1 Storm; choose a visible tile with Darkness on it or on its unit; put 1 Ice and 1 Storm on
+  the tile.
+- **Overcharge**: cost 1 Storm and 1 Fire; choose a visible hero (yourself included) with at least 3 Storm (on it or
+  its tile); remove all Storm from it and its tile; it **Damages** each monster on the 8 surrounding tiles for 1; put
+  1 Storm on each of those 8 tiles. If any monster dies during this action (Electrocuted spread and Fire Bursts
+  included), the player picks 1 of that hero's used actions to refresh; Overcharge itself qualifies, as it pays a cost.
+  - The damage is the target hero's attack: their Holy or Flaming Blade applies, and Retaliate strikes them.
+  - Shares Sweep's footprint and damage; kept for now.
+  - The Storm ring can have gaps (walls, cancelled Earth), and Teleport needs your own tile connected to it.
 
 Earth (future class):
 
@@ -394,6 +419,12 @@ Overwatch do nothing; Fire Burst and Evasive still work. A Blinded hero keeps on
 Does not count as neutralised.  
 **Ends:** When you have no Darkness.
 
+#### Electrocuted
+
+**Effect:** Whenever you are damaged, every other unit with Electrocuted takes the same damage. That shared damage
+does not spread again, but damage it causes does (e.g. a Fire Burst from a monster it kills).  
+**Ends:** When you have no Storm.
+
 ### Alchemy
 
 Token types:
@@ -438,7 +469,6 @@ Pairs:
 - Fighter Shield source: nothing creates Shields since Brace was removed (only puzzle setup). Revisit with Brace.
 - Do units/walls block line targeting?
 - Other Elementalists: one class per Element, or pair non-opposed Elements (e.g. Ice + Earth)?
-- Ice and Storm sources: Steam and Fan the Flames need them; no hero places them yet.
 - Terrain (pits, hazards) in v1? Terrain = tile statuses. Walls exist: permanent, they act exactly like the board edge.
 - Token vocabulary.
 - Later: statuses ending on non-token conditions (e.g. "next attack").
@@ -473,6 +503,19 @@ Elementalist actions:
 - Beacon (Fire into Radiance on a tile): the Priest already makes Radiance.
 - Smother (a tile's Fire into Darkness): Steam and Dust Bomb already place Darkness.
 - Burn Down (remove all tokens from a Fire tile and its unit): same job as Blessed Water.
+- Conduct (Storm on each tile connected through Ice): cut; nothing places Ice, and it's Holy Fire's shape.
+- Thunderclap (strip Swords and Arrows from units connected through Storm): cut; Blessed Water and Blind already disarm.
+- Arc (Storm on each tile from you to a visible unit, and on it): became Closed Circuit.
+- Magnetize (pull a unit with Sword, Arrow or Shield): reflavoured into Strong Wind.
+- Gust (move all tokens on a visible tile 1 further away): cut for now; token movement is worth revisiting.
+
+Storm Elementalist names (Tempestarius picked: the medieval word for storm-raising weather wizards):
+
+- Stormcaller: generic fantasy.
+- Electromancer: modern feel; names electricity, not Storm.
+- Aeromancer: reads as air; undersells the lightning.
+- Aerothurge: pseudo-Greek (true form Aerurge); Aero undersells the lightning.
+- Conductor: pun; not obviously magic.
 
 Rogue actions:
 
