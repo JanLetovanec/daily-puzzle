@@ -1,7 +1,10 @@
 import {
   actionChoices,
   actionTargets,
+  choiceKey,
   isActionAvailable,
+  isTileChoice,
+  isTokenChoice,
   performAction,
   tryPerformAction,
   type ActionChoice,
@@ -9,7 +12,7 @@ import {
 import type { Position } from "../board";
 import { HERO_TEMPLATES, type ActionId, type Hero } from "../heroes";
 import type { PuzzleState } from "../puzzle";
-import { TOKEN_INFO, isTokenType, type Token } from "../tokens";
+import { TOKEN_INFO, type Token } from "../tokens";
 
 export type Move = { heroId: string; actionId: ActionId; target: Position; choice?: ActionChoice };
 
@@ -44,7 +47,7 @@ export function sameMove(first: Move, second: Move) {
 }
 
 export function moveKey({ heroId, actionId, target, choice }: Move) {
-  return `${heroId}:${actionId}@${target.column},${target.row}${choice ? `:${choice}` : ""}`;
+  return `${heroId}:${actionId}@${target.column},${target.row}${choice ? `:${choiceKey(choice)}` : ""}`;
 }
 
 export function actionName(hero: Pick<Hero, "heroClass">, actionId: ActionId) {
@@ -60,7 +63,10 @@ function choiceNote(choice: ActionChoice | undefined) {
   if (!choice) {
     return "";
   }
-  return isTokenType(choice) ? ` (${TOKEN_INFO[choice].name})` : ` (refresh ${anyHeroActionName(choice)})`;
+  if (isTileChoice(choice)) {
+    return ` (then ${choice.column},${choice.row})`;
+  }
+  return isTokenChoice(choice) ? ` (${TOKEN_INFO[choice].name})` : ` (refresh ${anyHeroActionName(choice)})`;
 }
 
 export function describeMove(state: PuzzleState, move: Move) {

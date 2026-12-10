@@ -48,6 +48,13 @@ export const ACTION_TRAITS: Record<ActionId, ActionTraits> = {
   fanTheFlames: { aim: "line", attacks: false, pushes: false, needs: ["storm", "fire"] },
   blastOff: { aim: "line", attacks: false, pushes: false, needs: ["fire"] },
   fireball: { aim: "line", attacks: true, pushes: false, needs: ["fire"] },
+  tailwind: { aim: "anyone", attacks: false, pushes: false, needs: ["storm"] },
+  closedCircuit: { aim: "line", attacks: false, pushes: false, needs: ["earth"] },
+  strongWind: { aim: "line", attacks: false, pushes: true, needs: ["storm"] },
+  electrocute: { aim: "line", attacks: false, pushes: false, needs: ["storm", "ice"] },
+  teleport: { aim: "line", attacks: false, pushes: false, needs: ["storm"] },
+  stormCloud: { aim: "line", attacks: false, pushes: false, needs: ["storm", "darkness"] },
+  overcharge: { aim: "anyone", attacks: true, pushes: false, needs: ["storm", "fire"] },
 };
 
 export const DISARMING_ACTIONS: ReadonlySet<ActionId> = new Set([

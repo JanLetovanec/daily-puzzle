@@ -23,7 +23,9 @@ export const TERMS: Record<TermId, Term> = {
   },
   push: {
     name: "Push N",
-    text: "Move the unit N tiles away from you in a straight line. Stops dead at the first obstacle; no damage.",
+    text:
+      "Move the unit N tiles in a straight line, away from you unless the action names a direction. " +
+      "Stops dead at the first obstacle; no damage.",
   },
   teleport: { name: "Teleport", text: "Go straight to the target tile; the tiles in between trigger nothing." },
   element: { name: "Element", text: "Any token of {earth}, {ice}, {fire} or {storm}." },
@@ -88,6 +90,13 @@ export const TERMS: Record<TermId, Term> = {
     name: "Blinded",
     effect: "Nothing is [[visible|visible]] to you, so you cannot attack or target anything that needs to be visible.",
     ends: "When you have no {darkness}.",
+  },
+  electrocuted: {
+    name: "Electrocuted",
+    effect:
+      "Whenever you are damaged, every other unit with Electrocuted takes the same damage. That shared damage does not " +
+      "spread again, but damage it causes does (e.g. a [[fireBurst|Fire Burst]] from a monster it kills).",
+    ends: "When you have no {storm}.",
   },
   hallowed: {
     name: "Hallowed",

@@ -7,7 +7,7 @@ export type HeroStatusId = "blocking" | "blockingArea" | "holy" | "flamingBlade"
 
 export type MonsterStatusId = "retaliate" | "overwatch" | "fireBurst" | "evasive";
 
-export type ConditionId = "blinded";
+export type ConditionId = "blinded" | "electrocuted";
 
 export type StatusId = HeroStatusId | MonsterStatusId | ConditionId;
 
@@ -32,6 +32,7 @@ const MONSTER_ENDS_WITHOUT: Record<MonsterStatusId, TokenType | undefined> = {
 
 const CONDITION_ENDS_WITHOUT: Record<ConditionId, TokenType> = {
   blinded: "darkness",
+  electrocuted: "storm",
 };
 
 const ENDS_WITHOUT: Record<StatusId, TokenType | undefined> = {

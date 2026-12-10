@@ -1,4 +1,4 @@
-import type { ActionChoice, Availability } from "@/game/actions";
+import type { Availability, OptionChoice } from "@/game/actions";
 import type { HeroAction } from "@/game/heroes";
 import type { StatusId, TileStatusId } from "@/game/statuses";
 import { isHero, type Unit } from "@/game/puzzle";
@@ -10,7 +10,7 @@ import styles from "./TilePanel.module.css";
 
 export type { Detail };
 
-export type ChoiceOption = { id: ActionChoice; name: string };
+export type ChoiceOption = { id: OptionChoice; name: string };
 
 export type Choice = { prompt: string; options: ChoiceOption[]; onPick: (option: ChoiceOption) => void };
 
@@ -144,18 +144,25 @@ function ChoicePrompt({ choice }: { choice: Choice }) {
   return (
     <div className={styles.choice}>
       <p className={styles.hint}>{choice.prompt}</p>
-      <div className={styles.chips}>
-        {choice.options.map((option) => (
-          <button key={option.id} type="button" className={styles.choiceOption} onClick={() => choice.onPick(option)}>
-            {isTokenType(option.id) ? (
-              <TokenGlyph type={option.id} className={styles.actionIcon} />
-            ) : (
-              <ActionIcon actionId={option.id} />
-            )}
-            <span>{option.name}</span>
-          </button>
-        ))}
-      </div>
+      {choice.options.length > 0 && (
+        <div className={styles.chips}>
+          {choice.options.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              className={styles.choiceOption}
+              onClick={() => choice.onPick(option)}
+            >
+              {isTokenType(option.id) ? (
+                <TokenGlyph type={option.id} className={styles.actionIcon} />
+              ) : (
+                <ActionIcon actionId={option.id} />
+              )}
+              <span>{option.name}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

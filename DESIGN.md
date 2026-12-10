@@ -141,8 +141,8 @@ Tempestarius (Storm):
   your tile.
 - **Strong Wind**: cost 1 Storm; choose a visible unit; **Push 1** in a direction you choose.
 - **Electrocute**: cost 1 Storm; choose a visible monster with Ice and Storm (each on it or its tile); it and every
-  monster on a tile connected to its tile through Storm lose all their Swords and Arrows and gain **Electrocuted**
-  status.
+  monster on a tile connected to its tile through Storm lose all the Swords and Arrows they have (on them and their
+  tiles) and gain **Electrocuted** status.
 - **Teleport**: **Teleport** to a free tile connected to your tile through Storm (need not be visible).
 - **Storm Cloud**: cost 1 Storm; choose a visible tile with Darkness on it or on its unit; put 1 Ice and 1 Storm on
   the tile.

@@ -30,3 +30,13 @@ export function recordSteps(run: () => PuzzleState): Step[] {
     recording = outer;
   }
 }
+
+export function unrecorded<Result>(run: () => Result): Result {
+  const outer = recording;
+  recording = undefined;
+  try {
+    return run();
+  } finally {
+    recording = outer;
+  }
+}

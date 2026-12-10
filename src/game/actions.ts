@@ -1,10 +1,13 @@
 import { gainTokens, putTokens } from "./alchemy";
 import {
+  BOARD_COLUMNS,
+  BOARD_ROWS,
   DIAGONAL_DIRECTIONS,
   ROOK_DIRECTIONS,
   adjacentPositions,
   directionTo,
   distanceBetween,
+  pathTo,
   samePosition,
   step,
   straightLineTiles,
@@ -12,7 +15,7 @@ import {
   type Position,
 } from "./board";
 import { attack } from "./combat";
-import { canPay, payCost, tokensYouHave, type Cost } from "./costs";
+import { canPay, payCost, tokensYouHave, type Cost, type Payment } from "./costs";
 import type { ActionId, Hero } from "./heroes";
 import { evade, push, teleport, walkTo } from "./movement";
 import {
@@ -40,17 +43,48 @@ import {
   hasStatus,
   type StatusId,
 } from "./statuses";
-import { checkpoint, recordSteps } from "./steps";
+import { checkpoint, recordSteps, unrecorded } from "./steps";
 import { ELEMENTS, addCount, countOf, isTokenType, type TokenType } from "./tokens";
 
 const ONE_DARKNESS: Cost = { type: "darkness", count: 1 };
 
 const ONE_FIRE: Cost = { type: "fire", count: 1 };
 
-export type ActionChoice = ActionId | TokenType;
+const ONE_STORM: Cost = { type: "storm", count: 1 };
+
+const LONGEST_LINE = Math.max(BOARD_COLUMNS, BOARD_ROWS);
+
+export type OptionChoice = ActionId | TokenType;
+
+export type ActionChoice = OptionChoice | Position;
+
+export function isTileChoice(choice: ActionChoice): choice is Position {
+  return typeof choice === "object";
+}
+
+export function isOptionChoice(choice: ActionChoice): choice is OptionChoice {
+  return !isTileChoice(choice);
+}
+
+export function isTokenChoice(choice: ActionChoice): choice is TokenType {
+  return !isTileChoice(choice) && isTokenType(choice);
+}
+
+export function isRefreshChoice(choice: ActionChoice): choice is ActionId {
+  return !isTileChoice(choice) && !isTokenType(choice);
+}
+
+export function choiceKey(choice: ActionChoice) {
+  return isTileChoice(choice) ? `${choice.column},${choice.row}` : choice;
+}
+
+function sameChoice(first: ActionChoice, second: ActionChoice) {
+  return isTileChoice(first) && isTileChoice(second) ? samePosition(first, second) : first === second;
+}
 
 type ActionRule = {
   cost?: Cost;
+  extraCost?: Cost;
   sightless?: true;
   targets: (state: PuzzleState, hero: Hero) => Position[];
   choices?: (state: PuzzleState, hero: Hero, target: Position) => ActionChoice[];
@@ -184,8 +218,8 @@ function takeElements(state: PuzzleState, heroId: string, position: Position) {
   }, state);
 }
 
-function fireOn(state: PuzzleState, position: Position) {
-  return countOf(tokensOnTile(state, position), "fire") + countOf(unitAt(state, position)?.tokens ?? [], "fire");
+function tokensOn(state: PuzzleState, position: Position, type: TokenType) {
+  return countOf(tokensOnTile(state, position), type) + countOf(unitAt(state, position)?.tokens ?? [], type);
 }
 
 function hasMonsterAround(state: PuzzleState, position: Position) {
@@ -200,6 +234,69 @@ function blastOffLandings(state: PuzzleState, hero: Hero) {
     }
     const path = straightLineTiles(hero.position, reach, (position) => !isFree(state, position), [direction]);
     return path.slice(-1);
+  });
+}
+
+function tileChoice(choice: ActionChoice | undefined, actionName: string): Position {
+  if (!choice || !isTileChoice(choice)) {
+    throw new Error(`${actionName} needs a second tile.`);
+  }
+  return choice;
+}
+
+function linesFrom(state: PuzzleState, origin: Position, directions = ROOK_DIRECTIONS) {
+  return straightLineTiles(origin, LONGEST_LINE, (position) => isWall(state, position), directions);
+}
+
+function circuitEnds(state: PuzzleState, hero: Hero, earthEnd: Position) {
+  const taken = directionTo(hero.position, earthEnd);
+  return linesFrom(
+    state,
+    hero.position,
+    ROOK_DIRECTIONS.filter((direction) => !samePosition(direction, taken)),
+  );
+}
+
+function tilesBetween(from: Position, to: Position) {
+  return pathTo(from, to).slice(0, -1);
+}
+
+function freeTilesAround(state: PuzzleState, position: Position) {
+  return adjacentPositions(position).filter((next) => isFree(state, next));
+}
+
+function isElectrocutable(state: PuzzleState, position: Position) {
+  const monster = monsterAt(state, position);
+  return (
+    monster !== undefined && tokensYouHave(state, monster, "ice") > 0 && tokensYouHave(state, monster, "storm") > 0
+  );
+}
+
+function electrocuteChain(state: PuzzleState, target: Position) {
+  return connectedTiles(state, target, "storm").reduce((current, position) => {
+    const monster = monsterAt(current, position);
+    if (!monster) {
+      return current;
+    }
+    const disarmed = withoutTokensYouHave(withoutTokensYouHave(current, monster.id, "sword"), monster.id, "arrow");
+    return gainStatus(disarmed, monster.id, "electrocuted");
+  }, state);
+}
+
+function overchargeBlast(state: PuzzleState, target: Position) {
+  const { id } = heroAt(state, target);
+  const drained = endStatusesWithoutTokens(withoutTokensYouHave(state, id, "storm"));
+  const blasted = attackMonstersOn(drained, id, surroundingPositions(target), 1);
+  return surroundingPositions(target)
+    .filter((position) => !isWall(state, position))
+    .reduce((current, position) => putTokens(current, position, "storm", 1), blasted);
+}
+
+function overchargeRefreshes(state: PuzzleState, hero: Hero, target: Position): ActionChoice[] {
+  return unrecorded(() => {
+    const { state: paid } = payActionCosts(markUsed(state, hero.id, "overcharge"), hero.id, ACTION_RULES.overcharge);
+    const blasted = overchargeBlast(paid, target);
+    return blasted.monsters.length < paid.monsters.length ? heroAt(paid, target).usedActionIds : [];
   });
 }
 
@@ -247,7 +344,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     choices: (state, _hero, target) => heroAt(state, target).usedActionIds,
     resolve: (state, _heroId, target, _paid, choice) => {
       const { id } = heroAt(state, target);
-      if (!choice || isTokenType(choice)) {
+      if (!choice || !isRefreshChoice(choice)) {
         throw new Error("Haste needs a used action to refresh.");
       }
       return gainStatus(refreshAction(state, id, choice), id, "hasted");
@@ -438,7 +535,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
       ELEMENTS.some((element) => tokensYouHave(state, hero, element) > 0) ? otherUnitsInSight(state, hero, () => true) : [],
     choices: (state, hero) => ELEMENTS.filter((element) => tokensYouHave(state, hero, element) > 0),
     resolve: (state, heroId, target, _paid, choice) => {
-      if (!choice || !isTokenType(choice)) {
+      if (!choice || !isTokenChoice(choice)) {
         throw new Error("Magic Missile needs an Element to pay.");
       }
       const paid = endStatusesWithoutTokens(payCost(state, heroId, { type: choice, count: 1 }).state);
@@ -498,7 +595,8 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
   },
   fanTheFlames: {
     cost: { type: "storm", count: 1 },
-    targets: (state, hero) => visibleTiles(state, hero.position).filter((position) => fireOn(state, position) > 0),
+    targets: (state, hero) =>
+      visibleTiles(state, hero.position).filter((position) => tokensOn(state, position, "fire") > 0),
     resolve: (state, _heroId, target) => {
       const unit = unitAt(state, target);
       const tileDoubled = putTokens(state, target, "fire", countOf(tokensOnTile(state, target), "fire"));
@@ -515,6 +613,72 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     cost: { type: "fire", count: 3 },
     targets: (state, hero) => visibleTiles(state, hero.position).filter((position) => hasMonsterAround(state, position)),
     resolve: (state, heroId, target) => attackMonstersOn(state, heroId, [target, ...adjacentPositions(target)], 1),
+  },
+  tailwind: {
+    cost: ONE_STORM,
+    targets: (state, hero) => visibleHeroes(state, hero, () => true),
+    resolve: (state, _heroId, target, paid) => {
+      const { id } = heroAt(state, target);
+      return gainStatus(gainTokens(state, id, "storm", paid), id, "hasted");
+    },
+  },
+  closedCircuit: {
+    sightless: true,
+    targets: (state, hero) =>
+      linesFrom(state, hero.position).filter(
+        (position) => hasToken(state, position, "earth") && circuitEnds(state, hero, position).length > 0,
+      ),
+    choices: (state, hero, target) => circuitEnds(state, hero, target),
+    resolve: (state, heroId, target, _paid, choice) => {
+      const { position } = getUnit(state, heroId);
+      const otherEnd = tileChoice(choice, "Closed Circuit");
+      return [position, ...tilesBetween(position, target), ...tilesBetween(position, otherEnd)].reduce(
+        (current, tile) => putTokens(current, tile, "storm", 1),
+        state,
+      );
+    },
+  },
+  strongWind: {
+    cost: ONE_STORM,
+    targets: (state, hero) =>
+      visibleTiles(state, hero.position).filter(
+        (position) => unitAt(state, position) && freeTilesAround(state, position).length > 0,
+      ),
+    choices: (state, _hero, target) => freeTilesAround(state, target),
+    resolve: (state, _heroId, target, _paid, choice) => {
+      const destination = tileChoice(choice, "Strong Wind");
+      return push(state, unitIdAt(state, target), directionTo(target, destination), 1).state;
+    },
+  },
+  electrocute: {
+    cost: ONE_STORM,
+    targets: (state, hero) =>
+      visibleTiles(state, hero.position).filter((position) => isElectrocutable(state, position)),
+    resolve: (state, _heroId, target) => electrocuteChain(state, target),
+  },
+  teleport: {
+    sightless: true,
+    targets: (state, hero) =>
+      connectedTiles(state, hero.position, "storm").filter((position) => isFree(state, position)),
+    resolve: (state, heroId, target) => teleport(state, heroId, target),
+  },
+  stormCloud: {
+    cost: ONE_STORM,
+    targets: (state, hero) =>
+      visibleTiles(state, hero.position).filter((position) => tokensOn(state, position, "darkness") > 0),
+    resolve: (state, _heroId, target) => putTokens(putTokens(state, target, "ice", 1), target, "storm", 1),
+  },
+  overcharge: {
+    cost: ONE_STORM,
+    extraCost: ONE_FIRE,
+    targets: (state, hero) => visibleHeroes(state, hero, (target) => tokensYouHave(state, target, "storm") >= 3),
+    choices: overchargeRefreshes,
+    resolve: (state, _heroId, target, _paid, choice) => {
+      const { id } = heroAt(state, target);
+      const blasted = overchargeBlast(state, target);
+      const killed = blasted.monsters.length < state.monsters.length;
+      return killed && choice && isRefreshChoice(choice) ? refreshAction(blasted, id, choice) : blasted;
+    },
   },
 };
 
@@ -541,20 +705,21 @@ export function actionChoices(
   actionId: ActionId,
   target: Position,
 ): ActionChoice[] | undefined {
-  return ACTION_RULES[actionId].choices?.(state, getHero(state, heroId), target);
+  const choices = ACTION_RULES[actionId].choices?.(state, getHero(state, heroId), target);
+  return choices && choices.length > 0 ? choices : undefined;
 }
 
 export type Availability = "ready" | "failed" | "used" | "cannotPay" | "noTarget";
 
 export function actionAvailability(state: PuzzleState, hero: Hero, actionId: ActionId): Availability {
-  const { cost } = ACTION_RULES[actionId];
+  const { cost, extraCost } = ACTION_RULES[actionId];
   if (state.failure) {
     return "failed";
   }
   if (hero.usedActionIds.includes(actionId)) {
     return "used";
   }
-  if (cost && !canPay(state, hero, cost)) {
+  if ((cost && !canPay(state, hero, cost)) || (extraCost && !canPay(state, hero, extraCost))) {
     return "cannotPay";
   }
   return actionTargets(state, hero, actionId).length > 0 ? "ready" : "noTarget";
@@ -562,6 +727,12 @@ export function actionAvailability(state: PuzzleState, hero: Hero, actionId: Act
 
 export function isActionAvailable(state: PuzzleState, hero: Hero, actionId: ActionId) {
   return actionAvailability(state, hero, actionId) === "ready";
+}
+
+function payActionCosts(state: PuzzleState, heroId: string, { cost, extraCost }: ActionRule): Payment {
+  const { state: paidState, paid } = cost ? payCost(state, heroId, cost) : { state, paid: 0 };
+  const fullyPaid = extraCost ? payCost(paidState, heroId, extraCost).state : paidState;
+  return { state: endStatusesWithoutTokens(fullyPaid), paid };
 }
 
 function markUsed(state: PuzzleState, heroId: string, actionId: ActionId): PuzzleState {
@@ -582,7 +753,7 @@ export function performAction(
 ) {
   const performed = tryPerformAction(state, heroId, actionId, target, choice);
   if (!performed) {
-    throw new Error(`"${heroId}" cannot use ${actionId} on ${target.column},${target.row}${choice ? ` (${choice})` : ""}.`);
+    throw new Error(`"${heroId}" cannot use ${actionId} on ${target.column},${target.row}${choice ? ` (${choiceKey(choice)})` : ""}.`);
   }
   return performed;
 }
@@ -603,14 +774,13 @@ export function tryPerformAction(
     return undefined;
   }
   const choices = actionChoices(state, heroId, actionId, target);
-  if (choices && (!choice || !choices.includes(choice))) {
+  if (choices && (!choice || !choices.some((option) => sameChoice(option, choice)))) {
     return undefined;
   }
-  const { cost, resolve } = ACTION_RULES[actionId];
-  const used = markUsed(state, heroId, actionId);
-  const { state: paidState, paid } = cost ? payCost(used, heroId, cost) : { state: used, paid: 0 };
-  const settled = endStatusesWithoutTokens(paidState);
-  const resolved = resolve(cost ? checkpoint(settled, { kind: "pay" }) : settled, heroId, target, paid, choice);
+  const rule = ACTION_RULES[actionId];
+  const { state: settled, paid } = payActionCosts(markUsed(state, heroId, actionId), heroId, rule);
+  const paidState = rule.cost ? checkpoint(settled, { kind: "pay" }) : settled;
+  const resolved = rule.resolve(paidState, heroId, target, paid, choice);
   return endStatusesWithoutTokens(evade(endStatusesWithoutTokens(resolved), heroId));
 }
 

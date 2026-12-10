@@ -7,10 +7,12 @@ description: Check a UI change of the daily puzzle in a real browser - start the
 
 ## Run
 
-1. Start `npm run dev` with `run_in_background`; keep its task ID.
-2. Wait until it answers: `for i in $(seq 60); do curl -s -o /dev/null localhost:3000 && break; sleep 1; done`
+The user's own `npm run dev` on port 3000 stays untouched; this skill runs a separate sandbox server on port 3100.
+
+1. Start `npm run dev:sandbox` with `run_in_background`; keep its task ID.
+2. Wait until it answers: `for i in $(seq 60); do curl -s -o /dev/null localhost:3100 && break; sleep 1; done`
 3. Take screenshots into the scratchpad directory, chaining several in one command:
-   `npm run screenshot -- --out <scratchpad>/<name>.png [--device "iPhone 13"] [--click <selector>]... [--element <selector>] [--scale 2]`
+   `npm run screenshot -- --url http://localhost:3100 --out <scratchpad>/<name>.png [--device "iPhone 13"] [--click <selector>]... [--element <selector>] [--scale 2]`
    - Apply any browser-library workaround from the user's instructions (e.g. `LD_LIBRARY_PATH`) to the same command.
    - Default device is Galaxy S10 (the user's phone; custom preset in the script).
    - Use `--element` + `--scale 2` or `3` to inspect small details (icons, outlines).
@@ -19,14 +21,14 @@ description: Check a UI change of the daily puzzle in a real browser - start the
      ```bash
      export LD_LIBRARY_PATH=$PWD/.playwright-libs/lib PLAYWRIGHT_BROWSERS_PATH=$PWD/.playwright-libs/browsers
      T() { echo "rect[data-column=\"$1\"][data-row=\"$2\"]"; }
-     set -- --scenario priest --click "$(T 2 3)" --click 'button:has-text("Haste")'
+     set -- --url http://localhost:3100 --scenario priest --click "$(T 2 3)" --click 'button:has-text("Haste")'
      npm run screenshot -- "$@" --out <scratchpad>/a.png
      npm run screenshot -- "$@" --click "$(T 2 1)" --out <scratchpad>/b.png
      ```
      Share click prefixes with `set --` and `"$@"`, never via a string variable: selectors with spaces (`input[aria-label="Pray action"]`) get split.
    - Tokens and statuses fade in after an action; for the settled look shoot `--frames 2 --interval 1500` and read the last frame.
 4. Read every image and compare against the intent; fix and re-shoot as needed.
-5. Stop the dev server with `TaskStop` when done.
+5. Stop the sandbox server with `TaskStop` when done.
 
 ## Animations
 
@@ -66,4 +68,4 @@ Never edit `tokenTestPuzzle.ts` to set up a shot.
 - A page that reloads endlessly (`networkidle` timeout, "[HMR] connected" over and over) after renaming route files or
   changing `pageExtensions`: stop the server, `rm -rf .next/dev`, start it again.
 - Turbopack caches loader output: after changing loader options (e.g. SVGR), restart the dev server before trusting a screenshot.
-- When something looks wrong, inspect the served markup with `curl -s localhost:3000 | grep -o '<pattern>'` before guessing.
+- When something looks wrong, inspect the served markup with `curl -s localhost:3100 | grep -o '<pattern>'` before guessing.

@@ -4,6 +4,7 @@ import {
   dummyPriest,
   dummyPyromancer,
   dummyRogue,
+  dummyTempestarius,
   type ActionId,
   type Hero,
   type HeroClass,
@@ -42,6 +43,10 @@ export function aRogue(position: Position, owned: TokenCounts = {}, statuses: St
 
 export function aPyromancer(position: Position, owned: TokenCounts = {}, statuses: StatusId[] = []): Hero {
   return { ...dummyPyromancer, position, tokens: tokens(owned), usedActionIds: [], statuses };
+}
+
+export function aTempestarius(position: Position, owned: TokenCounts = {}, statuses: StatusId[] = []): Hero {
+  return { ...dummyTempestarius, position, tokens: tokens(owned), usedActionIds: [], statuses };
 }
 
 export function anAlly(id: string, position: Position, owned: TokenCounts = {}, statuses: StatusId[] = []): Hero {

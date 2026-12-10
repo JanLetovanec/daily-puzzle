@@ -10,7 +10,7 @@ export type Tool = { kind: "select" } | { kind: "erase" } | { kind: "place"; pie
 
 type PaletteEntry = { label: string; detail: string; tool: Tool; icon?: ReactNode };
 
-const HERO_CLASSES: HeroClass[] = ["Fighter", "Priest", "Rogue", "Pyromancer"];
+const HERO_CLASSES: HeroClass[] = ["Fighter", "Priest", "Rogue", "Pyromancer", "Tempestarius"];
 
 const MONSTER_KINDS = Object.keys(MONSTER_TEMPLATES) as MonsterKind[];
 

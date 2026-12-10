@@ -42,11 +42,18 @@ export type ActionId =
   | "steam"
   | "fanTheFlames"
   | "blastOff"
-  | "fireball";
+  | "fireball"
+  | "tailwind"
+  | "closedCircuit"
+  | "strongWind"
+  | "electrocute"
+  | "teleport"
+  | "stormCloud"
+  | "overcharge";
 
 export type HeroAction = { id: ActionId; name: string; cost?: RuleText; target: RuleText; effect: RuleText };
 
-export type HeroClass = "Fighter" | "Priest" | "Rogue" | "Pyromancer";
+export type HeroClass = "Fighter" | "Priest" | "Rogue" | "Pyromancer" | "Tempestarius";
 
 export type Hero = {
   id: string;
@@ -274,31 +281,35 @@ export const dummyRogue: Hero = {
   statuses: [],
 };
 
+const ELEMENTALIST_ACTIONS: HeroAction[] = [
+  {
+    id: "elementalWalk",
+    name: "Elemental Walk",
+    target: "A free reachable tile up to 2 tiles away.",
+    effect: "[[move]] to it; take the [[element|Elements]] from each tile you enter.",
+  },
+  {
+    id: "absorb",
+    name: "Absorb",
+    target: "Self, with an [[element|Element]] on a [[visible]] tile.",
+    effect: "Take all [[element|Elements]] from every [[visible]] tile.",
+  },
+  {
+    id: "magicMissile",
+    name: "Magic Missile",
+    cost: "1 [[element|Element]] of your choice.",
+    target: "Another [[visible]] unit.",
+    effect: "It **gains** the [[element|Element]] paid.",
+  },
+];
+
 export const dummyPyromancer: Hero = {
   id: "pyromancer",
   name: "Pyromancer",
   heroClass: "Pyromancer",
   position: { column: 4, row: 3 },
   actions: [
-    {
-      id: "elementalWalk",
-      name: "Elemental Walk",
-      target: "A free reachable tile up to 2 tiles away.",
-      effect: "[[move]] to it; take the [[element|Elements]] from each tile you enter.",
-    },
-    {
-      id: "absorb",
-      name: "Absorb",
-      target: "Self, with an [[element|Element]] on a [[visible]] tile.",
-      effect: "Take all [[element|Elements]] from every [[visible]] tile.",
-    },
-    {
-      id: "magicMissile",
-      name: "Magic Missile",
-      cost: "1 [[element|Element]] of your choice.",
-      target: "Another [[visible]] unit.",
-      effect: "It **gains** the [[element|Element]] paid.",
-    },
+    ...ELEMENTALIST_ACTIONS,
     {
       id: "kindle",
       name: "Kindle",
@@ -361,9 +372,76 @@ export const dummyPyromancer: Hero = {
   statuses: [],
 };
 
+export const dummyTempestarius: Hero = {
+  id: "tempestarius",
+  name: "Tempestarius",
+  heroClass: "Tempestarius",
+  position: { column: 0, row: 3 },
+  actions: [
+    ...ELEMENTALIST_ACTIONS,
+    {
+      id: "tailwind",
+      name: "Tailwind",
+      cost: "1 {storm}.",
+      target: "A [[visible]] hero (yourself included).",
+      effect: "They **gain** the {storm} paid and [[hasted]] status.",
+    },
+    {
+      id: "closedCircuit",
+      name: "Closed Circuit",
+      target:
+        "A tile with {earth} in a straight line from you, then another tile in a straight line in a different direction " +
+        "(neither needs to be visible; walls stop the lines, units don't).",
+      effect: "**Put** 1 {storm} on your tile and on each tile between you and the two targets (not on the targets).",
+    },
+    {
+      id: "strongWind",
+      name: "Strong Wind",
+      cost: "1 {storm}.",
+      target: "A [[visible]] unit, then a free tile next to it.",
+      effect: "[[push|Push 1]] it onto that tile.",
+    },
+    {
+      id: "electrocute",
+      name: "Electrocute",
+      cost: "1 {storm}.",
+      target: "A [[visible]] monster with {ice} and {storm}.",
+      effect:
+        "It and each monster on a tile connected to it through {storm} lose all {sword} and {arrow} they have and " +
+        "**gain** [[electrocuted]] status.",
+    },
+    {
+      id: "teleport",
+      name: "Teleport",
+      target: "A free tile connected to your tile through {storm} (need not be visible).",
+      effect: "[[teleport]] to it.",
+    },
+    {
+      id: "stormCloud",
+      name: "Storm Cloud",
+      cost: "1 {storm}.",
+      target: "A [[visible]] tile where it or the unit on it has {darkness}.",
+      effect: "**Put** 1 {ice} and 1 {storm} on the tile.",
+    },
+    {
+      id: "overcharge",
+      name: "Overcharge",
+      cost: "1 {storm} and 1 {fire}.",
+      target: "A [[visible]] hero (yourself included) with at least 3 {storm}.",
+      effect:
+        "Remove all {storm} they have; they [[damage|Damage]] each monster on the 8 surrounding tiles for 1; " +
+        "**put** 1 {storm} on each of those tiles. If a monster dies, pick 1 of their used actions to refresh.",
+    },
+  ],
+  usedActionIds: [],
+  tokens: [],
+  statuses: [],
+};
+
 export const HERO_TEMPLATES: Record<HeroClass, Hero> = {
   Fighter: dummyFighter,
   Priest: dummyPriest,
   Rogue: dummyRogue,
   Pyromancer: dummyPyromancer,
+  Tempestarius: dummyTempestarius,
 };

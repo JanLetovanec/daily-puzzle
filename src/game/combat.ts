@@ -34,7 +34,18 @@ function isNextTo(position: Position) {
     adjacentPositions(position).some((neighbour) => samePosition(neighbour, unit.position));
 }
 
-function damageMonsters(state: PuzzleState, hits: Hit[]): { state: PuzzleState; died: Monster[] } {
+function withSharedShocks(monsters: Monster[], hits: Hit[]): Hit[] {
+  const electrocuted = monsters.filter((monster) => hasStatus(monster, "electrocuted"));
+  const shocks = hits.flatMap(({ monsterId, amount }) =>
+    electrocuted.some(({ id }) => id === monsterId)
+      ? electrocuted.filter(({ id }) => id !== monsterId).map(({ id }) => ({ monsterId: id, amount }))
+      : [],
+  );
+  return [...hits, ...shocks];
+}
+
+function damageMonsters(state: PuzzleState, directHits: Hit[]): { state: PuzzleState; died: Monster[] } {
+  const hits = withSharedShocks(state.monsters, directHits);
   const damageTo = (monster: Monster) =>
     hits.filter((hit) => hit.monsterId === monster.id).reduce((total, hit) => total + hit.amount, 0);
   const hit = state.monsters.map((monster) => ({ ...monster, hp: monster.hp - damageTo(monster) }));
@@ -151,11 +162,12 @@ export function attack(state: PuzzleState, attackerId: string, targetIds: string
   });
   const { state: damaged, died } = damageMonsters(struck, hits);
   const paid = holy ? endStatusesWithoutTokens(payCost(damaged, attackerId, ALL_RADIANCE).state) : damaged;
-  return targets.reduce(
-    (current, monster) =>
-      died.includes(monster) ? fireBurst(current, monster) : retaliate(current, monster.id, attackerId),
-    targets.length > 0 ? checkpoint(paid, { kind: "attack" }) : paid,
-  );
+  return struck.monsters.reduce((current, monster) => {
+    if (died.includes(monster)) {
+      return fireBurst(current, monster);
+    }
+    return targets.includes(monster) ? retaliate(current, monster.id, attackerId) : current;
+  }, targets.length > 0 ? checkpoint(paid, { kind: "attack" }) : paid);
 }
 
 function coveredByBlockingArea(state: PuzzleState, heroId: string) {

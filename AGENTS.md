@@ -12,8 +12,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 After UI changes, check them in a real browser instead of guessing:
 
-1. Start `npm run dev` (in the background).
-2. Run `npm run screenshot -- --out <path> [--click <selector>]... [--device "iPhone 13"] [--element <selector>] [--scale 2]`.
+1. Start `npm run dev:sandbox` in the background (port 3100, own build folder, so a local `npm run dev` keeps running).
+2. Run `npm run screenshot -- --url http://localhost:3100 --out <path> [--click <selector>]... [--device "iPhone 13"] [--element <selector>] [--scale 2]`.
    - Captures the visible viewport by default (`--full-page` for the whole page); default device is Galaxy S10 (custom preset in the script).
    - Board tiles are clickable via `rect[data-column="2"][data-row="3"]`; buttons via `button:has-text("Move")`.
 3. Read the image.

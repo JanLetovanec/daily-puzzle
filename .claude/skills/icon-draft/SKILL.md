@@ -29,8 +29,8 @@ Read the neighbouring icons in `src/assets/<actions|tokens|units>/` first and ma
    ```
    `kind` is `action` | `unit` | `status` | `token` and sets the real-size preview (unit on a tile with the `.hero`
    style, status on the dark board badge). `compare` lists existing neighbours, relative to `src/assets/`.
-2. **Self-check**: start the dev server (visual-check skill) and keep it running until the review comes back.
-   Shoot `--url http://localhost:3000/icon-drafts/ --full-page --scale 1` and read it.
+2. **Self-check**: start the sandbox dev server (visual-check skill), shoot
+   `--url http://localhost:3100/icon-drafts/ --full-page --scale 1` and read it; stop it before presenting.
 3. **Fix obvious failures** before showing anything: reads as something else (e.g. a curled horn looked like a snail,
    an ice block like a laptop, a mountain under a cloud like a volcano, dashed lines like a chain), low contrast
    against its background (dark icons vanish on the status badge), clipped at the viewBox edge, visibly smaller than
@@ -47,7 +47,7 @@ Read the neighbouring icons in `src/assets/<actions|tokens|units>/` first and ma
 7. Run `tsc --noEmit` and `eslint src`. Verify with a review round of the installed icons: one group per kind with
    the installed files and their neighbours in `compare` and no variants; the action bar scrolls off a phone screen,
    so it is a poor check. Show the hero on the board with the visual-check skill.
-   Then restart the dev server (stop and start it, so it serves the installed icons fresh) and leave it running for the user.
+   Then tell the user to refresh the page (their own dev server keeps running; see CLAUDE.local.md).
 
 ## Tweaks
 

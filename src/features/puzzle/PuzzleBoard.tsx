@@ -5,10 +5,14 @@ import {
   actionAvailability,
   actionChoices,
   actionTargets,
+  isOptionChoice,
+  isTileChoice,
+  isTokenChoice,
   performActionSteps,
   slaysAlly,
   type ActionChoice,
   type Availability,
+  type OptionChoice,
 } from "@/game/actions";
 import { samePosition, type Position } from "@/game/board";
 import type { ActionId, HeroAction } from "@/game/heroes";
@@ -37,12 +41,15 @@ function failureText(state: PuzzleState, failure: Failure) {
 }
 
 function choicePrompt(action: HeroAction, choices: ActionChoice[], target: Unit | undefined) {
-  return choices.every(isTokenType)
+  if (choices.some(isTileChoice)) {
+    return `${action.name}: tap a highlighted tile.`;
+  }
+  return choices.every(isTokenChoice)
     ? `${action.name}: pick the token to pay.`
     : `${action.name}: pick one of ${target?.name ?? "their"}'s used actions.`;
 }
 
-function choiceOption(choice: ActionChoice, target: Unit | undefined): ChoiceOption {
+function choiceOption(choice: OptionChoice, target: Unit | undefined): ChoiceOption {
   if (isTokenType(choice)) {
     return { id: choice, name: TOKEN_INFO[choice].name };
   }
@@ -84,6 +91,7 @@ export function PuzzleBoard({ startingPuzzle, children }: { startingPuzzle: Puzz
     pendingTarget &&
     actionChoices(state, selectedHero.id, selectedAction.id, pendingTarget);
   const pendingUnit = pendingTarget && unitAt(state, pendingTarget);
+  const pendingTiles = pendingChoices ? pendingChoices.filter(isTileChoice) : [];
 
   const commit = (next: PuzzleState) => setHistory([...history, next]);
 
@@ -99,7 +107,7 @@ export function PuzzleBoard({ startingPuzzle, children }: { startingPuzzle: Puzz
     selectedHero && selectedAction && pendingTarget && pendingChoices
       ? {
           prompt: choicePrompt(selectedAction, pendingChoices, pendingUnit),
-          options: pendingChoices.map((option) => choiceOption(option, pendingUnit)),
+          options: pendingChoices.filter(isOptionChoice).map((option) => choiceOption(option, pendingUnit)),
           onPick: (option) => perform(selectedHero.id, selectedAction.id, pendingTarget, option.id),
         }
       : undefined;
@@ -111,6 +119,10 @@ export function PuzzleBoard({ startingPuzzle, children }: { startingPuzzle: Puzz
     }
     if (isWall(state, position)) {
       setSelection(undefined);
+      return;
+    }
+    if (selectedHero && selectedAction && pendingTarget && pendingTiles.some((tile) => samePosition(tile, position))) {
+      perform(selectedHero.id, selectedAction.id, pendingTarget, position);
       return;
     }
     if (selection && selectedHero && selectedAction && targets.some((target) => samePosition(target, position))) {
@@ -178,7 +190,7 @@ export function PuzzleBoard({ startingPuzzle, children }: { startingPuzzle: Puzz
           state={shown}
           selectedTile={selection?.tile}
           selectedUnitId={selectedHero?.id}
-          targets={pendingTarget ? [pendingTarget] : targets}
+          targets={pendingTarget ? (pendingTiles.length > 0 ? pendingTiles : [pendingTarget]) : targets}
           fatalTargets={fatalTargets}
           cause={cause}
           onTileClick={handleTileClick}
