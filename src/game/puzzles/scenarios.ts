@@ -18,6 +18,22 @@ const SCENARIOS: Record<string, PuzzleState> = {
     heroes: [aFighter(at(2, 3), { earth: 1, sword: 1, storm: 1 })],
     monsters: [aMonster("ogre", at(2, 4), 3), aMonster("rat", at(2, 5), 1)],
   }),
+  elementalists: aPuzzle({
+    heroes: [aTempestarius(at(1, 5), { storm: 8, fire: 2 }), aPyromancer(at(3, 5), { fire: 8, storm: 4 })],
+    monsters: [
+      { ...aMonster("goblin", at(1, 2), 3, { ice: 1, storm: 1, arrow: 1 }, ["overwatch"]), name: "Goblin" },
+      { ...aMonster("imp", at(2, 2), 1, { fire: 1 }, ["fireBurst"]), name: "Imp" },
+      { ...aMonster("ogre", at(3, 1), 9, { fire: 4, radiance: 2 }), name: "Ogre" },
+    ],
+    tiles: [
+      aTile(at(1, 0), { earth: 1 }),
+      aTile(at(1, 4), { storm: 1 }),
+      aTile(at(2, 2), { storm: 1 }),
+      aTile(at(3, 3), { fire: 1 }),
+      aTile(at(0, 5), { darkness: 1 }),
+      aTile(at(4, 5), { ice: 1 }),
+    ],
+  }),
   fog: aPuzzle({
     heroes: [aRogue(at(2, 4), { darkness: 1 })],
     monsters: [
