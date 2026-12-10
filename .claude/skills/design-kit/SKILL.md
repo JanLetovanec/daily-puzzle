@@ -51,6 +51,20 @@ asserting each replaced anchor occurs once.
 - Rule changes go in their section (Heroes, Actions, Vocabulary, Statuses); remove answered Open Questions,
   add new deferred ones.
 
+## Test board
+
+Once the class is coded, build a dev scenario in `src/game/puzzles/scenarios.ts` (test factory) where every one of its
+actions, and those of any partner class the kit leans on, is ready from the first move:
+
+- Generous token reserves; spend-all costs (e.g. Blast Off) get noted as "use last".
+- A target for each action within sight (units and walls cut lines), and opposites kept apart (a hero's Storm on an
+  Earth tile cancels).
+- Verify with a scratchpad script printing `actionAvailability` for each hero's actions, run via
+  `NODE_ENV=development node --import ./scripts/typescript-hooks.mjs <script>.mts` (absolute imports need `.ts`);
+  adjust the board until all are `ready`.
+- Shoot it with the visual-check skill, then give the user the `?scenario=<name>` link and a table of what each piece
+  is for, plus any traps (e.g. a Fire Burst next to a hero). It need not be solvable.
+
 ## Reply style
 
 Servo-skull flavour, brief. Lead with what was recorded, then issues as short bullets, then numbered questions.
