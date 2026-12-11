@@ -14,7 +14,7 @@ import {
   surroundingPositions,
   type Position,
 } from "./board";
-import { attack } from "./combat";
+import { attack, overwatch, startWatching, stopWatching } from "./combat";
 import { canPay, payCost, tokensYouHave, type Cost, type Payment } from "./costs";
 import type { ActionId, Hero } from "./heroes";
 import { evade, push, teleport, walkTo } from "./movement";
@@ -778,10 +778,10 @@ export function tryPerformAction(
     return undefined;
   }
   const rule = ACTION_RULES[actionId];
-  const { state: settled, paid } = payActionCosts(markUsed(state, heroId, actionId), heroId, rule);
+  const { state: settled, paid } = payActionCosts(startWatching(markUsed(state, heroId, actionId)), heroId, rule);
   const paidState = rule.cost ? checkpoint(settled, { kind: "pay" }) : settled;
-  const resolved = rule.resolve(paidState, heroId, target, paid, choice);
-  return endStatusesWithoutTokens(evade(endStatusesWithoutTokens(resolved), heroId));
+  const resolved = overwatch(endStatusesWithoutTokens(rule.resolve(paidState, heroId, target, paid, choice)));
+  return stopWatching(overwatch(endStatusesWithoutTokens(evade(resolved, heroId))));
 }
 
 export function performActionSteps(

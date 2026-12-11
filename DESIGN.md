@@ -346,8 +346,10 @@ Combos:
 
 #### Goblin: Overwatch (2 HP)
 
-**Effect:** When a hero enters a tile visible to you and then has Radiance (on itself or its tile), **Cost** 1 Arrow;
-**Damage** that hero for 1.  
+**Effect:** When a hero becomes spotted by you, or enters a tile while spotted, **Cost** 1 Arrow; **Damage** that
+hero for 1. Spotted: visible to you and has Radiance (on itself or its tile). So besides walking into view, a unit
+stepping out of the line (or dying), Fog lifting, or a hero gaining Radiance in view all fire it; a hero already
+spotted before the action is not shot again unless it enters a tile.  
 **Ends:** When you have no Arrows.
 
 #### Imp: Fire Burst (1 HP)

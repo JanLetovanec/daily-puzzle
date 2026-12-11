@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { actionAvailability, performAction } from "./actions";
 import { attack } from "./combat";
 import { findUnit, getHero, getUnit } from "./puzzle";
-import { aFighter, aMonster, aPuzzle, aTile, anAlly, at, statusesOf, unitCounts } from "./testing/testFactory";
+import { aFighter, aMonster, aPriest, aPuzzle, aTile, anAlly, at, statusesOf, unitCounts } from "./testing/testFactory";
 
 describe("Retaliate", () => {
   it("pays 1 Sword to strike back at an adjacent attacker it survives", () => {
@@ -138,6 +138,48 @@ describe("Overwatch", () => {
 
     // Assert
     expect(next.failure).toBeUndefined();
+  });
+
+  it("shoots a hero left in view when the unit blocking its sight steps away", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aFighter(at(2, 2)), anAlly("ally", at(2, 4), { radiance: 1 })],
+      monsters: [aMonster("goblin", at(2, 0), 2, { arrow: 1 }, ["overwatch"])],
+    });
+
+    // Act
+    const next = performAction(state, "fighter", "move", at(1, 2));
+
+    // Assert
+    expect(next.failure).toEqual({ heroId: "ally", monsterName: "Monster", gimmick: "overwatch" });
+  });
+
+  it("does not shoot a hero it already had in view before the action", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aFighter(at(1, 3)), anAlly("ally", at(2, 4), { radiance: 1 })],
+      monsters: [aMonster("goblin", at(2, 0), 2, { arrow: 1 }, ["overwatch"])],
+    });
+
+    // Act
+    const next = performAction(state, "fighter", "move", at(0, 3));
+
+    // Assert
+    expect(next.failure).toBeUndefined();
+  });
+
+  it("shoots a hero in view the moment it gains Radiance", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aFighter(at(2, 3)), aPriest(at(2, 4))],
+      monsters: [aMonster("goblin", at(2, 0), 2, { arrow: 1 }, ["overwatch"])],
+    });
+
+    // Act
+    const next = performAction(state, "priest", "bless", at(2, 3));
+
+    // Assert
+    expect(next.failure).toMatchObject({ heroId: "fighter", gimmick: "overwatch" });
   });
 });
 

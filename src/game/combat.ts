@@ -1,5 +1,6 @@
 import { adjacentPositions, samePosition, type Position } from "./board";
 import { canPay, payCost, tokensYouHave, type Cost } from "./costs";
+import type { Hero } from "./heroes";
 import type { Monster } from "./monsters";
 import {
   getHero,
@@ -124,17 +125,48 @@ function retaliate(state: PuzzleState, monsterId: string, attackerId: string): P
     : state;
 }
 
-export function overwatch(state: PuzzleState, heroId: string): PuzzleState {
-  const hero = getHero(state, heroId);
-  if (tokensYouHave(state, hero, "radiance") === 0) {
-    return state;
-  }
-  return state.monsters.reduce((current, { id }) => {
-    const goblin = currentMonster(current, id);
-    return goblin && hasStatus(goblin, "overwatch") && sees(current, goblin, hero.position)
-      ? strike(current, goblin, heroId, "overwatch")
-      : current;
-  }, state);
+type Sighting = { goblinId: string; heroId: string };
+
+const sightingKey = ({ goblinId, heroId }: Sighting) => `${goblinId}>${heroId}`;
+
+function spots(state: PuzzleState, goblin: Monster, hero: Hero) {
+  return (
+    hasStatus(goblin, "overwatch") &&
+    tokensYouHave(state, hero, "radiance") > 0 &&
+    sees(state, goblin, hero.position)
+  );
+}
+
+function sightingsOf(state: PuzzleState): Sighting[] {
+  return state.monsters.flatMap((goblin) =>
+    state.heroes.filter((hero) => spots(state, goblin, hero)).map((hero) => ({ goblinId: goblin.id, heroId: hero.id })),
+  );
+}
+
+export function startWatching(state: PuzzleState): PuzzleState {
+  return { ...state, sightings: sightingsOf(state).map(sightingKey) };
+}
+
+export function stopWatching(state: PuzzleState): PuzzleState {
+  const watched = { ...state };
+  delete watched.sightings;
+  return watched;
+}
+
+// Outside an action nobody recorded who was already spotted, so only the entering hero counts as newly spotted.
+export function overwatch(state: PuzzleState, enteredHeroId?: string): PuzzleState {
+  const known = state.sightings;
+  const isNew = (sighting: Sighting) =>
+    sighting.heroId === enteredHeroId || (known !== undefined && !known.includes(sightingKey(sighting)));
+  const shot = sightingsOf(state)
+    .filter(isNew)
+    .reduce((current, { goblinId, heroId }) => {
+      const goblin = currentMonster(current, goblinId);
+      return goblin && spots(current, goblin, getHero(current, heroId))
+        ? strike(current, goblin, heroId, "overwatch")
+        : current;
+    }, state);
+  return known === undefined ? shot : startWatching(shot);
 }
 
 function strikeAlly(state: PuzzleState, attackerId: string, allyId: string): PuzzleState {

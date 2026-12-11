@@ -17,6 +17,7 @@ export type PuzzleState = {
   walls: Position[];
   tileStatuses: TileStatus[];
   failure?: Failure;
+  sightings?: string[];
 };
 
 export type Unit = Hero | Monster;

@@ -25,7 +25,7 @@ const NOTHING_MORE: AfterEntering = (state) => state;
 function enterTile(state: PuzzleState, unitId: string, position: Position, cause: StepCause): PuzzleState {
   const moved = loseStatus(updateUnit(state, unitId, () => ({ position })), unitId, "blockingArea");
   const entered = checkpoint(endStatusesWithoutTokens(mixWithTile(moved, unitId)), cause);
-  return isHero(getUnit(entered, unitId)) ? overwatch(entered, unitId) : hallowedStrike(entered, position);
+  return isHero(getUnit(entered, unitId)) ? overwatch(entered, unitId) : overwatch(hallowedStrike(entered, position));
 }
 
 function hallowedStrike(state: PuzzleState, position: Position): PuzzleState {

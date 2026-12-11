@@ -44,7 +44,7 @@ describe("fillLevel", () => {
     const steps = parseSequence("Priest pray, Priest move northwest, Fighter charge north");
 
     // Act
-    const result = fillLevel(steps, { ...options, minSteps: 2 });
+    const result = fillLevel(steps, { ...options, seed: 3, minSteps: 2 });
 
     // Assert
     expect(result.steps).toEqual(parseSequence("Priest move northwest, Fighter charge north"));

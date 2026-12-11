@@ -70,8 +70,9 @@ export const TERMS: Record<TermId, Term> = {
   overwatch: {
     name: "Overwatch",
     effect:
-      "When a hero enters a tile [[visible|visible]] to you and then has {radiance} (on itself or its tile), " +
-      "**Cost** 1 {arrow}; [[damage|Damage]] that hero for 1.",
+      "When a hero becomes spotted by you, or enters a tile while spotted, **Cost** 1 {arrow}; " +
+      "[[damage|Damage]] that hero for 1. Spotted: [[visible|visible]] to you and has {radiance} (on itself or its tile), " +
+      "so a unit stepping out of the way, lifting Fog or lighting a hero in view also counts.",
     ends: "When you have no {arrow}.",
   },
   fireBurst: {
