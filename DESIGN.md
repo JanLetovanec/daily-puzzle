@@ -59,7 +59,7 @@
 ### Classes
 
 - **Elementalists**: magic; little damage; places tokens; token-based non-damage effects (freeze, burn-down, reveal).
-  One class per Element (Pyromancer: Fire; Tempestarius: Storm); all share the General Elementalist actions.
+  One class per Element (Pyromancer: Fire; Tempestarius: Storm; Cryophant: Ice); all share the General Elementalist actions.
 - **Rogue**: sneaking, Darkness; high mobility; high damage with the right setup.
 - **Ranger**: ranged damage; grants Radiance to tiles.
 - **Fighter**: melee; defensive actions; distinct actions per weapon; pushes.
@@ -153,6 +153,20 @@ Tempestarius (Storm):
   - The damage is the target hero's attack: their Holy or Flaming Blade applies, and Retaliate strikes them.
   - Shares Sweep's footprint and damage; kept for now.
   - The Storm ring can have gaps (walls, cancelled Earth), and Teleport needs your own tile connected to it.
+
+Cryophant (Ice):
+
+- General Elementalist actions: Absorb, Elemental Walk, Magic Missile.
+- **Scrying**: cost 1 Ice; target yourself, with at least 2 Ice; gain **Scrying** status.
+- **Frost Walk**: **Move** up to 2; put 1 Ice on each tile you enter. A Move, so Hasted adds 1 tile, which gets Ice too.
+- **Chill**: choose a visible tile (your own included); put 1 Ice on it. If it already has Ice, put 2 instead
+  and **gain** 1 Ice.
+- **Flash Freeze**: cost 2 Ice; choose a visible unit (heroes and yourself included) with at least 3 Ice (on it and
+  its tile); it gains **Frozen** status. The target is checked before the cost is paid, so you can freeze yourself
+  with 3 Ice and stay Frozen on the 1 left. Usually neutralises a monster; the twist is freezing a hero to carry it
+  through danger (e.g. push a Frozen Fighter past Overwatch, thaw it with Fire on the far side).
+- **Freeze Ground**: cost 1 Earth and 1 Ice; choose a visible tile with Ice; it and each tile
+  connected to it through Ice gain **Slippery** status.
 
 Earth (future class):
 
@@ -425,6 +439,27 @@ Does not count as neutralised.
 does not spread again, but damage it causes does (e.g. a Fire Burst from a monster it kills).  
 **Ends:** When you have no Storm.
 
+#### Frozen
+
+**Effect:** You cannot act: no actions (heroes) and no reactions (monsters). You are immune to all damage, but
+attacks and reactions still target you and pay their costs (e.g. Overwatch spends an Arrow on a Frozen hero).
+Counts as neutralised.  
+**Ends:** When you have no Ice (on you and your tile).
+
+#### Slippery
+
+**Effect:** (Tile.) Whenever a unit **Moves** into it (the keyword, so not pushes or teleports), it then moves 1 extra
+tile in the same direction (stops at obstacles, like a push). Like Hasted, that tile is free and the Move continues
+afterwards. If the extra tile is Slippery too, it slides again. Resolves as a reaction, after monster reactions.  
+**Ends:** When the tile has no Ice.
+
+#### Scrying
+
+**Effect:** Every tile with Ice on it or on its unit is visible to you, wherever it is and even in Fog (also when
+you stand in Fog); anything that needs a visible target can target it. One-way: what others see is unchanged.
+**Blinded** overrides it. Adjacent and Reachable still count from your own tile.  
+**Ends:** When you have no Ice (on you and your tile).
+
 ### Alchemy
 
 Token types:
@@ -516,6 +551,20 @@ Storm Elementalist names (Tempestarius picked: the medieval word for storm-raisi
 - Aeromancer: reads as air; undersells the lightning.
 - Aerothurge: pseudo-Greek (true form Aerurge); Aero undersells the lightning.
 - Conductor: pun; not obviously magic.
+
+Ice Elementalist names (Cryophant picked: "frost-revealer", after hierophant; promises a mystic, trick-based kit):
+
+- Cryomancer, Hydromancer: reuse the -mancer suffix; Hydro names water, not Ice.
+- Glaciarius: invented Latin; none of Tempestarius's real lore.
+- Chalazophylax (Cleonae's real hail-watchers): too long and opaque for a phone label.
+- Cryophylax: invented; "phylax" is opaque and echoes prophylaxis.
+- Frostwarden, Rimewarden: generic fantasy.
+- Cryarch: a ruler's title; reads like a boss.
+- Cryomage: bland.
+
+Cryophant actions:
+
+- Condense (a tile's Darkness into Ice, ending Fog): cut.
 
 Rogue actions:
 
