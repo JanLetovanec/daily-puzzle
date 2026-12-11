@@ -103,7 +103,8 @@ Action verbs are bold in action text; tapping one shows its details. **Gain** an
 Tokens in action text show as their icon; tapping one shows the token's details.
 
 - **Move**: go to the target tile one step at a time; everything resolves after each step.
-- **Damage** for N: deal N damage to the target.
+- **Damage** for N: deal N damage to the target. Modifiers apply the attacker's first, then the target's:
+  (N + Flaming Blade) × Holy, then + Brittle.
 - **Push N**: move the unit N tiles in a straight line, away from you unless the action names a direction. Stops dead
   at the first obstacle; no damage.
 - **Teleport**: go straight to the target tile; the tiles in between trigger nothing.
@@ -158,7 +159,8 @@ Cryophant (Ice):
 
 - General Elementalist actions: Absorb, Elemental Walk, Magic Missile.
 - **Scrying**: cost 1 Ice; target yourself, with at least 2 Ice; gain **Scrying** status.
-- **Frost Walk**: **Move** up to 2; put 1 Ice on each tile you enter. A Move, so Hasted adds 1 tile, which gets Ice too.
+- **Frost Walk**: put 1 Ice on your tile, then **Move** up to 2 and put 1 Ice on each tile you enter. A Move, so
+  Hasted adds 1 tile, which gets Ice too.
 - **Chill**: choose a visible tile (your own included); put 1 Ice on it. If it already has Ice, put 2 instead
   and **gain** 1 Ice.
 - **Flash Freeze**: cost 2 Ice; choose a visible unit (heroes and yourself included) with at least 3 Ice (on it and
@@ -167,6 +169,10 @@ Cryophant (Ice):
   through danger (e.g. push a Frozen Fighter past Overwatch, thaw it with Fire on the far side).
 - **Freeze Ground**: cost 1 Earth and 1 Ice; choose a visible tile with Ice; it and each tile
   connected to it through Ice gain **Slippery** status.
+- **Water Stream**: cost all Ice (minimum 1); choose a visible tile with Ice (the source), then a unit adjacent to it
+  (heroes and yourself included; it need not be visible); **Push** it N away from the source, where N is the Ice
+  paid.
+- **Embrittle**: cost 1 Ice; choose a visible monster with Ice (on it or its tile); it gains **Brittle** status.
 
 Earth (future class):
 
@@ -448,6 +454,11 @@ attacks and reactions still target you and pay their costs (e.g. Overwatch spend
 Counts as neutralised.  
 **Ends:** When you have no Ice (on you and your tile).
 
+#### Brittle
+
+**Effect:** Each time you take damage, from any source, you take 1 more (after the attacker's modifiers).  
+**Ends:** When you have no Ice (on you and your tile).
+
 #### Slippery
 
 **Effect:** (Tile.) Whenever a unit **Moves** into it (the keyword, so not pushes or teleports), it then moves 1 extra
@@ -567,6 +578,11 @@ Ice Elementalist names (Cryophant picked: "frost-revealer", after hierophant; pr
 Cryophant actions:
 
 - Condense (a tile's Darkness into Ice, ending Fog): cut.
+- Shatter (consume a Frozen monster's Ice, damage it for that much): cut.
+- Rime Snare (tile status: a unit entering it with Ice gains Frozen): cut.
+- Water Gate (teleport a visible hero with Ice to a visible free tile with Ice): overlaps Tempestarius Teleport.
+- Names for Embrittle: Frostbite (hints damage over time), Fracture (echoes cut Shatter, implies damage),
+  Cold Snap (says nothing about vulnerability), Hairline (too subtle on a phone).
 
 Rogue actions:
 
