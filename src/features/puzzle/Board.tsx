@@ -216,6 +216,45 @@ function SlipperyGround({ position }: { position: Position }) {
   );
 }
 
+const GROUND_TEXTURES = { slippery: SlipperyGround, fog: FogGround };
+
+type GroundStatus = keyof typeof GROUND_TEXTURES;
+
+const GROUND_STATUSES = Object.keys(GROUND_TEXTURES) as GroundStatus[];
+
+function groundTiles(state: PuzzleState) {
+  return BOARD_POSITIONS.flatMap((position) => {
+    const statuses = GROUND_STATUSES.filter((status) =>
+      state.tileStatuses.some((tile) => tile.status === status && samePosition(tile.position, position)),
+    );
+    return statuses.length > 0 ? [{ position, statuses }] : [];
+  });
+}
+
+function TileGround({ position, statuses }: { position: Position; statuses: GroundStatus[] }) {
+  const clipId = useId();
+  const sliceWidth = TILE_SIZE / statuses.length;
+  return statuses.map((status, index) => {
+    const Ground = GROUND_TEXTURES[status];
+    const sliceId = `${clipId}-${status}`;
+    return (
+      <g key={status}>
+        <clipPath id={sliceId}>
+          <rect
+            x={position.column * TILE_SIZE + index * sliceWidth}
+            y={position.row * TILE_SIZE}
+            width={sliceWidth}
+            height={TILE_SIZE}
+          />
+        </clipPath>
+        <g clipPath={`url(#${sliceId})`}>
+          <Ground position={position} />
+        </g>
+      </g>
+    );
+  });
+}
+
 type BoardProps = {
   state: PuzzleState;
   selectedTile?: Position;
@@ -295,11 +334,8 @@ export function Board({
             rx={TILE_SIZE * 0.08}
           />
         ))}
-        {tilesWith(state, "slippery").map((position) => (
-          <SlipperyGround key={`slippery-${tileKey(position)}`} position={position} />
-        ))}
-        {tilesWith(state, "fog").map((position) => (
-          <FogGround key={`fog-${tileKey(position)}`} position={position} />
+        {groundTiles(state).map(({ position, statuses }) => (
+          <TileGround key={`ground-${tileKey(position)}`} position={position} statuses={statuses} />
         ))}
         {state.walls.map((wall) => (
           <rect

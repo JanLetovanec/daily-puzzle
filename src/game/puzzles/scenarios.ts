@@ -32,8 +32,9 @@ const SCENARIOS: Record<string, PuzzleState> = {
       aTile(at(0, 0), { ice: 1 }),
       aTile(at(1, 0), { darkness: 1 }),
       aTile(at(3, 0), { ice: 1 }),
+      aTile(at(2, 0), { ice: 1, darkness: 1 }),
     ],
-    tileStatuses: [fogAt(at(4, 0)), slipperyAt(at(0, 0)), fogAt(at(1, 0)), slipperyAt(at(3, 0))],
+    tileStatuses: [fogAt(at(4, 0)), slipperyAt(at(0, 0)), fogAt(at(1, 0)), slipperyAt(at(3, 0)), slipperyAt(at(2, 0)), fogAt(at(2, 0))],
   }),
   elementalists: aPuzzle({
     heroes: [aTempestarius(at(1, 5), { storm: 8, fire: 2 }), aPyromancer(at(3, 5), { fire: 8, storm: 4 })],
