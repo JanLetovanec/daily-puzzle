@@ -28,7 +28,8 @@ The user's own `npm run dev` on port 3000 stays untouched; this skill runs a sep
      Share click prefixes with `set --` and `"$@"`, never via a string variable: selectors with spaces (`input[aria-label="Pray action"]`) get split.
    - Tokens and statuses fade in after an action; for the settled look shoot `--frames 2 --interval 1500` and read the last frame.
 4. Read every image and compare against the intent; fix and re-shoot as needed.
-5. Stop the sandbox server with `TaskStop` when done.
+5. Stop the sandbox server with `TaskStop` when done. If it was started without a tracked task, kill it with
+   `ps aux | grep "[n]ext dev -p 3100" | awk '{print $2}' | xargs -r kill` (`pkill -f` matches its own shell and exits 144).
 
 ## Animations
 
