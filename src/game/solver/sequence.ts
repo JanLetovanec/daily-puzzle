@@ -179,6 +179,7 @@ export function describeStuck(stuck: StepStuck, { heroClass, actionId, direction
     noFittingMove: "no move fits its role",
     ready: `it has no target ${direction ? directionName(direction) : ""}`.trim(),
     failed: "the puzzle has already failed",
+    frozen: "the hero is Frozen",
     used: "it was already used",
     cannotPay: cost ? `it cannot pay its ${TOKEN_INFO[cost.type].name}` : "the cost cannot be paid",
     noTarget: "it has no target at all",

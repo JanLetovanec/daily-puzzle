@@ -55,6 +55,13 @@ export const ACTION_TRAITS: Record<ActionId, ActionTraits> = {
   teleport: { aim: "line", attacks: false, pushes: false, needs: ["storm"] },
   stormCloud: { aim: "line", attacks: false, pushes: false, needs: ["storm", "darkness"] },
   overcharge: { aim: "anyone", attacks: true, pushes: false, needs: ["storm", "fire"] },
+  scrying: { aim: "self", attacks: false, pushes: false, needs: ["ice"] },
+  frostWalk: { aim: "line", attacks: false, pushes: false, needs: [] },
+  chill: { aim: "line", attacks: false, pushes: false, needs: [] },
+  flashFreeze: { aim: "line", attacks: false, pushes: false, needs: ["ice"] },
+  freezeGround: { aim: "line", attacks: false, pushes: false, needs: ["earth", "ice"] },
+  waterStream: { aim: "line", attacks: false, pushes: true, needs: ["ice"] },
+  embrittle: { aim: "line", attacks: false, pushes: false, needs: ["ice"] },
 };
 
 export const DISARMING_ACTIONS: ReadonlySet<ActionId> = new Set([

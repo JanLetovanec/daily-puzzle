@@ -193,6 +193,29 @@ function FogGround({ position }: { position: Position }) {
   );
 }
 
+const SLIPPERY_GLINTS = [
+  { from: { x: 0.12, y: 0.42 }, to: { x: 0.42, y: 0.12 } },
+  { from: { x: 0.22, y: 0.78 }, to: { x: 0.78, y: 0.22 } },
+  { from: { x: 0.58, y: 0.88 }, to: { x: 0.88, y: 0.58 } },
+];
+
+function SlipperyGround({ position }: { position: Position }) {
+  const x = position.column * TILE_SIZE;
+  const y = position.row * TILE_SIZE;
+  return (
+    <g className={styles.slippery}>
+      <rect className={styles.slipperyIce} x={x} y={y} width={TILE_SIZE} height={TILE_SIZE} />
+      {SLIPPERY_GLINTS.map(({ from, to }) => (
+        <path
+          key={from.x}
+          className={styles.slipperyGlint}
+          d={`M ${x + from.x * TILE_SIZE} ${y + from.y * TILE_SIZE} L ${x + to.x * TILE_SIZE} ${y + to.y * TILE_SIZE}`}
+        />
+      ))}
+    </g>
+  );
+}
+
 type BoardProps = {
   state: PuzzleState;
   selectedTile?: Position;
@@ -271,6 +294,9 @@ export function Board({
             height={TILE_SIZE - 8}
             rx={TILE_SIZE * 0.08}
           />
+        ))}
+        {tilesWith(state, "slippery").map((position) => (
+          <SlipperyGround key={`slippery-${tileKey(position)}`} position={position} />
         ))}
         {tilesWith(state, "fog").map((position) => (
           <FogGround key={`fog-${tileKey(position)}`} position={position} />

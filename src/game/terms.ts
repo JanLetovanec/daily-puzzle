@@ -99,6 +99,25 @@ export const TERMS: Record<TermId, Term> = {
       "spread again, but damage it causes does (e.g. a [[fireBurst|Fire Burst]] from a monster it kills).",
     ends: "When you have no {storm}.",
   },
+  frozen: {
+    name: "Frozen",
+    effect:
+      "You cannot act: no actions and no reactions. You are immune to all damage, but attacks and reactions still " +
+      "target you and pay their costs. Counts as neutralised.",
+    ends: "When you have no {ice}.",
+  },
+  brittle: {
+    name: "Brittle",
+    effect: "Each time you take damage, from any source, you take 1 more (after the attacker's bonuses).",
+    ends: "When you have no {ice}.",
+  },
+  scrying: {
+    name: "Scrying",
+    effect:
+      "Every tile with {ice} on it or on its unit is [[visible|visible]] to you, wherever it is and even in [[fog|Fog]]. " +
+      "Others still see as usual. [[blinded|Blinded]] overrides it.",
+    ends: "When you have no {ice}.",
+  },
   hallowed: {
     name: "Hallowed",
     effect: "Whenever a monster enters this tile, it takes damage equal to the {radiance} on the tile.",
@@ -110,5 +129,13 @@ export const TERMS: Record<TermId, Term> = {
       "This tile and any unit on it are not [[visible|visible]], and a unit on it sees only its own tile. " +
       "Units still walk through it.",
     ends: "When the tile has no {darkness}.",
+  },
+  slippery: {
+    name: "Slippery",
+    effect:
+      "Whenever a unit [[move|moves]] into this tile, it slides 1 extra tile in the same direction (stops at obstacles, " +
+      "like a [[push|push]]). The slide is free and the move carries on afterwards; it slides again off another " +
+      "Slippery tile.",
+    ends: "When the tile has no {ice}.",
   },
 };

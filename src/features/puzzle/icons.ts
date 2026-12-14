@@ -10,16 +10,21 @@ import bless from "@/assets/actions/bless.svg";
 import blessedWater from "@/assets/actions/blessedWater.svg";
 import blind from "@/assets/actions/blind.svg";
 import charge from "@/assets/actions/charge.svg";
+import chill from "@/assets/actions/chill.svg";
 import closedCircuit from "@/assets/actions/closedCircuit.svg";
 import diagonalMove from "@/assets/actions/diagonalMove.svg";
 import dustBomb from "@/assets/actions/dustBomb.svg";
 import elementalBlade from "@/assets/actions/elementalBlade.svg";
 import electrocute from "@/assets/actions/electrocute.svg";
 import elementalWalk from "@/assets/actions/elementalWalk.svg";
+import embrittle from "@/assets/actions/embrittle.svg";
 import fanTheFlames from "@/assets/actions/fanTheFlames.svg";
 import fireball from "@/assets/actions/fireball.svg";
 import flamingSlash from "@/assets/actions/flamingSlash.svg";
 import flank from "@/assets/actions/flank.svg";
+import flashFreeze from "@/assets/actions/flashFreeze.svg";
+import freezeGround from "@/assets/actions/freezeGround.svg";
+import frostWalk from "@/assets/actions/frostWalk.svg";
 import guard from "@/assets/actions/guard.svg";
 import hallowedGround from "@/assets/actions/hallowedGround.svg";
 import haste from "@/assets/actions/haste.svg";
@@ -31,6 +36,7 @@ import overcharge from "@/assets/actions/overcharge.svg";
 import pound from "@/assets/actions/pound.svg";
 import pray from "@/assets/actions/pray.svg";
 import scorch from "@/assets/actions/scorch.svg";
+import scrying from "@/assets/actions/scrying.svg";
 import searingFlame from "@/assets/actions/searingFlame.svg";
 import shadowBlade from "@/assets/actions/shadowBlade.svg";
 import shieldBash from "@/assets/actions/shieldBash.svg";
@@ -47,15 +53,20 @@ import sweep from "@/assets/actions/sweep.svg";
 import tailwind from "@/assets/actions/tailwind.svg";
 import teleport from "@/assets/actions/teleport.svg";
 import ward from "@/assets/actions/ward.svg";
+import waterStream from "@/assets/actions/waterStream.svg";
 import windUp from "@/assets/actions/windUp.svg";
 import zap from "@/assets/actions/zap.svg";
 import blinded from "@/assets/statuses/blinded.svg";
+import brittle from "@/assets/statuses/brittle.svg";
 import electrocuted from "@/assets/statuses/electrocuted.svg";
 import evasive from "@/assets/statuses/evasive.svg";
 import fireBurst from "@/assets/statuses/fireBurst.svg";
 import fog from "@/assets/statuses/fog.svg";
+import frozen from "@/assets/statuses/frozen.svg";
 import overwatch from "@/assets/statuses/overwatch.svg";
 import retaliate from "@/assets/statuses/retaliate.svg";
+import scryingStatus from "@/assets/statuses/scrying.svg";
+import slippery from "@/assets/statuses/slippery.svg";
 import arrow from "@/assets/tokens/arrow.svg";
 import darkness from "@/assets/tokens/darkness.svg";
 import earth from "@/assets/tokens/earth.svg";
@@ -65,6 +76,7 @@ import radiance from "@/assets/tokens/radiance.svg";
 import shield from "@/assets/tokens/shield.svg";
 import storm from "@/assets/tokens/storm.svg";
 import sword from "@/assets/tokens/sword.svg";
+import cryophant from "@/assets/units/cryophant.svg";
 import goblin from "@/assets/units/goblin.svg";
 import helmet from "@/assets/units/helmet.svg";
 import hood from "@/assets/units/hood.svg";
@@ -97,16 +109,21 @@ export const ACTION_ICONS: Record<string, SvgIcon> = {
   blessedWater,
   blind,
   charge,
+  chill,
   closedCircuit,
   diagonalMove,
   dustBomb,
   elementalBlade,
   electrocute,
   elementalWalk,
+  embrittle,
   fanTheFlames,
   fireball,
   flamingSlash,
   flank,
+  flashFreeze,
+  freezeGround,
+  frostWalk,
   guard,
   hallowedGround,
   haste,
@@ -118,6 +135,7 @@ export const ACTION_ICONS: Record<string, SvgIcon> = {
   pound,
   pray,
   scorch,
+  scrying,
   searingFlame,
   shadowBlade,
   shieldBash,
@@ -134,6 +152,7 @@ export const ACTION_ICONS: Record<string, SvgIcon> = {
   tailwind,
   teleport,
   ward,
+  waterStream,
   windUp,
   zap,
 };
@@ -150,9 +169,12 @@ export const STATUS_ICONS: Record<StatusId, SvgIcon> = {
   evasive,
   blinded,
   electrocuted,
+  scrying: scryingStatus,
+  frozen,
+  brittle,
 };
 
-export const TILE_STATUS_ICONS: Record<TileStatusId, SvgIcon> = { hallowed: hallowedGround, fog };
+export const TILE_STATUS_ICONS: Record<TileStatusId, SvgIcon> = { hallowed: hallowedGround, fog, slippery };
 
 export const HERO_ICONS: Record<HeroClass, SvgIcon> = {
   Fighter: helmet,
@@ -160,6 +182,7 @@ export const HERO_ICONS: Record<HeroClass, SvgIcon> = {
   Rogue: hood,
   Pyromancer: pyromancer,
   Tempestarius: tempestarius,
+  Cryophant: cryophant,
 };
 
 export const MONSTER_ICONS: Record<MonsterKind, SvgIcon> = { goblin, imp, ogre, rat };

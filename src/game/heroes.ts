@@ -49,11 +49,18 @@ export type ActionId =
   | "electrocute"
   | "teleport"
   | "stormCloud"
-  | "overcharge";
+  | "overcharge"
+  | "scrying"
+  | "frostWalk"
+  | "chill"
+  | "flashFreeze"
+  | "freezeGround"
+  | "waterStream"
+  | "embrittle";
 
 export type HeroAction = { id: ActionId; name: string; cost?: RuleText; target: RuleText; effect: RuleText };
 
-export type HeroClass = "Fighter" | "Priest" | "Rogue" | "Pyromancer" | "Tempestarius";
+export type HeroClass = "Fighter" | "Priest" | "Rogue" | "Pyromancer" | "Tempestarius" | "Cryophant";
 
 export type Hero = {
   id: string;
@@ -438,10 +445,71 @@ export const dummyTempestarius: Hero = {
   statuses: [],
 };
 
+export const dummyCryophant: Hero = {
+  id: "cryophant",
+  name: "Cryophant",
+  heroClass: "Cryophant",
+  position: { column: 2, row: 3 },
+  actions: [
+    ...ELEMENTALIST_ACTIONS,
+    {
+      id: "scrying",
+      name: "Scrying",
+      cost: "1 {ice}.",
+      target: "Self, with at least 2 {ice}.",
+      effect: "**Gain** [[scrying]] status.",
+    },
+    {
+      id: "frostWalk",
+      name: "Frost Walk",
+      target: "A free reachable tile up to 2 tiles away.",
+      effect: "**Put** 1 {ice} on your tile, then [[move]] to the target, putting 1 {ice} on each tile you enter.",
+    },
+    {
+      id: "chill",
+      name: "Chill",
+      target: "A [[visible]] tile (your own included).",
+      effect: "**Put** 1 {ice} on it. If it or its unit already has {ice}, put 2 instead and **gain** 1 {ice}.",
+    },
+    {
+      id: "flashFreeze",
+      name: "Flash Freeze",
+      cost: "2 {ice}.",
+      target: "A [[visible]] unit (yourself included) with at least 3 {ice} (on it and its tile), counted before paying.",
+      effect: "It **gains** [[frozen]] status.",
+    },
+    {
+      id: "freezeGround",
+      name: "Freeze Ground",
+      cost: "1 {earth} and 1 {ice}.",
+      target: "A [[visible]] tile with {ice}.",
+      effect: "It and each tile connected to it through {ice} **gain** [[slippery]] status.",
+    },
+    {
+      id: "waterStream",
+      name: "Water Stream",
+      cost: "All your {ice} (minimum 1).",
+      target: "A [[visible]] tile with {ice}, then a unit next to it (yourself included; need not be visible).",
+      effect: "[[push|Push]] the unit N tiles straight away from that tile, where N is the {ice} paid.",
+    },
+    {
+      id: "embrittle",
+      name: "Embrittle",
+      cost: "1 {ice}.",
+      target: "A [[visible]] monster with {ice} (on it or its tile).",
+      effect: "It **gains** [[brittle]] status.",
+    },
+  ],
+  usedActionIds: [],
+  tokens: [],
+  statuses: [],
+};
+
 export const HERO_TEMPLATES: Record<HeroClass, Hero> = {
   Fighter: dummyFighter,
   Priest: dummyPriest,
   Rogue: dummyRogue,
   Pyromancer: dummyPyromancer,
   Tempestarius: dummyTempestarius,
+  Cryophant: dummyCryophant,
 };

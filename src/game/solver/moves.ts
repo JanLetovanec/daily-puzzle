@@ -12,6 +12,7 @@ import {
 import type { Position } from "../board";
 import { HERO_TEMPLATES, type ActionId, type Hero } from "../heroes";
 import type { PuzzleState } from "../puzzle";
+import { hasStatus } from "../statuses";
 import { TOKEN_INFO, type Token } from "../tokens";
 
 export type Move = { heroId: string; actionId: ActionId; target: Position; choice?: ActionChoice };
@@ -39,7 +40,7 @@ export function tryMove(state: PuzzleState, { heroId, actionId, target, choice }
 }
 
 export function isWon(state: PuzzleState) {
-  return !state.failure && state.monsters.length === 0;
+  return !state.failure && state.monsters.every((monster) => hasStatus(monster, "frozen"));
 }
 
 export function sameMove(first: Move, second: Move) {

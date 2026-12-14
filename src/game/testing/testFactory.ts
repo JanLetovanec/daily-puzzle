@@ -1,5 +1,6 @@
 import type { Position } from "../board";
 import {
+  dummyCryophant,
   dummyFighter,
   dummyPriest,
   dummyPyromancer,
@@ -49,6 +50,10 @@ export function aTempestarius(position: Position, owned: TokenCounts = {}, statu
   return { ...dummyTempestarius, position, tokens: tokens(owned), usedActionIds: [], statuses };
 }
 
+export function aCryophant(position: Position, owned: TokenCounts = {}, statuses: StatusId[] = []): Hero {
+  return { ...dummyCryophant, position, tokens: tokens(owned), usedActionIds: [], statuses };
+}
+
 export function anAlly(id: string, position: Position, owned: TokenCounts = {}, statuses: StatusId[] = []): Hero {
   return { ...aFighter(position, owned, statuses), id, name: "Ally" };
 }
@@ -73,6 +78,10 @@ export function aTile(position: Position, owned: TokenCounts): TileTokens {
 
 export function fogAt(position: Position): TileStatus {
   return { position, status: "fog" };
+}
+
+export function slipperyAt(position: Position): TileStatus {
+  return { position, status: "slippery" };
 }
 
 export function aPuzzle({

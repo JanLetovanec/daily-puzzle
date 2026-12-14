@@ -5,6 +5,7 @@ import {
   DIAGONAL_DIRECTIONS,
   ROOK_DIRECTIONS,
   adjacentPositions,
+  allPositions,
   directionTo,
   distanceBetween,
   pathTo,
@@ -51,6 +52,8 @@ const ONE_DARKNESS: Cost = { type: "darkness", count: 1 };
 const ONE_FIRE: Cost = { type: "fire", count: 1 };
 
 const ONE_STORM: Cost = { type: "storm", count: 1 };
+
+const ONE_ICE: Cost = { type: "ice", count: 1 };
 
 const LONGEST_LINE = Math.max(BOARD_COLUMNS, BOARD_ROWS);
 
@@ -137,8 +140,24 @@ function isOnIce(state: PuzzleState, unitId: string) {
   return unit !== undefined && hasToken(state, unit.position, "ice");
 }
 
+function isNew(known: Position[]) {
+  return (position: Position) => !known.some((seen) => samePosition(seen, position));
+}
+
+function heroSight(state: PuzzleState, hero: Hero) {
+  if (hasStatus(hero, "blinded")) {
+    return [];
+  }
+  const seen = visibleTiles(state, hero.position);
+  if (!hasStatus(hero, "scrying")) {
+    return seen;
+  }
+  const icy = allPositions().filter((position) => tokensOn(state, position, "ice") > 0);
+  return [...seen, ...icy.filter(isNew(seen))];
+}
+
 function visibleHeroes(state: PuzzleState, hero: Hero, isEligible: (target: Hero) => boolean) {
-  return visibleTiles(state, hero.position).filter((position) => {
+  return heroSight(state, hero).filter((position) => {
     const unit = unitAt(state, position);
     return unit !== undefined && isHero(unit) && isEligible(unit);
   });
@@ -188,7 +207,7 @@ function hasHeroBeyond(state: PuzzleState, hero: Hero, target: Position) {
 }
 
 function otherUnitsInSight(state: PuzzleState, hero: Hero, isEligible: (target: Unit) => boolean) {
-  return visibleTiles(state, hero.position).filter((position) => {
+  return heroSight(state, hero).filter((position) => {
     const unit = unitAt(state, position);
     return unit !== undefined && unit.id !== hero.id && isEligible(unit);
   });
@@ -300,6 +319,38 @@ function overchargeRefreshes(state: PuzzleState, hero: Hero, target: Position): 
   });
 }
 
+function unitsWithAtLeast(
+  state: PuzzleState,
+  hero: Hero,
+  type: TokenType,
+  count: number,
+  isEligible: (unit: Unit) => boolean = () => true,
+) {
+  return heroSight(state, hero).filter((position) => {
+    const unit = unitAt(state, position);
+    return unit !== undefined && isEligible(unit) && tokensYouHave(state, unit, type) >= count;
+  });
+}
+
+function isMonster(unit: Unit) {
+  return !isHero(unit);
+}
+
+function streamTargets(state: PuzzleState, source: Position) {
+  return adjacentPositions(source).filter((position) => unitAt(state, position));
+}
+
+function chill(state: PuzzleState, heroId: string, target: Position) {
+  return tokensOn(state, target, "ice") > 0
+    ? gainTokens(putTokens(state, target, "ice", 2), heroId, "ice", 1)
+    : putTokens(state, target, "ice", 1);
+}
+
+function frostWalk(state: PuzzleState, heroId: string, target: Position) {
+  const iced = putTokens(state, getUnit(state, heroId).position, "ice", 1);
+  return walkTo(iced, heroId, target, (current, position) => putTokens(current, position, "ice", 1));
+}
+
 function skulkAgainIfDark(state: PuzzleState, heroId: string) {
   if (!canPay(state, getUnit(state, heroId), ONE_DARKNESS)) {
     return state;
@@ -327,7 +378,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     resolve: (state, heroId) => gainTokens(state, heroId, "radiance", 2),
   },
   bless: {
-    targets: (state, hero) => visibleTiles(state, hero.position),
+    targets: heroSight,
     resolve: (state, _heroId, target) =>
       [target, ...adjacentPositions(target)]
         .filter((position) => !isWall(state, position))
@@ -356,13 +407,13 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     resolve: (state, _heroId, target) => gainStatus(state, heroAt(state, target).id, "blocking"),
   },
   holyFire: {
-    targets: (state, hero) => visibleTiles(state, hero.position).filter((position) => hasToken(state, position, "fire")),
+    targets: (state, hero) => heroSight(state, hero).filter((position) => hasToken(state, position, "fire")),
     resolve: (state, _heroId, target) =>
       connectedTiles(state, target, "fire").reduce((current, position) => putTokens(current, position, "radiance", 1), state),
   },
   blessedWater: {
     targets: (state, hero) =>
-      visibleTiles(state, hero.position).filter(
+      heroSight(state, hero).filter(
         (position) => hasToken(state, position, "ice") && hasToken(state, position, "radiance"),
       ),
     resolve: (state, _heroId, target) => {
@@ -374,7 +425,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
   hallowedGround: {
     cost: { type: "radiance", count: 1 },
     targets: (state, hero) =>
-      visibleTiles(state, hero.position).filter((position) => isFree(state, position) && hasToken(state, position, "earth")),
+      heroSight(state, hero).filter((position) => isFree(state, position) && hasToken(state, position, "earth")),
     resolve: (state, _heroId, target) => gainTileStatus(putTokens(state, target, "radiance", 3), target, "hallowed"),
   },
   windUp: {
@@ -485,20 +536,20 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
   sneak: {
     cost: ONE_DARKNESS,
     targets: (state, hero) =>
-      visibleTiles(state, hero.position).filter(
+      heroSight(state, hero).filter(
         (position) => isFree(state, position) && hasToken(state, position, "darkness"),
       ),
     resolve: (state, heroId, target) => teleport(state, heroId, target),
   },
   dustBomb: {
     cost: { type: "earth", count: 1 },
-    targets: (state, hero) => visibleTiles(state, hero.position),
+    targets: heroSight,
     resolve: (state, _heroId, target) => putTokens(state, target, "darkness", 1),
   },
   blind: {
     cost: { type: "darkness", count: "all" },
     targets: (state, hero) =>
-      visibleTiles(state, hero.position).filter(
+      heroSight(state, hero).filter(
         (position) => unitAt(state, position) && !samePosition(position, hero.position),
       ),
     resolve: (state, _heroId, target, paid) => {
@@ -523,9 +574,9 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
   },
   absorb: {
     targets: (state, hero) =>
-      visibleTiles(state, hero.position).some((position) => hasElement(state, position)) ? [hero.position] : [],
+      heroSight(state, hero).some((position) => hasElement(state, position)) ? [hero.position] : [],
     resolve: (state, heroId) =>
-      visibleTiles(state, getUnit(state, heroId).position).reduce(
+      heroSight(state, getHero(state, heroId)).reduce(
         (current, position) => takeElements(current, heroId, position),
         state,
       ),
@@ -554,7 +605,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
   },
   spreadFire: {
     cost: ONE_FIRE,
-    targets: (state, hero) => visibleTiles(state, hero.position).filter((position) => hasToken(state, position, "fire")),
+    targets: (state, hero) => heroSight(state, hero).filter((position) => hasToken(state, position, "fire")),
     resolve: (state, _heroId, target) =>
       adjacentPositions(target)
         .filter((position) => !isWall(state, position))
@@ -587,7 +638,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
   },
   steam: {
     cost: ONE_FIRE,
-    targets: (state, hero) => visibleTiles(state, hero.position).filter((position) => hasToken(state, position, "ice")),
+    targets: (state, hero) => heroSight(state, hero).filter((position) => hasToken(state, position, "ice")),
     resolve: (state, _heroId, target) => {
       const ice = countOf(tokensOnTile(state, target), "ice");
       return gainTileStatus(putTokens(withoutTileTokens(state, target, "ice"), target, "darkness", ice), target, "fog");
@@ -596,7 +647,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
   fanTheFlames: {
     cost: { type: "storm", count: 1 },
     targets: (state, hero) =>
-      visibleTiles(state, hero.position).filter((position) => tokensOn(state, position, "fire") > 0),
+      heroSight(state, hero).filter((position) => tokensOn(state, position, "fire") > 0),
     resolve: (state, _heroId, target) => {
       const unit = unitAt(state, target);
       const tileDoubled = putTokens(state, target, "fire", countOf(tokensOnTile(state, target), "fire"));
@@ -611,7 +662,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
   },
   fireball: {
     cost: { type: "fire", count: 3 },
-    targets: (state, hero) => visibleTiles(state, hero.position).filter((position) => hasMonsterAround(state, position)),
+    targets: (state, hero) => heroSight(state, hero).filter((position) => hasMonsterAround(state, position)),
     resolve: (state, heroId, target) => attackMonstersOn(state, heroId, [target, ...adjacentPositions(target)], 1),
   },
   tailwind: {
@@ -641,7 +692,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
   strongWind: {
     cost: ONE_STORM,
     targets: (state, hero) =>
-      visibleTiles(state, hero.position).filter(
+      heroSight(state, hero).filter(
         (position) => unitAt(state, position) && freeTilesAround(state, position).length > 0,
       ),
     choices: (state, _hero, target) => freeTilesAround(state, target),
@@ -653,7 +704,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
   electrocute: {
     cost: ONE_STORM,
     targets: (state, hero) =>
-      visibleTiles(state, hero.position).filter((position) => isElectrocutable(state, position)),
+      heroSight(state, hero).filter((position) => isElectrocutable(state, position)),
     resolve: (state, _heroId, target) => electrocuteChain(state, target),
   },
   teleport: {
@@ -665,7 +716,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
   stormCloud: {
     cost: ONE_STORM,
     targets: (state, hero) =>
-      visibleTiles(state, hero.position).filter((position) => tokensOn(state, position, "darkness") > 0),
+      heroSight(state, hero).filter((position) => tokensOn(state, position, "darkness") > 0),
     resolve: (state, _heroId, target) => putTokens(putTokens(state, target, "ice", 1), target, "storm", 1),
   },
   overcharge: {
@@ -680,6 +731,42 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
       return killed && choice && isRefreshChoice(choice) ? refreshAction(blasted, id, choice) : blasted;
     },
   },
+  scrying: { cost: ONE_ICE, sightless: true, targets: selfWithAtLeast("ice", 2), resolve: gain("scrying") },
+  frostWalk: {
+    sightless: true,
+    targets: (state, hero) => straightLineTiles(hero.position, 2, (position) => !isFree(state, position)),
+    resolve: frostWalk,
+  },
+  chill: { targets: heroSight, resolve: chill },
+  flashFreeze: {
+    cost: { type: "ice", count: 2 },
+    targets: (state, hero) => unitsWithAtLeast(state, hero, "ice", 3),
+    resolve: (state, _heroId, target) => gainStatus(state, unitIdAt(state, target), "frozen"),
+  },
+  freezeGround: {
+    cost: { type: "earth", count: 1 },
+    extraCost: ONE_ICE,
+    targets: (state, hero) => heroSight(state, hero).filter((position) => hasToken(state, position, "ice")),
+    resolve: (state, _heroId, target) =>
+      connectedTiles(state, target, "ice").reduce((current, position) => gainTileStatus(current, position, "slippery"), state),
+  },
+  waterStream: {
+    cost: { type: "ice", count: "all" },
+    targets: (state, hero) =>
+      heroSight(state, hero).filter(
+        (position) => hasToken(state, position, "ice") && streamTargets(state, position).length > 0,
+      ),
+    choices: (state, _hero, target) => streamTargets(state, target),
+    resolve: (state, _heroId, target, paid, choice) => {
+      const pushed = tileChoice(choice, "Water Stream");
+      return push(state, unitIdAt(state, pushed), directionTo(target, pushed), paid).state;
+    },
+  },
+  embrittle: {
+    cost: ONE_ICE,
+    targets: (state, hero) => unitsWithAtLeast(state, hero, "ice", 1, isMonster),
+    resolve: (state, _heroId, target) => gainStatus(state, unitIdAt(state, target), "brittle"),
+  },
 };
 
 export function actionTargets(state: PuzzleState, hero: Hero, actionId: ActionId): Position[] {
@@ -687,10 +774,7 @@ export function actionTargets(state: PuzzleState, hero: Hero, actionId: ActionId
   if (sightless) {
     return targets(state, hero);
   }
-  if (hasStatus(hero, "blinded")) {
-    return [];
-  }
-  const seen = visibleTiles(state, hero.position);
+  const seen = heroSight(state, hero);
   return targets(state, hero).filter((target) => seen.some((position) => samePosition(position, target)));
 }
 
@@ -709,12 +793,15 @@ export function actionChoices(
   return choices && choices.length > 0 ? choices : undefined;
 }
 
-export type Availability = "ready" | "failed" | "used" | "cannotPay" | "noTarget";
+export type Availability = "ready" | "failed" | "frozen" | "used" | "cannotPay" | "noTarget";
 
 export function actionAvailability(state: PuzzleState, hero: Hero, actionId: ActionId): Availability {
   const { cost, extraCost } = ACTION_RULES[actionId];
   if (state.failure) {
     return "failed";
+  }
+  if (hasStatus(hero, "frozen")) {
+    return "frozen";
   }
   if (hero.usedActionIds.includes(actionId)) {
     return "used";

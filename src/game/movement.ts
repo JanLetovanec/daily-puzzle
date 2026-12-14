@@ -37,6 +37,34 @@ function hallowedStrike(state: PuzzleState, position: Position): PuzzleState {
   return damage(state, monster.id, radiance);
 }
 
+function isSlippery(state: PuzzleState, unitId: string) {
+  const unit = findUnit(state, unitId);
+  return unit !== undefined && tileStatusesAt(state, unit.position).includes("slippery");
+}
+
+function slideOn(state: PuzzleState, unitId: string, direction: Position, afterEntering: AfterEntering): PuzzleState {
+  let current = state;
+  while (isSlippery(current, unitId)) {
+    const { state: slid, blocked } = push(current, unitId, direction, 1);
+    const slider = findUnit(slid, unitId);
+    if (blocked || !slider) {
+      return slid;
+    }
+    current = afterEntering(slid, slider.position);
+  }
+  return current;
+}
+
+function stepOnward(state: PuzzleState, unitId: string, direction: Position, afterEntering: AfterEntering) {
+  const next = step(getUnit(state, unitId).position, direction);
+  if (!isFree(state, next)) {
+    return { state, stopped: true };
+  }
+  const entered = afterEntering(enterTile(state, unitId, next, { kind: "walk", unitId }), next);
+  const moved = findUnit(entered, unitId) ? slideOn(entered, unitId, direction, afterEntering) : entered;
+  return { state: moved, stopped: !findUnit(moved, unitId) };
+}
+
 export function walkTo(
   state: PuzzleState,
   unitId: string,
@@ -44,14 +72,17 @@ export function walkTo(
   afterEntering = NOTHING_MORE,
 ): PuzzleState {
   const from = getUnit(state, unitId).position;
+  const direction = directionTo(from, destination);
   const walked = moveAlong(state, unitId, pathTo(from, destination), afterEntering);
   const walker = findUnit(walked, unitId);
   if (!walker || !hasStatus(walker, "hasted")) {
     return walked;
   }
-  const { state: hastened, blocked } = push(walked, unitId, directionTo(from, destination), 1);
+  const { state: hastened, blocked } = push(walked, unitId, direction, 1);
   const hastenedWalker = findUnit(hastened, unitId);
-  return blocked || !hastenedWalker ? hastened : afterEntering(hastened, hastenedWalker.position);
+  return blocked || !hastenedWalker
+    ? hastened
+    : slideOn(afterEntering(hastened, hastenedWalker.position), unitId, direction, afterEntering);
 }
 
 export function moveAlong(
@@ -60,10 +91,17 @@ export function moveAlong(
   path: Position[],
   afterEntering = NOTHING_MORE,
 ): PuzzleState {
-  return path.reduce(
-    (current, position) => afterEntering(enterTile(current, unitId, position, { kind: "walk", unitId }), position),
-    state,
-  );
+  let current = state;
+  let previous = getUnit(state, unitId).position;
+  for (const position of path) {
+    const moved = stepOnward(current, unitId, directionTo(previous, position), afterEntering);
+    if (moved.stopped) {
+      return moved.state;
+    }
+    current = moved.state;
+    previous = position;
+  }
+  return current;
 }
 
 export function teleport(state: PuzzleState, unitId: string, destination: Position): PuzzleState {
@@ -75,7 +113,12 @@ export function evade(state: PuzzleState, heroId: string): PuzzleState {
   return state.monsters.reduce((current, { id }) => {
     const rat = current.monsters.find((monster) => monster.id === id);
     const { position } = getHero(current, heroId);
-    if (!rat || !hasStatus(rat, "evasive") || !adjacentPositions(position).some((next) => samePosition(next, rat.position))) {
+    if (
+      !rat ||
+      !hasStatus(rat, "evasive") ||
+      hasStatus(rat, "frozen") ||
+      !adjacentPositions(position).some((next) => samePosition(next, rat.position))
+    ) {
       return current;
     }
     const away = step(rat.position, directionTo(position, rat.position));

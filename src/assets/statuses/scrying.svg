@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-55 -55 110 110">
+  <circle cx="0" cy="0" r="42" fill="#bfeaf3" stroke="#1c1f23" stroke-width="7" />
+  <path d="M -26 -18 C -20 -30 -8 -36 4 -36" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" />
+  <g transform="translate(4 6) scale(0.42)"><g fill="none" stroke-linecap="round"><path d="M 0.0 42.0 L 0 -42 M -36.4 21.0 L 36.4 -21 M -36.4 -21.0 L 36.4 21" stroke="#1c1f23" stroke-width="26" /><path d="M 0.0 42.0 L 0 -42 M -36.4 21.0 L 36.4 -21 M -36.4 -21.0 L 36.4 21" stroke="#5fd3e6" stroke-width="12" /></g></g>
+</svg>

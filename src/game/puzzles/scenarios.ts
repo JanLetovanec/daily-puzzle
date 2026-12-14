@@ -1,5 +1,6 @@
 import type { PuzzleState } from "../puzzle";
 import {
+  aCryophant,
   aFighter,
   aMonster,
   aPriest,
@@ -10,6 +11,7 @@ import {
   aTile,
   at,
   fogAt,
+  slipperyAt,
 } from "../testing/testFactory";
 import { tokenTestPuzzle } from "./tokenTestPuzzle";
 
@@ -17,6 +19,21 @@ const SCENARIOS: Record<string, PuzzleState> = {
   blockedPound: aPuzzle({
     heroes: [aFighter(at(2, 3), { earth: 1, sword: 1, storm: 1 })],
     monsters: [aMonster("ogre", at(2, 4), 3), aMonster("rat", at(2, 5), 1)],
+  }),
+  cryophant: aPuzzle({
+    heroes: [aCryophant(at(2, 5), { ice: 8, earth: 2 }), aFighter(at(4, 5), { ice: 3 })],
+    monsters: [
+      { ...aMonster("ogre", at(2, 2), 3, { ice: 3 }), name: "Ogre" },
+      { ...aMonster("goblin", at(0, 5), 2, { ice: 1, arrow: 1 }, ["overwatch"]), name: "Goblin" },
+    ],
+    tiles: [
+      aTile(at(2, 3), { ice: 1 }),
+      aTile(at(4, 0), { ice: 1, darkness: 1 }),
+      aTile(at(0, 0), { ice: 1 }),
+      aTile(at(1, 0), { darkness: 1 }),
+      aTile(at(3, 0), { ice: 1 }),
+    ],
+    tileStatuses: [fogAt(at(4, 0)), slipperyAt(at(0, 0)), fogAt(at(1, 0)), slipperyAt(at(3, 0))],
   }),
   elementalists: aPuzzle({
     heroes: [aTempestarius(at(1, 5), { storm: 8, fire: 2 }), aPyromancer(at(3, 5), { fire: 8, storm: 4 })],

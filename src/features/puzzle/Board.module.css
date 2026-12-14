@@ -53,6 +53,22 @@
   pointer-events: none;
 }
 
+.slippery {
+  pointer-events: none;
+}
+
+.slipperyIce {
+  fill: #cfeff6;
+  opacity: 0.8;
+}
+
+.slipperyGlint {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
 .fog {
   pointer-events: none;
 }

@@ -29,6 +29,7 @@ type TilePanelProps = {
 
 const UNAVAILABLE_REASONS: Record<Exclude<Availability, "ready">, string> = {
   failed: "The puzzle has failed. Undo to try again.",
+  frozen: "Frozen: cannot act until thawed.",
   used: "Already used.",
   cannotPay: "You cannot pay the cost.",
   noTarget: "No valid target.",
@@ -43,6 +44,7 @@ const STATUS_CHIP_ICONS = { ...STATUS_ICONS, ...TILE_STATUS_ICONS };
 const AVAILABILITY_STYLES: Record<Availability, string | undefined> = {
   ready: undefined,
   failed: styles.noTarget,
+  frozen: styles.noTarget,
   used: styles.used,
   cannotPay: styles.cannotPay,
   noTarget: styles.noTarget,

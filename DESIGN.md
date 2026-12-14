@@ -161,8 +161,8 @@ Cryophant (Ice):
 - **Scrying**: cost 1 Ice; target yourself, with at least 2 Ice; gain **Scrying** status.
 - **Frost Walk**: put 1 Ice on your tile, then **Move** up to 2 and put 1 Ice on each tile you enter. A Move, so
   Hasted adds 1 tile, which gets Ice too.
-- **Chill**: choose a visible tile (your own included); put 1 Ice on it. If it already has Ice, put 2 instead
-  and **gain** 1 Ice.
+- **Chill**: choose a visible tile (your own included); put 1 Ice on it. If it or its unit already has Ice, put 2
+  instead and **gain** 1 Ice.
 - **Flash Freeze**: cost 2 Ice; choose a visible unit (heroes and yourself included) with at least 3 Ice (on it and
   its tile); it gains **Frozen** status. The target is checked before the cost is paid, so you can freeze yourself
   with 3 Ice and stay Frozen on the 1 left. Usually neutralises a monster; the twist is freezing a hero to carry it

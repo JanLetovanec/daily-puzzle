@@ -3,15 +3,15 @@ import { tokensYouHave } from "./costs";
 import { tokensOnTile, unitAt, type PuzzleState, type Unit } from "./puzzle";
 import { countOf, type TokenType } from "./tokens";
 
-export type HeroStatusId = "blocking" | "blockingArea" | "holy" | "flamingBlade" | "hasted";
+export type HeroStatusId = "blocking" | "blockingArea" | "holy" | "flamingBlade" | "hasted" | "scrying";
 
 export type MonsterStatusId = "retaliate" | "overwatch" | "fireBurst" | "evasive";
 
-export type ConditionId = "blinded" | "electrocuted";
+export type ConditionId = "blinded" | "electrocuted" | "frozen" | "brittle";
 
 export type StatusId = HeroStatusId | MonsterStatusId | ConditionId;
 
-export type TileStatusId = "hallowed" | "fog";
+export type TileStatusId = "hallowed" | "fog" | "slippery";
 
 export type TileStatus = { position: Position; status: TileStatusId };
 
@@ -21,6 +21,7 @@ const HERO_ENDS_WITHOUT: Record<HeroStatusId, TokenType> = {
   holy: "radiance",
   flamingBlade: "fire",
   hasted: "storm",
+  scrying: "ice",
 };
 
 const MONSTER_ENDS_WITHOUT: Record<MonsterStatusId, TokenType | undefined> = {
@@ -33,6 +34,8 @@ const MONSTER_ENDS_WITHOUT: Record<MonsterStatusId, TokenType | undefined> = {
 const CONDITION_ENDS_WITHOUT: Record<ConditionId, TokenType> = {
   blinded: "darkness",
   electrocuted: "storm",
+  frozen: "ice",
+  brittle: "ice",
 };
 
 const ENDS_WITHOUT: Record<StatusId, TokenType | undefined> = {
@@ -44,6 +47,7 @@ const ENDS_WITHOUT: Record<StatusId, TokenType | undefined> = {
 const TILE_ENDS_WITHOUT: Record<TileStatusId, TokenType> = {
   hallowed: "radiance",
   fog: "darkness",
+  slippery: "ice",
 };
 
 export const HERO_STATUS_IDS = Object.keys(HERO_ENDS_WITHOUT) as HeroStatusId[];
