@@ -1,0 +1,1266 @@
+{
+  "title": "Puzzle drafts",
+  "drafts": [
+    {
+      "key": "1",
+      "approach": "Overwatch line motif · seed 524326267",
+      "interest": "Interest -1: 0 alchemy, 1 floor tokens used, 0 gimmicks disarmed, 3 hero starting tokens",
+      "spoilers": [
+        "Overwatch line south of 1,3",
+        "Fighter crosses (monsterBeyond)",
+        "real kill: Rogue Backstab",
+        "setup of depth 2: Rogue Skulk (prepares Rogue Move: the Rogue on 3,2), Rogue Move (prepares Rogue Backstab: the Rogue on 1,2), Rogue Dust Bomb (prepares Rogue Backstab: Darkness on the Rogue)",
+        "fake protect: Fighter Guard, the fake protect, needed later: prepares Fighter Shadow Blade: the Fighter protected"
+      ],
+      "solution": "Rogue Skulk, Rogue Move, Rogue Dust Bomb, Rogue Backstab, Fighter Charge, Fighter Guard, Fighter Shadow Blade, Fighter Pound",
+      "level": {
+        "date": "2026-12-09",
+        "heroes": [
+          {
+            "heroClass": "Fighter",
+            "position": {
+              "column": 0,
+              "row": 5
+            },
+            "tokens": [
+              {
+                "type": "shield",
+                "count": 1
+              },
+              {
+                "type": "earth",
+                "count": 1
+              }
+            ],
+            "statuses": [],
+            "actions": [
+              "charge",
+              "guard",
+              "shadowBlade",
+              "pound"
+            ]
+          },
+          {
+            "heroClass": "Rogue",
+            "position": {
+              "column": 3,
+              "row": 1
+            },
+            "tokens": [
+              {
+                "type": "earth",
+                "count": 1
+              }
+            ],
+            "statuses": [],
+            "actions": [
+              "move",
+              "skulk",
+              "dustBomb",
+              "backstab"
+            ]
+          }
+        ],
+        "monsters": [
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 1,
+              "row": 3
+            },
+            "hp": 1,
+            "tokens": []
+          },
+          {
+            "kind": "imp",
+            "position": {
+              "column": 4,
+              "row": 5
+            },
+            "hp": 1,
+            "tokens": []
+          },
+          {
+            "kind": "imp",
+            "position": {
+              "column": 3,
+              "row": 4
+            },
+            "hp": 1,
+            "tokens": []
+          },
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 4,
+              "row": 3
+            },
+            "hp": 2,
+            "tokens": []
+          }
+        ],
+        "tiles": [
+          {
+            "position": {
+              "column": 1,
+              "row": 3
+            },
+            "tokens": [
+              {
+                "type": "arrow",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 1,
+              "row": 4
+            },
+            "tokens": [
+              {
+                "type": "radiance",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 1,
+              "row": 5
+            },
+            "tokens": [
+              {
+                "type": "radiance",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 3,
+              "row": 5
+            },
+            "tokens": [
+              {
+                "type": "darkness",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 3,
+              "row": 4
+            },
+            "tokens": [
+              {
+                "type": "fire",
+                "count": 2
+              }
+            ]
+          }
+        ],
+        "walls": []
+      }
+    },
+    {
+      "key": "2",
+      "approach": "Overwatch line motif · seed 524326314",
+      "interest": "Interest 5: 0 alchemy, 2 floor tokens used, 1 gimmicks disarmed, 2 hero starting tokens",
+      "spoilers": [
+        "Overwatch line west of 3,2",
+        "Rogue crosses (monsterBeyond)",
+        "real disarm: Priest Blessed Water",
+        "setup of depth 1: Rogue Skulk (prepares Priest Blessed Water: the Rogue on 1,3), Priest Move (prepares Priest Blessed Water: the Priest on 3,1)",
+        "fake push: Fighter Shield Bash, the fake push, needed later"
+      ],
+      "solution": "Rogue Skulk, Priest Move, Priest Blessed Water, Rogue Move, Rogue Dust Bomb, Rogue Backstab, Fighter Shield Bash, Fighter Charge",
+      "level": {
+        "date": "2026-12-09",
+        "heroes": [
+          {
+            "heroClass": "Fighter",
+            "position": {
+              "column": 4,
+              "row": 2
+            },
+            "tokens": [
+              {
+                "type": "shield",
+                "count": 1
+              }
+            ],
+            "statuses": [],
+            "actions": [
+              "charge",
+              "shieldBash"
+            ]
+          },
+          {
+            "heroClass": "Priest",
+            "position": {
+              "column": 2,
+              "row": 0
+            },
+            "tokens": [],
+            "statuses": [],
+            "actions": [
+              "diagonalMove",
+              "blessedWater"
+            ]
+          },
+          {
+            "heroClass": "Rogue",
+            "position": {
+              "column": 2,
+              "row": 3
+            },
+            "tokens": [
+              {
+                "type": "earth",
+                "count": 1
+              }
+            ],
+            "statuses": [],
+            "actions": [
+              "move",
+              "skulk",
+              "dustBomb",
+              "backstab"
+            ]
+          }
+        ],
+        "monsters": [
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 3,
+              "row": 2
+            },
+            "hp": 1,
+            "tokens": []
+          },
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 0,
+              "row": 1
+            },
+            "hp": 1,
+            "tokens": []
+          }
+        ],
+        "tiles": [
+          {
+            "position": {
+              "column": 2,
+              "row": 2
+            },
+            "tokens": [
+              {
+                "type": "radiance",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 1,
+              "row": 2
+            },
+            "tokens": [
+              {
+                "type": "radiance",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 0,
+              "row": 2
+            },
+            "tokens": [
+              {
+                "type": "radiance",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 3,
+              "row": 2
+            },
+            "tokens": [
+              {
+                "type": "arrow",
+                "count": 1
+              },
+              {
+                "type": "ice",
+                "count": 1
+              },
+              {
+                "type": "radiance",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 1,
+              "row": 3
+            },
+            "tokens": [
+              {
+                "type": "darkness",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "walls": []
+      }
+    },
+    {
+      "key": "3",
+      "approach": "Overwatch line motif · seed 1970168738",
+      "interest": "Interest 4: 1 alchemy, 2 floor tokens used, 0 gimmicks disarmed, 3 hero starting tokens",
+      "spoilers": [
+        "Overwatch line north of 2,2",
+        "Fighter crosses (inSight)",
+        "real blind: Rogue Blind",
+        "setup of depth 1: Rogue Dust Bomb (prepares Rogue Blind: Darkness on the Rogue)",
+        "fake protect: Fighter Guard, the fake protect, needed later: prepares Fighter Shadow Blade: the Fighter protected"
+      ],
+      "solution": "Rogue Dust Bomb, Rogue Blind, Fighter Charge, Fighter Guard, Fighter Shadow Blade, Priest Bless, Fighter Smite, Fighter Pound",
+      "level": {
+        "date": "2026-12-09",
+        "heroes": [
+          {
+            "heroClass": "Fighter",
+            "position": {
+              "column": 1,
+              "row": 0
+            },
+            "tokens": [
+              {
+                "type": "shield",
+                "count": 1
+              },
+              {
+                "type": "earth",
+                "count": 1
+              }
+            ],
+            "statuses": [],
+            "actions": [
+              "charge",
+              "guard",
+              "smite",
+              "shadowBlade",
+              "pound"
+            ]
+          },
+          {
+            "heroClass": "Rogue",
+            "position": {
+              "column": 1,
+              "row": 2
+            },
+            "tokens": [
+              {
+                "type": "earth",
+                "count": 1
+              }
+            ],
+            "statuses": [],
+            "actions": [
+              "dustBomb",
+              "blind"
+            ]
+          },
+          {
+            "heroClass": "Priest",
+            "position": {
+              "column": 3,
+              "row": 3
+            },
+            "tokens": [],
+            "statuses": [],
+            "actions": [
+              "bless"
+            ]
+          }
+        ],
+        "monsters": [
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 2,
+              "row": 2
+            },
+            "hp": 3,
+            "tokens": []
+          },
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 4,
+              "row": 0
+            },
+            "hp": 1,
+            "tokens": []
+          },
+          {
+            "kind": "imp",
+            "position": {
+              "column": 3,
+              "row": 1
+            },
+            "hp": 1,
+            "tokens": []
+          }
+        ],
+        "tiles": [
+          {
+            "position": {
+              "column": 2,
+              "row": 0
+            },
+            "tokens": [
+              {
+                "type": "radiance",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 3,
+              "row": 0
+            },
+            "tokens": [
+              {
+                "type": "darkness",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 3,
+              "row": 2
+            },
+            "tokens": [
+              {
+                "type": "sword",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 2,
+              "row": 2
+            },
+            "tokens": [
+              {
+                "type": "arrow",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 2,
+              "row": 1
+            },
+            "tokens": [
+              {
+                "type": "radiance",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 3,
+              "row": 1
+            },
+            "tokens": [
+              {
+                "type": "fire",
+                "count": 2
+              }
+            ]
+          }
+        ],
+        "walls": [
+          {
+            "column": 0,
+            "row": 5
+          },
+          {
+            "column": 1,
+            "row": 1
+          },
+          {
+            "column": 3,
+            "row": 4
+          },
+          {
+            "column": 4,
+            "row": 4
+          }
+        ]
+      }
+    },
+    {
+      "key": "4",
+      "approach": "Overwatch line motif · seed 1970168747",
+      "interest": "Interest -3: 0 alchemy, 0 floor tokens used, 0 gimmicks disarmed, 3 hero starting tokens",
+      "spoilers": [
+        "Overwatch line south of 3,0",
+        "Fighter crosses (monsterBeyond)",
+        "real kill: Rogue Flank",
+        "setup of depth 3: Fighter Sliding Shove (prepares Rogue Skulk: the Rogue on 1,1), Rogue Skulk (prepares Rogue Move: the Rogue on 1,0), Rogue Move (prepares Rogue Flank: the Rogue on 2,0)",
+        "fake protect: Fighter Guard, the fake protect, needed later: prepares Fighter Pound: the Fighter protected"
+      ],
+      "solution": "Fighter Sliding Shove, Rogue Skulk, Rogue Move, Rogue Flank, Fighter Move, Fighter Guard, Fighter Pound, Fighter Charge",
+      "level": {
+        "date": "2026-12-09",
+        "heroes": [
+          {
+            "heroClass": "Fighter",
+            "position": {
+              "column": 1,
+              "row": 3
+            },
+            "tokens": [
+              {
+                "type": "shield",
+                "count": 1
+              },
+              {
+                "type": "earth",
+                "count": 1
+              },
+              {
+                "type": "ice",
+                "count": 1
+              }
+            ],
+            "statuses": [],
+            "actions": [
+              "move",
+              "charge",
+              "guard",
+              "pound",
+              "slidingShove"
+            ]
+          },
+          {
+            "heroClass": "Rogue",
+            "position": {
+              "column": 1,
+              "row": 2
+            },
+            "tokens": [],
+            "statuses": [],
+            "actions": [
+              "move",
+              "skulk",
+              "flank"
+            ]
+          },
+          {
+            "heroClass": "Priest",
+            "position": {
+              "column": 4,
+              "row": 0
+            },
+            "tokens": [],
+            "statuses": [],
+            "actions": []
+          }
+        ],
+        "monsters": [
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 3,
+              "row": 0
+            },
+            "hp": 1,
+            "tokens": []
+          },
+          {
+            "kind": "imp",
+            "position": {
+              "column": 4,
+              "row": 3
+            },
+            "hp": 2,
+            "tokens": []
+          },
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 0,
+              "row": 3
+            },
+            "hp": 1,
+            "tokens": []
+          }
+        ],
+        "tiles": [
+          {
+            "position": {
+              "column": 3,
+              "row": 0
+            },
+            "tokens": [
+              {
+                "type": "arrow",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 3,
+              "row": 1
+            },
+            "tokens": [
+              {
+                "type": "radiance",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 3,
+              "row": 2
+            },
+            "tokens": [
+              {
+                "type": "radiance",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 3,
+              "row": 3
+            },
+            "tokens": [
+              {
+                "type": "radiance",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 3,
+              "row": 4
+            },
+            "tokens": [
+              {
+                "type": "radiance",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 4,
+              "row": 3
+            },
+            "tokens": [
+              {
+                "type": "fire",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 3,
+              "row": 5
+            },
+            "tokens": [
+              {
+                "type": "radiance",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "walls": [
+          {
+            "column": 2,
+            "row": 2
+          }
+        ]
+      }
+    },
+    {
+      "key": "5",
+      "approach": "Overwatch line motif · seed 1970168752",
+      "interest": "Interest 13: 1 alchemy, 5 floor tokens used, 1 gimmicks disarmed, 3 hero starting tokens",
+      "spoilers": [
+        "Overwatch line south of 3,3",
+        "Fighter crosses (monsterBeyond)",
+        "real push: Fighter Charge",
+        "setup of depth 2: Fighter Elemental Blade (prepares Fighter Sweep: Sword on the Fighter), Fighter Sweep (prepares Fighter Charge: nothing on 3,2)",
+        "fake kill: Rogue Backstab, the fake kill, needed later"
+      ],
+      "solution": "Fighter Elemental Blade, Fighter Sweep, Fighter Charge, Fighter Move, Fighter Shadow Blade, Fighter Pound, Rogue Move, Rogue Flank, Rogue Sneak, Rogue Backstab",
+      "level": {
+        "date": "2026-12-09",
+        "heroes": [
+          {
+            "heroClass": "Rogue",
+            "position": {
+              "column": 4,
+              "row": 3
+            },
+            "tokens": [
+              {
+                "type": "darkness",
+                "count": 1
+              }
+            ],
+            "statuses": [],
+            "actions": [
+              "move",
+              "sneak",
+              "backstab",
+              "flank"
+            ]
+          },
+          {
+            "heroClass": "Fighter",
+            "position": {
+              "column": 3,
+              "row": 1
+            },
+            "tokens": [
+              {
+                "type": "darkness",
+                "count": 1
+              },
+              {
+                "type": "earth",
+                "count": 1
+              }
+            ],
+            "statuses": [],
+            "actions": [
+              "move",
+              "charge",
+              "sweep",
+              "elementalBlade",
+              "shadowBlade",
+              "pound"
+            ]
+          }
+        ],
+        "monsters": [
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 3,
+              "row": 3
+            },
+            "hp": 3,
+            "tokens": []
+          },
+          {
+            "kind": "imp",
+            "position": {
+              "column": 4,
+              "row": 5
+            },
+            "hp": 2,
+            "tokens": []
+          },
+          {
+            "kind": "imp",
+            "position": {
+              "column": 3,
+              "row": 2
+            },
+            "hp": 1,
+            "tokens": []
+          },
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 4,
+              "row": 4
+            },
+            "hp": 3,
+            "tokens": []
+          }
+        ],
+        "tiles": [
+          {
+            "position": {
+              "column": 3,
+              "row": 4
+            },
+            "tokens": [
+              {
+                "type": "radiance",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 3,
+              "row": 5
+            },
+            "tokens": [
+              {
+                "type": "radiance",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 3,
+              "row": 3
+            },
+            "tokens": [
+              {
+                "type": "arrow",
+                "count": 1
+              },
+              {
+                "type": "darkness",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 4,
+              "row": 4
+            },
+            "tokens": [
+              {
+                "type": "arrow",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 4,
+              "row": 3
+            },
+            "tokens": [
+              {
+                "type": "darkness",
+                "count": 3
+              }
+            ]
+          }
+        ],
+        "walls": [
+          {
+            "column": 1,
+            "row": 3
+          },
+          {
+            "column": 3,
+            "row": 0
+          }
+        ]
+      }
+    },
+    {
+      "key": "6",
+      "approach": "Overwatch line motif · seed 1970168766",
+      "interest": "Interest 12: 0 alchemy, 4 floor tokens used, 2 gimmicks disarmed, 2 hero starting tokens",
+      "spoilers": [
+        "Overwatch line west of 3,2",
+        "Fighter crosses (monsterBeyond)",
+        "real kill: Rogue Flank",
+        "setup of depth 2: Rogue Move (prepares Rogue Skulk: the Rogue on 4,3), Rogue Skulk (prepares Rogue Flank: the Rogue on 3,3)",
+        "fake disarm: Fighter Stand Ground, the fake disarm, needed later"
+      ],
+      "solution": "Rogue Move, Rogue Skulk, Rogue Flank, Fighter Charge, Fighter Move, Fighter Stand Ground, Rogue Dust Bomb, Fighter Shadow Blade, Fighter Zap",
+      "level": {
+        "date": "2026-12-09",
+        "heroes": [
+          {
+            "heroClass": "Fighter",
+            "position": {
+              "column": 3,
+              "row": 1
+            },
+            "tokens": [
+              {
+                "type": "shield",
+                "count": 1
+              }
+            ],
+            "statuses": [],
+            "actions": [
+              "move",
+              "charge",
+              "standGround",
+              "shadowBlade",
+              "zap"
+            ]
+          },
+          {
+            "heroClass": "Rogue",
+            "position": {
+              "column": 4,
+              "row": 4
+            },
+            "tokens": [
+              {
+                "type": "earth",
+                "count": 1
+              }
+            ],
+            "statuses": [],
+            "actions": [
+              "move",
+              "skulk",
+              "dustBomb",
+              "flank"
+            ]
+          }
+        ],
+        "monsters": [
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 3,
+              "row": 2
+            },
+            "hp": 1,
+            "tokens": [
+              {
+                "type": "arrow",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 0,
+              "row": 1
+            },
+            "hp": 1,
+            "tokens": []
+          },
+          {
+            "kind": "ogre",
+            "position": {
+              "column": 1,
+              "row": 4
+            },
+            "hp": 2,
+            "tokens": []
+          },
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 0,
+              "row": 3
+            },
+            "hp": 1,
+            "tokens": []
+          }
+        ],
+        "tiles": [
+          {
+            "position": {
+              "column": 2,
+              "row": 2
+            },
+            "tokens": [
+              {
+                "type": "radiance",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 1,
+              "row": 2
+            },
+            "tokens": [
+              {
+                "type": "radiance",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 1,
+              "row": 3
+            },
+            "tokens": [
+              {
+                "type": "storm",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 1,
+              "row": 5
+            },
+            "tokens": [
+              {
+                "type": "storm",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 1,
+              "row": 4
+            },
+            "tokens": [
+              {
+                "type": "storm",
+                "count": 1
+              },
+              {
+                "type": "sword",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 2,
+              "row": 3
+            },
+            "tokens": [
+              {
+                "type": "arrow",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 0,
+              "row": 3
+            },
+            "tokens": [
+              {
+                "type": "storm",
+                "count": 1
+              },
+              {
+                "type": "arrow",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 0,
+              "row": 2
+            },
+            "tokens": [
+              {
+                "type": "radiance",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "walls": []
+      }
+    },
+    {
+      "key": "7",
+      "approach": "Overwatch line motif · seed 1970168777",
+      "interest": "Interest 0: 0 alchemy, 1 floor tokens used, 0 gimmicks disarmed, 2 hero starting tokens",
+      "spoilers": [
+        "Overwatch line north of 3,2",
+        "Rogue crosses (monsterBeyond)",
+        "real kill: Fighter Shadow Blade",
+        "setup of depth 3: Fighter Wind Up (prepares Fighter Sweep: Sword on the Fighter), Fighter Sweep (prepares Fighter Move: nothing on 1,2), Fighter Move (prepares Fighter Shadow Blade: the Fighter on 2,2)",
+        "fake cancelTokens: Rogue Dust Bomb, the fake cancelTokens, needed later"
+      ],
+      "solution": "Fighter Wind Up, Fighter Sweep, Fighter Move, Fighter Shadow Blade, Rogue Skulk, Rogue Move, Rogue Dust Bomb, Rogue Backstab",
+      "level": {
+        "date": "2026-12-09",
+        "heroes": [
+          {
+            "heroClass": "Rogue",
+            "position": {
+              "column": 4,
+              "row": 0
+            },
+            "tokens": [
+              {
+                "type": "earth",
+                "count": 1
+              }
+            ],
+            "statuses": [],
+            "actions": [
+              "move",
+              "skulk",
+              "dustBomb",
+              "backstab"
+            ]
+          },
+          {
+            "heroClass": "Fighter",
+            "position": {
+              "column": 0,
+              "row": 2
+            },
+            "tokens": [
+              {
+                "type": "darkness",
+                "count": 1
+              }
+            ],
+            "statuses": [],
+            "actions": [
+              "move",
+              "windUp",
+              "sweep",
+              "shadowBlade"
+            ]
+          }
+        ],
+        "monsters": [
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 3,
+              "row": 2
+            },
+            "hp": 1,
+            "tokens": [
+              {
+                "type": "arrow",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 1,
+              "row": 1
+            },
+            "hp": 3,
+            "tokens": []
+          },
+          {
+            "kind": "ogre",
+            "position": {
+              "column": 1,
+              "row": 2
+            },
+            "hp": 1,
+            "tokens": []
+          },
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 1,
+              "row": 3
+            },
+            "hp": 1,
+            "tokens": []
+          }
+        ],
+        "tiles": [
+          {
+            "position": {
+              "column": 3,
+              "row": 1
+            },
+            "tokens": [
+              {
+                "type": "radiance",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 3,
+              "row": 0
+            },
+            "tokens": [
+              {
+                "type": "radiance",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 2,
+              "row": 1
+            },
+            "tokens": [
+              {
+                "type": "darkness",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 1,
+              "row": 3
+            },
+            "tokens": [
+              {
+                "type": "arrow",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "walls": [
+          {
+            "column": 3,
+            "row": 4
+          },
+          {
+            "column": 0,
+            "row": 4
+          },
+          {
+            "column": 4,
+            "row": 5
+          }
+        ]
+      }
+    }
+  ]
+}

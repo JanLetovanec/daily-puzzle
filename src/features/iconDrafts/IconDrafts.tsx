@@ -12,7 +12,8 @@ import {
 } from "./draftSheet";
 import styles from "./IconDrafts.module.css";
 
-const SHEET_URL = "/icon-drafts/sheet/";
+// Relative, so the page also finds its sheet under the deployed site's base path.
+const SHEET_URL = "sheet.json";
 
 type Loaded = { sheet: DraftSheet } | { error: string };
 

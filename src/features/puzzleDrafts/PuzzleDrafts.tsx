@@ -17,7 +17,8 @@ import {
 } from "./draftSheet";
 import styles from "./PuzzleDrafts.module.css";
 
-const SHEET_URL = "/puzzle-drafts/sheet/";
+// Relative, so the page also finds its sheet under the deployed site's base path.
+const SHEET_URL = "sheet.json";
 const VERDICTS: Verdict[] = ["good", "bad"];
 
 type Loaded = { sheet: DraftSheet } | { error: string };

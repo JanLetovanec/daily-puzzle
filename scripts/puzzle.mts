@@ -54,7 +54,7 @@ one step; the heroes of a --must step are always in it.
 that turn out not to matter and may add up to 3 steps, never ending below the asked length; generate always does,
 with the sequence's heroes. --min-steps accepts a shorter solution, down to that many steps, when the full length is not found.
 --archive adds every puzzle that passes to src/game/puzzles/archive.json, with its solution and generator.
---draft adds every puzzle that passes to the git-ignored puzzle-drafts/drafts.json, shown by the dev-only /puzzle-drafts page
+--draft adds every puzzle that passes to puzzle-drafts/drafts.json, shown by the /puzzle-drafts page
 with how it was made and its spoilers; delete that file to start a new round.
 With no command it fills random sequences (10 steps, a party of 2-3 heroes, 60s each) on every core, padding like generate, and
 archives every puzzle that passes until it has --count of them (5 by default).

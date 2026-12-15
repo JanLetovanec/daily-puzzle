@@ -20,7 +20,7 @@ Read the neighbouring icons in `src/assets/<actions|tokens|units>/` first and ma
 
 ## Loop
 
-1. **Draft** 3 distinct variants per icon (always 3, even for small batches) into the git-ignored `icon-drafts/` (empty it first; a Python script
+1. **Draft** 3 distinct variants per icon (always 3, even for small batches) into `icon-drafts/` (committed, so the round deploys for phone review) (empty it first; a Python script
    writing the SVGs is fine; LF is fine there). Write `icon-drafts/drafts.json` for the review page:
    ```json
    { "title": "Rogue icons", "groups": [

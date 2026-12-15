@@ -137,7 +137,7 @@ const SCENARIOS: Record<string, PuzzleState> = {
 };
 
 export function startingPuzzle(scenario: string | undefined): PuzzleState {
-  if (process.env.NODE_ENV !== "development" || scenario === undefined) {
+  if (scenario === undefined) {
     return tokenTestPuzzle;
   }
   const puzzle = SCENARIOS[scenario];

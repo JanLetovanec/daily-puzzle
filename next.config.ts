@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const isProduction = process.env.NODE_ENV === "production";
 const DEFAULT_PAGE_EXTENSIONS = ["tsx", "ts", "jsx", "js"];
 
-// Dev tools (level editor, icon drafts: page.dev.tsx, route.dev.ts) only exist in dev; static export also forbids their POST routes.
+// Dev tools that save (level editor: page.dev.tsx, route.dev.ts) only exist in dev; static export also forbids their POST routes.
 const nextConfig: NextConfig = {
   // Claude's sandbox dev server (npm run dev:sandbox) builds elsewhere so it never clashes with the user's local one.
   distDir: process.env.NEXT_DIST_DIR ?? ".next",

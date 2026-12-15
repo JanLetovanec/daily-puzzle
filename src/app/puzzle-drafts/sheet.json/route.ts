@@ -1,5 +1,7 @@
 import { readDraftSheet } from "@/features/puzzleDrafts/draftsFile";
 
+export const dynamic = "force-static";
+
 export async function GET() {
   try {
     return Response.json(await readDraftSheet());

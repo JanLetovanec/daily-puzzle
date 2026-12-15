@@ -11,6 +11,14 @@ type ManifestGroup = { name: string; kind: IconKind; compare?: string[]; variant
 
 type Manifest = { title: string; groups: ManifestGroup[] };
 
+const NO_DRAFTS: DraftSheet = { title: "No icon drafts", groups: [] };
+
+export const dynamic = "force-static";
+
+function isMissingFile(error: unknown) {
+  return error instanceof Error && "code" in error && error.code === "ENOENT";
+}
+
 async function resolvedGroup({ name, kind, compare = [], variants = [] }: ManifestGroup): Promise<DraftGroup> {
   return {
     name,
@@ -36,6 +44,9 @@ export async function GET() {
     const sheet: DraftSheet = { title: manifest.title, groups: await Promise.all(manifest.groups.map(resolvedGroup)) };
     return Response.json(sheet);
   } catch (error) {
-    return Response.json({ error: error instanceof Error ? error.message : String(error) }, { status: 404 });
+    if (isMissingFile(error)) {
+      return Response.json(NO_DRAFTS);
+    }
+    return Response.json({ error: error instanceof Error ? error.message : String(error) }, { status: 500 });
   }
 }
