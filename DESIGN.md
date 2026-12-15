@@ -59,7 +59,7 @@
 ### Classes
 
 - **Elementalists**: magic; little damage; places tokens; token-based non-damage effects (freeze, burn-down, reveal).
-  One class per Element (Pyromancer: Fire; Tempestarius: Storm; Cryophant: Ice); all share the General Elementalist actions.
+  One class per Element (Pyromancer: Fire; Tempestarius: Storm; Cryophant: Ice; Lithurge: Earth); all share the General Elementalist actions.
 - **Rogue**: sneaking, Darkness; high mobility; high damage with the right setup.
 - **Ranger**: ranged damage; grants Radiance to tiles.
 - **Fighter**: melee; defensive actions; distinct actions per weapon; pushes.
@@ -93,7 +93,8 @@ Targeting uses straight lines: rook (orthogonal) or queen (orthogonal + diagonal
 - **Reachable**: in a straight line, and every tile between you and it is free; needs no sight.
 - **You have X**: counts X on you and on your tile.
 - **Adjacent**: orthogonal (4 tiles).
-- **Attack**: any action that deals damage.
+- **Attack**: any action that deals damage. All damage one action deals is one attack, however many hits: Holy doubles
+  every hit and spends its Radiance once, and Retaliate checks once, after the last hit.
 - **Connected**: linked through a chain of adjacent tiles holding the named token.
 - **Element**: any token of Earth, Ice, Fire or Storm. Bold keyword; each token icon in its details is tappable.
 - Attacks and pushes always need a visible target, on top of their other constraints, unless the action says otherwise
@@ -174,9 +175,30 @@ Cryophant (Ice):
   paid.
 - **Embrittle**: cost 1 Ice; choose a visible monster with Ice (on it or its tile); it gains **Brittle** status.
 
-Earth (future class):
+Lithurge (Earth):
 
-- **Rampart**: cost 1 Earth; an adjacent tile gains Wall status (blocks movement and line of sight). Removed when the tile has no Earth.
+- General Elementalist actions: Absorb, Elemental Walk, Magic Missile.
+- **Shape Earth**: cost 1 Earth; choose a visible free tile; put the Earth paid on it; it gains **Wall** status.
+- **Root**: cost 1 Earth; choose a visible unit with Earth; it gains **Rooted** status.
+  A Rooted Rat takes 1 each time it tries to flee. Pound on a Rooted monster deals 3 (1 from Rooted, then 2 as
+  blocked). Pushing a Rooted hero, or pushing a hero into a Rooted unit, harms that hero.
+- **Iron Skin**: cost all Earth (minimum 1); choose a visible hero (yourself included); put 1 Earth and N Shields on it,
+  where N is the Earth paid; it gains **Rooted** and **Blocking** status. A Shield source for the Fighter; an ally
+  becomes an anvil that can take hits. Its Shields cancel the Swords and Arrows it has, and Storm it has cancels the
+  Earth (ending Rooted).
+- **Excavate**: put 1 Earth on your tile for each adjacent Wall, board wall and board edge (units don't count).
+  Up to 2 in a corner, more in a pocket; a Shape Earth beside you pays for itself. Suits a Rooted Lithurge.
+- **Stomp**: cost 1 Earth; **Move** 1; put 1 Earth on each adjacent tile (units' tiles and Walls included; board walls
+  hold none); **Push 1** each adjacent unit away from you, all at once as one step. Rooted, you stay and take 1, then
+  the rest happens. Pushed units leave the Earth behind. Adjacent Rooted units are Crushed and units pushed into
+  Rooted units take 1, so it can hit several at once; allies are pushed too. The Earth cancels adjacent Storm.
+- **Petrify**: cost 1 Earth; choose a visible monster with at least as much Earth as its HP (on it and its tile); it
+  dies and its Earth goes to its tile, which gains **Wall** status. A kill without damage: not an attack, so Holy,
+  Brittle, Electrocuted and Retaliate don't apply; Fire Burst still does. The statue blocks lines of sight; Absorb
+  with Tremor Sense brings its Earth back.
+- **Tremor Sense**: cost 1 Earth; target yourself, with at least 2 Earth; gain **Tremor Sense** status.
+  With it, Absorb takes the Earth of Walls in your row and column, so they fall and their Earth returns to you.
+  Board walls hold no tokens, so they stay.
 
 ### Rogue (draft)
 
@@ -418,7 +440,7 @@ Defined statuses are written as Effect / Ends:
 
 #### Holy
 
-**Effect:** Your attacks deal double damage and each costs all your Radiance.  
+**Effect:** Your attacks deal double damage (every hit of the attack) and each costs all your Radiance.  
 **Ends:** When you have no Radiance.
 
 #### Flaming Blade
@@ -437,7 +459,7 @@ Darkness.
 
 **Effect:** Nothing is visible to you, so you cannot attack or target anything that needs to be visible: Retaliate and
 Overwatch do nothing; Fire Burst and Evasive still work. A Blinded hero keeps only actions whose target need not be visible
-(moves, Self actions, Sweep).
+(moves, Self actions, Sweep). **Tremor Sense** still works.
 Does not count as neutralised.  
 **Ends:** When you have no Darkness.
 
@@ -459,6 +481,20 @@ Counts as neutralised.
 **Effect:** Each time you take damage, from any source, you take 1 more (after the attacker's modifiers).  
 **Ends:** When you have no Ice (on you and your tile).
 
+#### Wall
+
+**Effect:** (Tile.) Acts exactly like a board wall: units cannot enter it, pushes stop before it, and lines of sight
+stop before it, so it and its tokens are not visible.  
+**Ends:** When the tile has no Earth (e.g. Storm cancels it).
+
+#### Rooted
+
+**Effect:** You cannot **Move**, be pushed or **Teleport**. Each time you would, you stay and take 1 damage; a push on
+you is blocked. A unit pushed into you takes 1 damage (you take none). Both are attacks by whoever pushed (by you, for
+your own Move or Teleport), so their Holy and Flaming Blade apply and Retaliate strikes them. The damage happens as the
+push is tried, before anything the action does when blocked (e.g. Pound's 2).  
+**Ends:** When you have no Earth (on you and your tile).
+
 #### Slippery
 
 **Effect:** (Tile.) Whenever a unit **Moves** into it (the keyword, so not pushes or teleports), it then moves 1 extra
@@ -472,6 +508,12 @@ afterwards. If the extra tile is Slippery too, it slides again. Resolves as a re
 you stand in Fog); anything that needs a visible target can target it. One-way: what others see is unchanged.
 **Blinded** overrides it. Adjacent and Reachable still count from your own tile.  
 **Ends:** When you have no Ice (on you and your tile).
+
+#### Tremor Sense
+
+**Effect:** Every tile in your row and column, and any unit on it, is visible to you; nothing blocks these lines
+(units, Walls, board walls, Fog). **Blinded** does not affect it.  
+**Ends:** When you have no Earth (on you and your tile).
 
 ### Alchemy
 
@@ -514,7 +556,7 @@ Pairs:
 
 ## Open Questions
 
-- Fighter Shield source: nothing creates Shields since Brace was removed (only puzzle setup). Revisit with Brace.
+- Fighter Shield source: since Brace was removed, only Iron Skin (Lithurge) and puzzle setup create Shields.
 - Do units/walls block line targeting?
 - Other Elementalists: one class per Element, or pair non-opposed Elements (e.g. Ice + Earth)?
 - Terrain (pits, hazards) in v1? Terrain = tile statuses. Walls exist: permanent, they act exactly like the board edge.
@@ -522,6 +564,7 @@ Pairs:
 - Later: statuses ending on non-token conditions (e.g. "next attack").
 - Later: Provoke and boxing monsters in as neutralisation.
 - Later: special days / challenge rule twists.
+- Rooted: the damage from trying to move it costs no Earth, so it is unlimited while Rooted lasts; revisit if too strong.
 - Later (special mechanics): tokens with innate effects (e.g. fire tile burns whoever enters).
 - Later (special mechanics): derived statuses (true while a token condition holds, e.g. Lit while it has Radiance).
 
@@ -575,10 +618,37 @@ Ice Elementalist names (Cryophant picked: "frost-revealer", after hierophant; pr
 - Cryarch: a ruler's title; reads like a boss.
 - Cryomage: bland.
 
+Earth Elementalist names (Lithurge picked: "stone-worker", after thaumaturge; a fourth naming scheme, short, fits walls):
+
+- Geomancer, Terramancer: reuse the -mancer suffix; real geomancy is divination, not earth-shaping.
+- Lapidarius: real Latin (stonecutter; medieval lapidaries on stones' powers) but reads as a craftsman; repeats -arius.
+- Terrarius: invented Latin like Glaciarius; repeats -arius; one letter from terrarium.
+- Lithophant, Terraphant: reuse Cryophant's -phant; Terraphant reads as an elephant joke.
+- Tellurian: reads as an adjective or "earthling"; echoes tellurium.
+- Terrasmith: generic fantasy compound.
+
+Lithurge actions:
+
+- Rampart: renamed Shape Earth; any visible free tile instead of adjacent.
+- Quarry (take 2 Earth from an adjacent wall, board walls included): plain gainer.
+- Stone Passage (teleport through an adjacent wall): a third teleport beside Teleport and Sneak.
+- Landslide (slide an adjacent Wall 1, pushing the unit in front): moving a tile status is a new rule.
+- Earth source alternatives (Excavate picked; unlike Quarry it scales with position): Ground (a visible tile's Storm
+  becomes Earth; a converter needing a partner), Fault Line (Earth on each tile in a line to a wall; near Kindle).
+  Rubble went with Shatter.
+- Shatter (Topple: an adjacent Wall's Earth falls on the unit beyond, damaging it for that much; Shrapnel: 1 damage
+  to monsters around a Wall; Rubble: a Wall crumbles into 1 Earth on each adjacent tile): cut.
+- Petrify alternatives (Statue picked, kept the name Petrify; Frozen already owns "cannot act"): Living Wall (a hero
+  cannot act and blocks lines of sight; Frozen on monsters, near Flash Freeze's carry trick), Token Lock (a unit's
+  tokens cannot be spent, removed or cancelled; abstract, and breaks "alchemy always").
+- Root vs Pound, other rulings: Pound decides first, no push so Rooted adds nothing (Root gives Pound no more than a
+  wall); cut Pound's blocked clause (Pound becomes an adjacent Strong Wind); Pound puts its Earth on the target and
+  pushes (the Fighter loses a damage option).
+
 Cryophant actions:
 
 - Condense (a tile's Darkness into Ice, ending Fog): cut.
-- Shatter (consume a Frozen monster's Ice, damage it for that much): cut.
+- Shatter (consume a Frozen monster's Ice, damage it for that much): cut; Shatter fits the Lithurge better.
 - Rime Snare (tile status: a unit entering it with Ice gains Frozen): cut.
 - Water Gate (teleport a visible hero with Ice to a visible free tile with Ice): overlaps Tempestarius Teleport.
 - Names for Embrittle: Frostbite (hints damage over time), Fracture (echoes cut Shatter, implies damage),
