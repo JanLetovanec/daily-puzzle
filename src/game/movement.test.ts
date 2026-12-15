@@ -11,7 +11,7 @@ describe("push", () => {
     const state = aPuzzle({ monsters: [aMonster("goblin", at(0, 0))] });
 
     // Act
-    const { state: next, blocked } = push(state, "goblin", RIGHT, 2);
+    const { state: next, blocked } = push(state, "goblin", RIGHT, 2, "goblin");
 
     // Assert
     expect(blocked).toBe(false);
@@ -23,7 +23,7 @@ describe("push", () => {
     const state = aPuzzle({ monsters: [aMonster("goblin", at(0, 0)), aMonster("rat", at(2, 0))] });
 
     // Act
-    const { state: next, blocked } = push(state, "goblin", RIGHT, 3);
+    const { state: next, blocked } = push(state, "goblin", RIGHT, 3, "goblin");
 
     // Assert
     expect(blocked).toBe(true);
@@ -35,7 +35,7 @@ describe("push", () => {
     const state = aPuzzle({ monsters: [aMonster("goblin", at(3, 0))] });
 
     // Act
-    const { state: next, blocked } = push(state, "goblin", RIGHT, 3);
+    const { state: next, blocked } = push(state, "goblin", RIGHT, 3, "goblin");
 
     // Assert
     expect(blocked).toBe(true);
@@ -47,7 +47,7 @@ describe("push", () => {
     const state = aPuzzle({ monsters: [aMonster("goblin", at(0, 0))], walls: [at(2, 0)] });
 
     // Act
-    const { state: next, blocked } = push(state, "goblin", RIGHT, 3);
+    const { state: next, blocked } = push(state, "goblin", RIGHT, 3, "goblin");
 
     // Assert
     expect(blocked).toBe(true);
@@ -62,7 +62,7 @@ describe("push", () => {
     });
 
     // Act
-    const { state: next } = push(state, "goblin", RIGHT, 2);
+    const { state: next } = push(state, "goblin", RIGHT, 2, "goblin");
 
     // Assert
     expect(unitCounts(next, "goblin")).toEqual({});

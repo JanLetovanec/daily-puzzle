@@ -21,7 +21,7 @@ import {
   getHero,
   getUnit,
   isHero,
-  isWall,
+  isBoardWall,
   tokensOnTile,
   unitAt,
   type Failure,
@@ -117,7 +117,7 @@ export function PuzzleBoard({ startingPuzzle, children }: { startingPuzzle: Puzz
       playback.skip();
       return;
     }
-    if (isWall(state, position)) {
+    if (isBoardWall(state, position)) {
       setSelection(undefined);
       return;
     }

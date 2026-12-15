@@ -1,6 +1,6 @@
 import { mixWithTile } from "./alchemy";
 import { adjacentPositions, directionTo, pathTo, samePosition, step, type Position } from "./board";
-import { damage, overwatch } from "./combat";
+import { attack, damage, overwatch } from "./combat";
 import {
   findUnit,
   getHero,
@@ -9,8 +9,10 @@ import {
   isHero,
   monsterAt,
   tokensOnTile,
+  unitAt,
   updateUnit,
   type PuzzleState,
+  type Unit,
 } from "./puzzle";
 import { endStatusesWithoutTokens, hasStatus, loseStatus, tileStatusesAt } from "./statuses";
 import { checkpoint, type StepCause } from "./steps";
@@ -22,10 +24,18 @@ type AfterEntering = (state: PuzzleState, position: Position) => PuzzleState;
 
 const NOTHING_MORE: AfterEntering = (state) => state;
 
+function placeUnit(state: PuzzleState, unitId: string, position: Position): PuzzleState {
+  return loseStatus(updateUnit(state, unitId, () => ({ position })), unitId, "blockingArea");
+}
+
+function reactToArrival(state: PuzzleState, unitId: string): PuzzleState {
+  const unit = getUnit(state, unitId);
+  return isHero(unit) ? overwatch(state, unitId) : overwatch(hallowedStrike(state, unit.position));
+}
+
 function enterTile(state: PuzzleState, unitId: string, position: Position, cause: StepCause): PuzzleState {
-  const moved = loseStatus(updateUnit(state, unitId, () => ({ position })), unitId, "blockingArea");
-  const entered = checkpoint(endStatusesWithoutTokens(mixWithTile(moved, unitId)), cause);
-  return isHero(getUnit(entered, unitId)) ? overwatch(entered, unitId) : overwatch(hallowedStrike(entered, position));
+  const moved = placeUnit(state, unitId, position);
+  return reactToArrival(checkpoint(endStatusesWithoutTokens(mixWithTile(moved, unitId)), cause), unitId);
 }
 
 function hallowedStrike(state: PuzzleState, position: Position): PuzzleState {
@@ -37,6 +47,15 @@ function hallowedStrike(state: PuzzleState, position: Position): PuzzleState {
   return damage(state, monster.id, radiance);
 }
 
+function isRooted(unit: Unit | undefined) {
+  return unit !== undefined && hasStatus(unit, "rooted");
+}
+
+function strainAgainstRoots(state: PuzzleState, unitId: string, direction: Position): PuzzleState {
+  const strained = checkpoint(state, { kind: "blocked", unitId, direction });
+  return isHero(getUnit(state, unitId)) ? attack(strained, unitId, [unitId], 1) : damage(strained, unitId, 1);
+}
+
 function isSlippery(state: PuzzleState, unitId: string) {
   const unit = findUnit(state, unitId);
   return unit !== undefined && tileStatusesAt(state, unit.position).includes("slippery");
@@ -45,7 +64,7 @@ function isSlippery(state: PuzzleState, unitId: string) {
 function slideOn(state: PuzzleState, unitId: string, direction: Position, afterEntering: AfterEntering): PuzzleState {
   let current = state;
   while (isSlippery(current, unitId)) {
-    const { state: slid, blocked } = push(current, unitId, direction, 1);
+    const { state: slid, blocked } = push(current, unitId, direction, 1, unitId);
     const slider = findUnit(slid, unitId);
     if (blocked || !slider) {
       return slid;
@@ -78,7 +97,7 @@ export function walkTo(
   if (!walker || !hasStatus(walker, "hasted")) {
     return walked;
   }
-  const { state: hastened, blocked } = push(walked, unitId, direction, 1);
+  const { state: hastened, blocked } = push(walked, unitId, direction, 1, unitId);
   const hastenedWalker = findUnit(hastened, unitId);
   return blocked || !hastenedWalker
     ? hastened
@@ -93,6 +112,9 @@ export function moveAlong(
 ): PuzzleState {
   let current = state;
   let previous = getUnit(state, unitId).position;
+  if (path.length > 0 && isRooted(getUnit(state, unitId))) {
+    return strainAgainstRoots(state, unitId, directionTo(previous, path[0]));
+  }
   for (const position of path) {
     const moved = stepOnward(current, unitId, directionTo(previous, position), afterEntering);
     if (moved.stopped) {
@@ -126,12 +148,31 @@ export function evade(state: PuzzleState, heroId: string): PuzzleState {
   }, state);
 }
 
-export function push(state: PuzzleState, unitId: string, direction: Position, distance: number): PushResult {
+function isCrushed(state: PuzzleState, pushed: Unit, next: Position) {
+  return isRooted(pushed) || isRooted(unitAt(state, next));
+}
+
+function crush(state: PuzzleState, pusherId: string, unitIds: string[]) {
+  return isHero(getUnit(state, pusherId))
+    ? attack(state, pusherId, unitIds, 1)
+    : unitIds.reduce((current, unitId) => damage(current, unitId, 1), state);
+}
+
+export function push(
+  state: PuzzleState,
+  unitId: string,
+  direction: Position,
+  distance: number,
+  pusherId: string,
+): PushResult {
   let current = state;
   for (let pushed = 0; pushed < distance; pushed++) {
-    const next = step(getUnit(current, unitId).position, direction);
-    if (!isFree(current, next)) {
-      return { state: checkpoint(current, { kind: "blocked", unitId, direction }), blocked: true };
+    const unit = getUnit(current, unitId);
+    const next = step(unit.position, direction);
+    const crushed = isCrushed(current, unit, next);
+    if (crushed || !isFree(current, next)) {
+      const bumped = checkpoint(current, { kind: "blocked", unitId, direction });
+      return { state: crushed ? crush(bumped, pusherId, [unitId]) : bumped, blocked: true };
     }
     current = enterTile(current, unitId, next, { kind: "push", unitId });
     if (!findUnit(current, unitId)) {
@@ -139,4 +180,25 @@ export function push(state: PuzzleState, unitId: string, direction: Position, di
     }
   }
   return { state: current, blocked: false };
+}
+
+export function pushAllAway(state: PuzzleState, pusherId: string, origin: Position): PuzzleState {
+  const around = adjacentPositions(origin).flatMap((position) => unitAt(state, position) ?? []);
+  const shoves = around.map((unit) => ({ unit, next: step(unit.position, directionTo(origin, unit.position)) }));
+  const crushedIds = shoves.filter(({ unit, next }) => isCrushed(state, unit, next)).map(({ unit }) => unit.id);
+  const moving = shoves.filter(({ unit, next }) => !crushedIds.includes(unit.id) && isFree(state, next));
+  if (moving.length === 0) {
+    return crush(state, pusherId, crushedIds);
+  }
+  const moved = moving.reduce(
+    (current, { unit, next }) => mixWithTile(placeUnit(current, unit.id, next), unit.id),
+    state,
+  );
+  const unitIds = moving.map(({ unit }) => unit.id);
+  const shoved = checkpoint(endStatusesWithoutTokens(moved), { kind: "shove", unitIds });
+  const arrived = unitIds.reduce(
+    (current, unitId) => (findUnit(current, unitId) ? reactToArrival(current, unitId) : current),
+    shoved,
+  );
+  return crush(arrived, pusherId, crushedIds);
 }

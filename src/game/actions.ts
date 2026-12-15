@@ -8,6 +8,7 @@ import {
   allPositions,
   directionTo,
   distanceBetween,
+  isOnBoard,
   pathTo,
   samePosition,
   step,
@@ -15,15 +16,16 @@ import {
   surroundingPositions,
   type Position,
 } from "./board";
-import { attack, overwatch, startWatching, stopWatching } from "./combat";
+import { attack, finishAttacking, overwatch, slay, startAttacking, startWatching, stopWatching } from "./combat";
 import { canPay, payCost, tokensYouHave, type Cost, type Payment } from "./costs";
 import type { ActionId, Hero } from "./heroes";
-import { evade, push, teleport, walkTo } from "./movement";
+import { evade, push, pushAllAway, teleport, walkTo } from "./movement";
 import {
   findUnit,
   getHero,
   getUnit,
   isFree,
+  isBoardWall,
   isHero,
   isOpen,
   isWall,
@@ -54,6 +56,8 @@ const ONE_FIRE: Cost = { type: "fire", count: 1 };
 const ONE_STORM: Cost = { type: "storm", count: 1 };
 
 const ONE_ICE: Cost = { type: "ice", count: 1 };
+
+const ONE_EARTH: Cost = { type: "earth", count: 1 };
 
 const LONGEST_LINE = Math.max(BOARD_COLUMNS, BOARD_ROWS);
 
@@ -89,6 +93,7 @@ type ActionRule = {
   cost?: Cost;
   extraCost?: Cost;
   sightless?: true;
+  movesYou?: true;
   targets: (state: PuzzleState, hero: Hero) => Position[];
   choices?: (state: PuzzleState, hero: Hero, target: Position) => ActionChoice[];
   resolve: (state: PuzzleState, heroId: string, target: Position, paid: number, choice?: ActionChoice) => PuzzleState;
@@ -144,16 +149,25 @@ function isNew(known: Position[]) {
   return (position: Position) => !known.some((seen) => samePosition(seen, position));
 }
 
+function withoutRepeats(positions: Position[]) {
+  return positions.filter((position, index) => isNew(positions.slice(0, index))(position));
+}
+
+function tremorTiles(state: PuzzleState, { column, row }: Position) {
+  return allPositions().filter(
+    (position) => (position.column === column || position.row === row) && !isBoardWall(state, position),
+  );
+}
+
 function heroSight(state: PuzzleState, hero: Hero) {
+  const sensed = hasStatus(hero, "tremorSense") ? tremorTiles(state, hero.position) : [];
   if (hasStatus(hero, "blinded")) {
-    return [];
+    return sensed;
   }
-  const seen = visibleTiles(state, hero.position);
-  if (!hasStatus(hero, "scrying")) {
-    return seen;
-  }
-  const icy = allPositions().filter((position) => tokensOn(state, position, "ice") > 0);
-  return [...seen, ...icy.filter(isNew(seen))];
+  const scried = hasStatus(hero, "scrying")
+    ? allPositions().filter((position) => tokensOn(state, position, "ice") > 0)
+    : [];
+  return withoutRepeats([...visibleTiles(state, hero.position), ...scried, ...sensed]);
 }
 
 function visibleHeroes(state: PuzzleState, hero: Hero, isEligible: (target: Hero) => boolean) {
@@ -307,7 +321,7 @@ function overchargeBlast(state: PuzzleState, target: Position) {
   const drained = endStatusesWithoutTokens(withoutTokensYouHave(state, id, "storm"));
   const blasted = attackMonstersOn(drained, id, surroundingPositions(target), 1);
   return surroundingPositions(target)
-    .filter((position) => !isWall(state, position))
+    .filter((position) => !isBoardWall(state, position))
     .reduce((current, position) => putTokens(current, position, "storm", 1), blasted);
 }
 
@@ -351,6 +365,40 @@ function frostWalk(state: PuzzleState, heroId: string, target: Position) {
   return walkTo(iced, heroId, target, (current, position) => putTokens(current, position, "ice", 1));
 }
 
+function excavatedEarth(state: PuzzleState, position: Position) {
+  return ROOK_DIRECTIONS.map((direction) => step(position, direction)).filter(
+    (next) => !isOnBoard(next) || isWall(state, next),
+  ).length;
+}
+
+function stompTargets(state: PuzzleState, hero: Hero) {
+  return hasStatus(hero, "rooted") ? [hero.position] : [hero.position, ...freeTilesAround(state, hero.position)];
+}
+
+function stomp(state: PuzzleState, heroId: string, target: Position) {
+  const stayed = samePosition(getUnit(state, heroId).position, target);
+  const stomped = stayed ? state : walkTo(state, heroId, target);
+  const { position } = getUnit(stomped, heroId);
+  const quaked = adjacentPositions(position)
+    .filter((tile) => !isBoardWall(stomped, tile))
+    .reduce((current, tile) => putTokens(current, tile, "earth", 1), stomped);
+  return pushAllAway(quaked, heroId, position);
+}
+
+function canBePetrified(state: PuzzleState, unit: Unit) {
+  return !isHero(unit) && tokensYouHave(state, unit, "earth") >= unit.hp;
+}
+
+function petrify(state: PuzzleState, target: Position) {
+  const monster = monsterAt(state, target);
+  if (!monster) {
+    throw new Error(`No monster to petrify at ${target.column},${target.row}.`);
+  }
+  const earth = tokensYouHave(state, monster, "earth");
+  const statue = putTokens(withoutTokensYouHave(state, monster.id, "earth"), target, "earth", earth);
+  return slay(gainTileStatus(statue, target, "wall"), monster.id);
+}
+
 function skulkAgainIfDark(state: PuzzleState, heroId: string) {
   if (!canPay(state, getUnit(state, heroId), ONE_DARKNESS)) {
     return state;
@@ -362,11 +410,13 @@ function skulkAgainIfDark(state: PuzzleState, heroId: string) {
 
 export const ACTION_RULES: Record<ActionId, ActionRule> = {
   move: {
+    movesYou: true,
     sightless: true,
     targets: (state, hero) => straightLineTiles(hero.position, 2, (position) => !isFree(state, position)),
     resolve: (state, heroId, target) => walkTo(state, heroId, target),
   },
   diagonalMove: {
+    movesYou: true,
     sightless: true,
     targets: (state, hero) =>
       straightLineTiles(hero.position, 2, (position) => !isFree(state, position), DIAGONAL_DIRECTIONS),
@@ -381,7 +431,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     targets: heroSight,
     resolve: (state, _heroId, target) =>
       [target, ...adjacentPositions(target)]
-        .filter((position) => !isWall(state, position))
+        .filter((position) => !isBoardWall(state, position))
         .reduce((current, position) => giveTokens(current, position, "radiance", 1), state),
   },
   haste: {
@@ -443,6 +493,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     },
   },
   charge: {
+    movesYou: true,
     targets: (state, hero) =>
       ROOK_DIRECTIONS.flatMap((direction) => {
         const target = firstUnitInLine(state, hero.position, direction);
@@ -453,7 +504,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
       const direction = directionFromUnit(state, heroId, target);
       const arrived = walkTo(state, heroId, step(target, direction, -1));
       const hit = attack(arrived, heroId, [unitId], 1);
-      return findUnit(hit, unitId) ? push(hit, unitId, direction, 1).state : hit;
+      return findUnit(hit, unitId) ? push(hit, unitId, direction, 1, heroId).state : hit;
     },
   },
   guard: { sightless: true, targets: selfWithAtLeast("shield", 1), resolve: gain("blocking") },
@@ -462,7 +513,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     targets: selfWithAtLeast("shield", 1),
     resolve: (state, heroId) => {
       const shielded = adjacentPositions(getUnit(state, heroId).position)
-        .filter((position) => !isWall(state, position))
+        .filter((position) => !isBoardWall(state, position))
         .reduce((current, position) => putTokens(current, position, "shield", 1), state);
       return gainStatus(shielded, heroId, "blockingArea");
     },
@@ -490,9 +541,10 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     cost: { type: "shield", count: "all" },
     targets: adjacentUnits,
     resolve: (state, heroId, target, paid) =>
-      push(state, unitIdAt(state, target), directionFromUnit(state, heroId, target), paid).state,
+      push(state, unitIdAt(state, target), directionFromUnit(state, heroId, target), paid, heroId).state,
   },
   shadowBlade: {
+    movesYou: true,
     cost: { type: "darkness", count: 1 },
     targets: (state, hero) =>
       adjacentUnits(state, hero).filter((target) => isFree(state, step(target, directionTo(hero.position, target)))),
@@ -506,7 +558,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     targets: adjacentUnits,
     resolve: (state, heroId, target) => {
       const unitId = unitIdAt(state, target);
-      const { state: pushed, blocked } = push(state, unitId, directionFromUnit(state, heroId, target), 1);
+      const { state: pushed, blocked } = push(state, unitId, directionFromUnit(state, heroId, target), 1, heroId);
       return blocked ? attack(pushed, heroId, [unitId], 2) : pushed;
     },
   },
@@ -516,9 +568,9 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     resolve: (state, heroId, target) => {
       const unitId = unitIdAt(state, target);
       const direction = directionFromUnit(state, heroId, target);
-      let { state: current, blocked } = push(state, unitId, direction, 1);
+      let { state: current, blocked } = push(state, unitId, direction, 1, heroId);
       while (!blocked && isOnIce(current, unitId)) {
-        ({ state: current, blocked } = push(current, unitId, direction, 1));
+        ({ state: current, blocked } = push(current, unitId, direction, 1, heroId));
       }
       return current;
     },
@@ -529,11 +581,13 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     resolve: (state, heroId, target) => attackMonstersOn(state, heroId, connectedTiles(state, target, "storm"), 1),
   },
   skulk: {
+    movesYou: true,
     sightless: true,
     targets: (state, hero) => adjacentPositions(hero.position).filter((position) => isFree(state, position)),
     resolve: (state, heroId, target) => skulkAgainIfDark(walkTo(state, heroId, target), heroId),
   },
   sneak: {
+    movesYou: true,
     cost: ONE_DARKNESS,
     targets: (state, hero) =>
       heroSight(state, hero).filter(
@@ -567,6 +621,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     resolve: (state, heroId, target) => attack(state, heroId, [unitIdAt(state, target)], 3),
   },
   elementalWalk: {
+    movesYou: true,
     sightless: true,
     targets: (state, hero) => straightLineTiles(hero.position, 2, (position) => !isFree(state, position)),
     resolve: (state, heroId, target) =>
@@ -608,7 +663,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     targets: (state, hero) => heroSight(state, hero).filter((position) => hasToken(state, position, "fire")),
     resolve: (state, _heroId, target) =>
       adjacentPositions(target)
-        .filter((position) => !isWall(state, position))
+        .filter((position) => !isBoardWall(state, position))
         .reduce((current, position) => putTokens(current, position, "fire", 1), state),
   },
   scorch: {
@@ -655,6 +710,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     },
   },
   blastOff: {
+    movesYou: true,
     cost: { type: "fire", count: "all" },
     sightless: true,
     targets: blastOffLandings,
@@ -696,9 +752,9 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
         (position) => unitAt(state, position) && freeTilesAround(state, position).length > 0,
       ),
     choices: (state, _hero, target) => freeTilesAround(state, target),
-    resolve: (state, _heroId, target, _paid, choice) => {
+    resolve: (state, heroId, target, _paid, choice) => {
       const destination = tileChoice(choice, "Strong Wind");
-      return push(state, unitIdAt(state, target), directionTo(target, destination), 1).state;
+      return push(state, unitIdAt(state, target), directionTo(target, destination), 1, heroId).state;
     },
   },
   electrocute: {
@@ -708,6 +764,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     resolve: (state, _heroId, target) => electrocuteChain(state, target),
   },
   teleport: {
+    movesYou: true,
     sightless: true,
     targets: (state, hero) =>
       connectedTiles(state, hero.position, "storm").filter((position) => isFree(state, position)),
@@ -733,6 +790,7 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
   },
   scrying: { cost: ONE_ICE, sightless: true, targets: selfWithAtLeast("ice", 2), resolve: gain("scrying") },
   frostWalk: {
+    movesYou: true,
     sightless: true,
     targets: (state, hero) => straightLineTiles(hero.position, 2, (position) => !isFree(state, position)),
     resolve: frostWalk,
@@ -757,9 +815,9 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
         (position) => hasToken(state, position, "ice") && streamTargets(state, position).length > 0,
       ),
     choices: (state, _hero, target) => streamTargets(state, target),
-    resolve: (state, _heroId, target, paid, choice) => {
+    resolve: (state, heroId, target, paid, choice) => {
       const pushed = tileChoice(choice, "Water Stream");
-      return push(state, unitIdAt(state, pushed), directionTo(target, pushed), paid).state;
+      return push(state, unitIdAt(state, pushed), directionTo(target, pushed), paid, heroId).state;
     },
   },
   embrittle: {
@@ -767,6 +825,42 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     targets: (state, hero) => unitsWithAtLeast(state, hero, "ice", 1, isMonster),
     resolve: (state, _heroId, target) => gainStatus(state, unitIdAt(state, target), "brittle"),
   },
+  shapeEarth: {
+    cost: ONE_EARTH,
+    targets: (state, hero) => heroSight(state, hero).filter((position) => isFree(state, position)),
+    resolve: (state, _heroId, target, paid) => gainTileStatus(putTokens(state, target, "earth", paid), target, "wall"),
+  },
+  root: {
+    cost: ONE_EARTH,
+    targets: (state, hero) => unitsWithAtLeast(state, hero, "earth", 1),
+    resolve: (state, _heroId, target) => gainStatus(state, unitIdAt(state, target), "rooted"),
+  },
+  ironSkin: {
+    cost: { type: "earth", count: "all" },
+    targets: (state, hero) => visibleHeroes(state, hero, () => true),
+    resolve: (state, _heroId, target, paid) => {
+      const { id } = heroAt(state, target);
+      const armoured = gainTokens(gainTokens(state, id, "earth", 1), id, "shield", paid);
+      return gainStatus(gainStatus(armoured, id, "rooted"), id, "blocking");
+    },
+  },
+  excavate: {
+    sightless: true,
+    targets: (state, hero) => (excavatedEarth(state, hero.position) > 0 ? [hero.position] : []),
+    resolve: (state, _heroId, target) => putTokens(state, target, "earth", excavatedEarth(state, target)),
+  },
+  stomp: {
+    cost: ONE_EARTH,
+    sightless: true,
+    targets: stompTargets,
+    resolve: stomp,
+  },
+  petrify: {
+    cost: ONE_EARTH,
+    targets: (state, hero) => otherUnitsInSight(state, hero, (unit) => canBePetrified(state, unit)),
+    resolve: (state, _heroId, target) => petrify(state, target),
+  },
+  tremorSense: { cost: ONE_EARTH, sightless: true, targets: selfWithAtLeast("earth", 2), resolve: gain("tremorSense") },
 };
 
 export function actionTargets(state: PuzzleState, hero: Hero, actionId: ActionId): Position[] {
@@ -793,15 +887,18 @@ export function actionChoices(
   return choices && choices.length > 0 ? choices : undefined;
 }
 
-export type Availability = "ready" | "failed" | "frozen" | "used" | "cannotPay" | "noTarget";
+export type Availability = "ready" | "failed" | "frozen" | "rooted" | "used" | "cannotPay" | "noTarget";
 
 export function actionAvailability(state: PuzzleState, hero: Hero, actionId: ActionId): Availability {
-  const { cost, extraCost } = ACTION_RULES[actionId];
+  const { cost, extraCost, movesYou } = ACTION_RULES[actionId];
   if (state.failure) {
     return "failed";
   }
   if (hasStatus(hero, "frozen")) {
     return "frozen";
+  }
+  if (movesYou && hasStatus(hero, "rooted")) {
+    return "rooted";
   }
   if (hero.usedActionIds.includes(actionId)) {
     return "used";
@@ -865,9 +962,11 @@ export function tryPerformAction(
     return undefined;
   }
   const rule = ACTION_RULES[actionId];
-  const { state: settled, paid } = payActionCosts(startWatching(markUsed(state, heroId, actionId)), heroId, rule);
+  const started = startAttacking(startWatching(markUsed(state, heroId, actionId)));
+  const { state: settled, paid } = payActionCosts(started, heroId, rule);
   const paidState = rule.cost ? checkpoint(settled, { kind: "pay" }) : settled;
-  const resolved = overwatch(endStatusesWithoutTokens(rule.resolve(paidState, heroId, target, paid, choice)));
+  const attacked = finishAttacking(rule.resolve(paidState, heroId, target, paid, choice), heroId);
+  const resolved = overwatch(endStatusesWithoutTokens(attacked));
   return stopWatching(overwatch(endStatusesWithoutTokens(evade(resolved, heroId))));
 }
 

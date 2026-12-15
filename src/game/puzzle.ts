@@ -1,7 +1,7 @@
 import { ROOK_DIRECTIONS, isOnBoard, samePosition, step, type Position } from "./board";
 import type { Hero } from "./heroes";
 import type { Monster } from "./monsters";
-import type { MonsterStatusId, TileStatus } from "./statuses";
+import type { MonsterStatusId, TileStatus, TileStatusId } from "./statuses";
 import type { Token } from "./tokens";
 
 export type TileTokens = { position: Position; tokens: Token[] };
@@ -18,7 +18,10 @@ export type PuzzleState = {
   tileStatuses: TileStatus[];
   failure?: Failure;
   sightings?: string[];
+  actionAttack?: ActionAttack;
 };
+
+export type ActionAttack = { holy?: boolean; hitIds: string[] };
 
 export type Unit = Hero | Monster;
 
@@ -73,8 +76,16 @@ export function getHero(state: PuzzleState, id: string): Hero {
   return hero;
 }
 
-export function isWall(state: PuzzleState, position: Position) {
+export function isBoardWall(state: PuzzleState, position: Position) {
   return state.walls.some((wall) => samePosition(wall, position));
+}
+
+function hasTileStatus(state: PuzzleState, position: Position, status: TileStatusId) {
+  return state.tileStatuses.some((tile) => tile.status === status && samePosition(tile.position, position));
+}
+
+export function isWall(state: PuzzleState, position: Position) {
+  return isBoardWall(state, position) || hasTileStatus(state, position, "wall");
 }
 
 export function isOpen(state: PuzzleState, position: Position) {
@@ -86,7 +97,7 @@ export function isFree(state: PuzzleState, position: Position) {
 }
 
 export function isInFog(state: PuzzleState, position: Position) {
-  return state.tileStatuses.some((tile) => tile.status === "fog" && samePosition(tile.position, position));
+  return hasTileStatus(state, position, "fog");
 }
 
 function letsSightThrough(state: PuzzleState, position: Position) {

@@ -51,6 +51,12 @@ asserting each replaced anchor occurs once.
 - Rule changes go in their section (Heroes, Actions, Vocabulary, Statuses); remove answered Open Questions,
   add new deferred ones.
 
+## Placeholder icons
+
+When coding a class, every new action, status and unit icon starts as a placeholder: an SVG in the house
+`viewBox="-55 -55 110 110"` holding only the white (`#ffffff`) first letter of its name with a dark `#1c1f23` outline.
+Real icons come later through the icon-draft skill.
+
 ## Test board
 
 Once the class is coded, build a dev scenario in `src/game/puzzles/scenarios.ts` (test factory) where every one of its

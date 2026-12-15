@@ -94,7 +94,8 @@ Targeting uses straight lines: rook (orthogonal) or queen (orthogonal + diagonal
 - **You have X**: counts X on you and on your tile.
 - **Adjacent**: orthogonal (4 tiles).
 - **Attack**: any action that deals damage. All damage one action deals is one attack, however many hits: Holy doubles
-  every hit and spends its Radiance once, and Retaliate checks once, after the last hit.
+  every hit and spends its Radiance once, and Retaliate checks once, at the end of the action (so an Ogre pushed away
+  by the same action does not strike back).
 - **Connected**: linked through a chain of adjacent tiles holding the named token.
 - **Element**: any token of Earth, Ice, Fire or Storm. Bold keyword; each token icon in its details is tappable.
 - Attacks and pushes always need a visible target, on top of their other constraints, unless the action says otherwise
@@ -188,9 +189,9 @@ Lithurge (Earth):
   Earth (ending Rooted).
 - **Excavate**: put 1 Earth on your tile for each adjacent Wall, board wall and board edge (units don't count).
   Up to 2 in a corner, more in a pocket; a Shape Earth beside you pays for itself. Suits a Rooted Lithurge.
-- **Stomp**: cost 1 Earth; **Move** 1; put 1 Earth on each adjacent tile (units' tiles and Walls included; board walls
-  hold none); **Push 1** each adjacent unit away from you, all at once as one step. Rooted, you stay and take 1, then
-  the rest happens. Pushed units leave the Earth behind. Adjacent Rooted units are Crushed and units pushed into
+- **Stomp**: cost 1 Earth; **Move** up to 1 (you may stay; Rooted, you must); put 1 Earth on each adjacent tile
+  (units' tiles and Walls included; board walls hold none); **Push 1** each adjacent unit away from you, all at once as
+  one step. Pushed units leave the Earth behind. Adjacent Rooted units are Crushed and units pushed into
   Rooted units take 1, so it can hit several at once; allies are pushed too. The Earth cancels adjacent Storm.
 - **Petrify**: cost 1 Earth; choose a visible monster with at least as much Earth as its HP (on it and its tile); it
   dies and its Earth goes to its tile, which gains **Wall** status. A kill without damage: not an attack, so Holy,
@@ -489,10 +490,11 @@ stop before it, so it and its tokens are not visible.
 
 #### Rooted
 
-**Effect:** You cannot **Move**, be pushed or **Teleport**. Each time you would, you stay and take 1 damage; a push on
-you is blocked. A unit pushed into you takes 1 damage (you take none). Both are attacks by whoever pushed (by you, for
-your own Move or Teleport), so their Holy and Flaming Blade apply and Retaliate strikes them. The damage happens as the
-push is tried, before anything the action does when blocked (e.g. Pound's 2).  
+**Effect:** A hero cannot use actions that **Move** or **Teleport** them (Stomp can still stay in place). When anything
+else would move you (a push, a Rat fleeing), you stay and take 1 damage; a push on you is blocked. A unit that would
+enter your tile (pushed, sliding, or a Hasted extra step) takes 1 damage (you take none). Both are attacks by whoever
+pushed (by the mover, for its own Move), so their Holy and Flaming Blade apply and Retaliate strikes them. The damage happens as the push is tried, before anything the action does when blocked
+(e.g. Pound's 2).  
 **Ends:** When you have no Earth (on you and your tile).
 
 #### Slippery

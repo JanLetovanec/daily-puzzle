@@ -3,6 +3,7 @@ import type { PuzzleState } from "./puzzle";
 
 export type StepCause =
   | { kind: "walk" | "push"; unitId: string }
+  | { kind: "shove"; unitIds: string[] }
   | { kind: "teleport"; unitId: string; from: Position }
   | { kind: "blocked"; unitId: string; direction: Position }
   | { kind: "strike"; unitId: string; target: Position }

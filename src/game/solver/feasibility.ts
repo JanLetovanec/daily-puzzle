@@ -62,6 +62,13 @@ export const ACTION_TRAITS: Record<ActionId, ActionTraits> = {
   freezeGround: { aim: "line", attacks: false, pushes: false, needs: ["earth", "ice"] },
   waterStream: { aim: "line", attacks: false, pushes: true, needs: ["ice"] },
   embrittle: { aim: "line", attacks: false, pushes: false, needs: ["ice"] },
+  shapeEarth: { aim: "line", attacks: false, pushes: false, needs: ["earth"] },
+  root: { aim: "line", attacks: false, pushes: false, needs: ["earth"] },
+  ironSkin: { aim: "anyone", attacks: false, pushes: false, needs: ["earth"] },
+  excavate: { aim: "self", attacks: false, pushes: false, needs: [] },
+  stomp: { aim: "line", attacks: false, pushes: true, needs: ["earth"] },
+  petrify: { aim: "line", attacks: true, pushes: false, needs: ["earth"] },
+  tremorSense: { aim: "self", attacks: false, pushes: false, needs: ["earth"] },
 };
 
 export const DISARMING_ACTIONS: ReadonlySet<ActionId> = new Set([

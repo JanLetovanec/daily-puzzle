@@ -47,7 +47,7 @@ export const TERMS: Record<TermId, Term> = {
   },
   holy: {
     name: "Holy",
-    effect: "Your attacks deal double damage and each costs all your {radiance}.",
+    effect: "Your attacks deal double damage (every hit of the attack) and each costs all your {radiance}.",
     ends: "When you have no {radiance}.",
   },
   flamingBlade: {
@@ -63,7 +63,8 @@ export const TERMS: Record<TermId, Term> = {
   retaliate: {
     name: "Retaliate",
     effect:
-      "When an attack damages you and you survive: if the attacker is [[visible|visible]] and adjacent, **Cost** 1 {sword}; " +
+      "When an attack damages you and you survive, at the end of the attacker's action: if the attacker is " +
+      "[[visible|visible]] and adjacent, **Cost** 1 {sword}; " +
       "[[damage|Damage]] it for 1.",
     ends: "When you have no {sword}.",
   },
@@ -89,7 +90,9 @@ export const TERMS: Record<TermId, Term> = {
   },
   blinded: {
     name: "Blinded",
-    effect: "Nothing is [[visible|visible]] to you, so you cannot attack or target anything that needs to be visible.",
+    effect:
+      "Nothing is [[visible|visible]] to you, so you cannot attack or target anything that needs to be visible. " +
+      "[[tremorSense|Tremor Sense]] still works.",
     ends: "When you have no {darkness}.",
   },
   electrocuted: {
@@ -118,6 +121,21 @@ export const TERMS: Record<TermId, Term> = {
       "Others still see as usual. [[blinded|Blinded]] overrides it.",
     ends: "When you have no {ice}.",
   },
+  rooted: {
+    name: "Rooted",
+    effect:
+      "You cannot use actions that [[move]] or [[teleport]] you. When anything else would move you (a push, a Rat " +
+      "fleeing), you stay and take 1 damage. A unit that would enter your tile (pushed, sliding or a Hasted step) " +
+      "takes 1 damage (you take none). Both are attacks by whoever pushed (by the mover, for its own Move).",
+    ends: "When you have no {earth}.",
+  },
+  tremorSense: {
+    name: "Tremor Sense",
+    effect:
+      "Every tile in your row and column, and any unit on it, is [[visible|visible]] to you; nothing blocks these lines " +
+      "(units, walls, [[fog|Fog]]). [[blinded|Blinded]] does not affect it.",
+    ends: "When you have no {earth}.",
+  },
   hallowed: {
     name: "Hallowed",
     effect: "Whenever a monster enters this tile, it takes damage equal to the {radiance} on the tile.",
@@ -129,6 +147,13 @@ export const TERMS: Record<TermId, Term> = {
       "This tile and any unit on it are not [[visible|visible]], and a unit on it sees only its own tile. " +
       "Units still walk through it.",
     ends: "When the tile has no {darkness}.",
+  },
+  wall: {
+    name: "Wall",
+    effect:
+      "Acts exactly like a board wall: units cannot enter it, pushes stop before it, and lines of sight stop before it, " +
+      "so it and its tokens are not [[visible|visible]].",
+    ends: "When the tile has no {earth}.",
   },
   slippery: {
     name: "Slippery",

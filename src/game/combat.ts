@@ -99,6 +99,15 @@ function burstDeaths(state: PuzzleState, died: Monster[]): PuzzleState {
   return died.reduce(fireBurst, state);
 }
 
+export function slay(state: PuzzleState, monsterId: string): PuzzleState {
+  const monster = currentMonster(state, monsterId);
+  if (!monster) {
+    throw new Error(`No monster "${monsterId}" to slay.`);
+  }
+  const slain = { ...state, monsters: state.monsters.filter(({ id }) => id !== monsterId) };
+  return fireBurst(checkpoint(slain, { kind: "attack" }), monster);
+}
+
 export function damage(state: PuzzleState, monsterId: string, amount: number): PuzzleState {
   const { state: damaged, died } = damageMonsters(state, [{ monsterId, amount }]);
   return burstDeaths(checkpoint(damaged, { kind: "attack" }), died);
@@ -191,13 +200,34 @@ function strikeAlly(state: PuzzleState, attackerId: string, allyId: string): Puz
   return checkpoint(struck, { kind: "strike", unitId: attackerId, target });
 }
 
+export function startAttacking(state: PuzzleState): PuzzleState {
+  return { ...state, actionAttack: { hitIds: [] } };
+}
+
+export function finishAttacking(state: PuzzleState, attackerId: string): PuzzleState {
+  const hitIds = state.actionAttack?.hitIds ?? [];
+  const finished = { ...state };
+  delete finished.actionAttack;
+  return finished.monsters
+    .filter(({ id }) => hitIds.includes(id))
+    .reduce((current, { id }) => retaliate(current, id, attackerId), finished);
+}
+
+function recordHits(state: PuzzleState, holy: boolean, hitIds: string[]): PuzzleState {
+  const known = state.actionAttack?.hitIds ?? [];
+  return { ...state, actionAttack: { holy, hitIds: [...known, ...hitIds.filter((id) => !known.includes(id))] } };
+}
+
+// Within an action every hit is one attack: Holy is decided and paid at the first hit, Retaliate waits for finishAttacking.
 export function attack(state: PuzzleState, attackerId: string, targetIds: string[], amount: number): PuzzleState {
   if (targetIds.length === 0) {
     return state;
   }
   const settled = endStatusesWithoutTokens(state);
   const attacker = getHero(settled, attackerId);
-  const holy = hasStatus(attacker, "holy");
+  const inAction = settled.actionAttack !== undefined;
+  const firstHit = settled.actionAttack?.holy === undefined;
+  const holy = settled.actionAttack?.holy ?? hasStatus(attacker, "holy");
   const flamingBlade = hasStatus(attacker, "flamingBlade");
   const struck = settled.heroes
     .filter((hero) => targetIds.includes(hero.id))
@@ -208,13 +238,15 @@ export function attack(state: PuzzleState, attackerId: string, targetIds: string
     return { monsterId: monster.id, amount: (amount + extra) * (holy ? 2 : 1) };
   });
   const { state: damaged, died } = damageMonsters(struck, hits);
-  const paid = holy ? endStatusesWithoutTokens(payCost(damaged, attackerId, ALL_RADIANCE).state) : damaged;
+  const paid = holy && firstHit ? endStatusesWithoutTokens(payCost(damaged, attackerId, ALL_RADIANCE).state) : damaged;
+  const survivorIds = targets.filter((monster) => !died.includes(monster)).map(({ id }) => id);
+  const recorded = inAction ? recordHits(paid, holy, survivorIds) : paid;
   return struck.monsters.reduce((current, monster) => {
     if (died.includes(monster)) {
       return fireBurst(current, monster);
     }
-    return targets.includes(monster) ? retaliate(current, monster.id, attackerId) : current;
-  }, targets.length > 0 ? checkpoint(paid, { kind: "attack" }) : paid);
+    return targets.includes(monster) && !inAction ? retaliate(current, monster.id, attackerId) : current;
+  }, targets.length > 0 ? checkpoint(recorded, { kind: "attack" }) : recorded);
 }
 
 function coveredByBlockingArea(state: PuzzleState, heroId: string) {

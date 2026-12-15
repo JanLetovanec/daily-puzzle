@@ -56,11 +56,18 @@ export type ActionId =
   | "flashFreeze"
   | "freezeGround"
   | "waterStream"
-  | "embrittle";
+  | "embrittle"
+  | "shapeEarth"
+  | "root"
+  | "ironSkin"
+  | "excavate"
+  | "stomp"
+  | "petrify"
+  | "tremorSense";
 
 export type HeroAction = { id: ActionId; name: string; cost?: RuleText; target: RuleText; effect: RuleText };
 
-export type HeroClass = "Fighter" | "Priest" | "Rogue" | "Pyromancer" | "Tempestarius" | "Cryophant";
+export type HeroClass = "Fighter" | "Priest" | "Rogue" | "Pyromancer" | "Tempestarius" | "Cryophant" | "Lithurge";
 
 export type Hero = {
   id: string;
@@ -505,6 +512,69 @@ export const dummyCryophant: Hero = {
   statuses: [],
 };
 
+export const dummyLithurge: Hero = {
+  id: "lithurge",
+  name: "Lithurge",
+  heroClass: "Lithurge",
+  position: { column: 2, row: 3 },
+  actions: [
+    ...ELEMENTALIST_ACTIONS,
+    {
+      id: "shapeEarth",
+      name: "Shape Earth",
+      cost: "1 {earth}.",
+      target: "A [[visible]] free tile.",
+      effect: "**Put** the {earth} paid on it; it gains [[wall]] status.",
+    },
+    {
+      id: "root",
+      name: "Root",
+      cost: "1 {earth}.",
+      target: "A [[visible]] unit (yourself included) with {earth} (on it or its tile).",
+      effect: "It **gains** [[rooted]] status.",
+    },
+    {
+      id: "ironSkin",
+      name: "Iron Skin",
+      cost: "All your {earth} (minimum 1).",
+      target: "A [[visible]] hero (yourself included).",
+      effect: "They **gain** 1 {earth}, N {shield} (N is the {earth} paid), [[rooted]] and [[blocking]] status.",
+    },
+    {
+      id: "excavate",
+      name: "Excavate",
+      target: "Self, next to a [[wall|Wall]], board wall or board edge.",
+      effect: "**Put** 1 {earth} on your tile for each adjacent [[wall|Wall]], board wall and board edge (units don't count).",
+    },
+    {
+      id: "stomp",
+      name: "Stomp",
+      cost: "1 {earth}.",
+      target: "Your tile or a free adjacent tile (only your tile while [[rooted]]).",
+      effect:
+        "[[move]] to it, if it isn't yours; **put** 1 {earth} on each adjacent tile; [[push|Push 1]] each adjacent unit " +
+        "away from you, all at once.",
+    },
+    {
+      id: "petrify",
+      name: "Petrify",
+      cost: "1 {earth}.",
+      target: "A [[visible]] monster with at least as much {earth} as its HP (on it and its tile).",
+      effect: "It dies (not an attack); its {earth} goes to its tile, which gains [[wall]] status.",
+    },
+    {
+      id: "tremorSense",
+      name: "Tremor Sense",
+      cost: "1 {earth}.",
+      target: "Self, with at least 2 {earth}.",
+      effect: "**Gain** [[tremorSense]] status.",
+    },
+  ],
+  usedActionIds: [],
+  tokens: [],
+  statuses: [],
+};
+
 export const HERO_TEMPLATES: Record<HeroClass, Hero> = {
   Fighter: dummyFighter,
   Priest: dummyPriest,
@@ -512,4 +582,5 @@ export const HERO_TEMPLATES: Record<HeroClass, Hero> = {
   Pyromancer: dummyPyromancer,
   Tempestarius: dummyTempestarius,
   Cryophant: dummyCryophant,
+  Lithurge: dummyLithurge,
 };

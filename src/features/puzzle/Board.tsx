@@ -52,6 +52,7 @@ const UNIT_ICON_BOX = {
 const SLIDE_CLASSES: Record<StepCause["kind"], string> = {
   walk: styles.unit,
   push: `${styles.unit} ${styles.shoved}`,
+  shove: `${styles.unit} ${styles.shoved}`,
   teleport: `${styles.unit} ${styles.teleporting}`,
   blocked: styles.unit,
   pay: styles.unit,
@@ -62,6 +63,9 @@ const SLIDE_CLASSES: Record<StepCause["kind"], string> = {
 };
 
 function causedBy(unitId: string, cause: StepCause | undefined) {
+  if (cause?.kind === "shove") {
+    return cause.unitIds.includes(unitId) ? cause : undefined;
+  }
   return cause && "unitId" in cause && cause.unitId === unitId ? cause : undefined;
 }
 
@@ -216,7 +220,35 @@ function SlipperyGround({ position }: { position: Position }) {
   );
 }
 
-const GROUND_TEXTURES = { slippery: SlipperyGround, fog: FogGround };
+const WALL_STONES = [
+  { x: 0.06, y: 0.08, width: 0.52, height: 0.38 },
+  { x: 0.64, y: 0.08, width: 0.3, height: 0.38 },
+  { x: 0.06, y: 0.54, width: 0.3, height: 0.38 },
+  { x: 0.42, y: 0.54, width: 0.52, height: 0.38 },
+];
+
+function WallGround({ position }: { position: Position }) {
+  const x = position.column * TILE_SIZE;
+  const y = position.row * TILE_SIZE;
+  return (
+    <g className={styles.stoneWall}>
+      <rect className={styles.stoneWallMortar} x={x} y={y} width={TILE_SIZE} height={TILE_SIZE} />
+      {WALL_STONES.map((stone) => (
+        <rect
+          key={`${stone.x}-${stone.y}`}
+          className={styles.stoneWallStone}
+          x={x + stone.x * TILE_SIZE}
+          y={y + stone.y * TILE_SIZE}
+          width={stone.width * TILE_SIZE}
+          height={stone.height * TILE_SIZE}
+          rx={TILE_SIZE * 0.08}
+        />
+      ))}
+    </g>
+  );
+}
+
+const GROUND_TEXTURES = { slippery: SlipperyGround, fog: FogGround, wall: WallGround };
 
 type GroundStatus = keyof typeof GROUND_TEXTURES;
 

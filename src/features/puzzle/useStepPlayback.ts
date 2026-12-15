@@ -10,6 +10,7 @@ export const BURST_DURATION_MS = 450;
 const LONGER_STEPS: Partial<Record<StepCause["kind"], number>> = {
   teleport: TELEPORT_DURATION_MS,
   push: PUSH_DURATION_MS,
+  shove: PUSH_DURATION_MS,
   strike: STRIKE_DURATION_MS,
   burst: BURST_DURATION_MS,
 };
