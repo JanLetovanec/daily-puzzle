@@ -10,6 +10,7 @@ const { values } = parseArgs({
     element: { type: "string" },
     scale: { type: "string" },
     "full-page": { type: "boolean", default: false },
+    slices: { type: "string" },
     scenario: { type: "string" },
     frames: { type: "string", default: "1" },
     interval: { type: "string", default: "40" },
@@ -28,8 +29,27 @@ const CUSTOM_DEVICES = {
 
 const IGNORED_KEYFRAME_KEYS = ["offset", "computedOffset", "easing", "composite"];
 
+function numberedPath(path, index) {
+  return path.replace(/(\.png)?$/, `-${index}.png`);
+}
+
 function framePath(index, frameCount) {
-  return frameCount === 1 ? values.out : values.out.replace(/(\.png)?$/, `-${index}.png`);
+  return frameCount === 1 ? values.out : numberedPath(values.out, index);
+}
+
+async function saveSlices(path, sliceHeight) {
+  const { width, height } = await page.evaluate(() => ({
+    width: document.documentElement.clientWidth,
+    height: document.documentElement.scrollHeight,
+  }));
+  const paths = [];
+  for (let y = 0, index = 0; y < height; y += sliceHeight, index++) {
+    const slicePath = numberedPath(path, index);
+    const clip = { x: 0, y, width, height: Math.min(sliceHeight, height - y) };
+    await page.screenshot({ path: slicePath, clip, fullPage: true });
+    paths.push(slicePath);
+  }
+  return paths;
 }
 
 async function runningAnimations(page) {
@@ -70,12 +90,15 @@ const start = Date.now();
 for (let index = 0; index < frameCount; index++) {
   const path = framePath(index, frameCount);
   const elapsed = Date.now() - start;
+  const saved = [path];
   if (values.element) {
     await page.locator(values.element).screenshot({ path });
+  } else if (values.slices) {
+    saved.splice(0, 1, ...(await saveSlices(path, Number(values.slices))));
   } else {
     await page.screenshot({ path, fullPage: values["full-page"] });
   }
-  console.log(`Saved ${path} (+${elapsed}ms)`);
+  console.log(`Saved ${saved.join(", ")} (+${elapsed}ms)`);
   if (values.animations) {
     for (const line of await runningAnimations(page)) {
       console.log(`  ${line}`);
