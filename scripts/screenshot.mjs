@@ -70,6 +70,7 @@ async function runningAnimations(page) {
 
 const url = new URL(values.url);
 if (values.scenario) {
+  url.pathname = "/play/";
   url.searchParams.set("scenario", values.scenario);
 }
 

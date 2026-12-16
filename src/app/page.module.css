@@ -2,37 +2,38 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  height: 100dvh;
-  padding: 12px 16px;
+  gap: 24px;
+  min-height: 100dvh;
+  padding: 32px 16px;
   font-family: var(--font-geist-sans);
 }
 
 .title {
-  font-size: 22px;
+  font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.5px;
 }
 
-.heading {
+.menu {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  gap: 12px;
+  width: 100%;
+  max-width: 360px;
 }
 
-.title {
-  white-space: nowrap;
-}
-
-.archiveButton {
-  display: inline-flex;
+.entry {
+  display: flex;
   align-items: center;
-  min-height: 26px;
-  padding: 0 10px;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 16px;
   border: 1px solid var(--muted);
-  border-radius: 13px;
+  border-radius: 12px;
+  background: none;
   color: inherit;
-  font-size: 13px;
+  font: inherit;
+  font-size: 18px;
   text-decoration: none;
+  cursor: pointer;
 }

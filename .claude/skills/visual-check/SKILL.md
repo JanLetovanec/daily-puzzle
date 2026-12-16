@@ -12,10 +12,11 @@ The user's own `npm run dev` on port 3000 stays untouched; this skill runs a sep
 1. Start `npm run dev:sandbox` with `run_in_background`; keep its task ID.
 2. Wait until it answers: `for i in $(seq 60); do curl -s -o /dev/null localhost:3100 && break; sleep 1; done`
 3. Take screenshots into the scratchpad directory, chaining several in one command:
-   `npm run screenshot -- --url http://localhost:3100 --out <scratchpad>/<name>.png [--device "iPhone 13"] [--click <selector>]... [--element <selector>] [--scale 2] [--slices <px>]`
+   `npm run screenshot -- --url http://localhost:3100/play/ --out <scratchpad>/<name>.png [--device "iPhone 13"] [--click <selector>]... [--element <selector>] [--scale 2] [--slices <px>]`
    - Apply any browser-library workaround from the user's instructions (e.g. `LD_LIBRARY_PATH`) to the same command.
    - Default device is Galaxy S10 (the user's phone; custom preset in the script).
    - Use `--element` + `--scale 2` or `3` to inspect small details (icons, outlines).
+   - The daily puzzle lives at `/play/`; `/` is the menu page.
    - `--scenario <name>` starts from a named puzzle (see Scenarios).
    - `--slices <px>` shoots a long page as `<name>-0.png`, `<name>-1.png`... of that CSS height (700 suits a phone);
      a single `--full-page` shot of a long page is scaled down too far to read.
@@ -50,8 +51,8 @@ Film what happens after the last `--click`:
 ## Scenarios
 
 To film something the default puzzle cannot reach, add a named starting state to `src/game/puzzles/scenarios.ts` (built with the
-test factory) and pass `--scenario <name>` (it becomes `?scenario=<name>`). Only the dev server honours it; production always
-starts from `tokenTestPuzzle`. The app is a static export, so the scenario is read in the browser (`DailyPuzzle.tsx`), not on the
+test factory) and pass `--scenario <name>` (it opens `/play/?scenario=<name>`, also on the deployed site; the menu page lists
+them). The app is a static export, so the scenario is read in the browser (`DailyPuzzle.tsx`), not on the
 server - do not reach for `searchParams` in `page.tsx`.
 Never edit `tokenTestPuzzle.ts` to set up a shot.
 

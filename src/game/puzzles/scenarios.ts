@@ -150,6 +150,8 @@ const SCENARIOS: Record<string, PuzzleState> = {
   }),
 };
 
+export const SCENARIO_NAMES = Object.keys(SCENARIOS).toSorted();
+
 export function startingPuzzle(scenario: string | undefined): PuzzleState {
   if (scenario === undefined) {
     return tokenTestPuzzle;

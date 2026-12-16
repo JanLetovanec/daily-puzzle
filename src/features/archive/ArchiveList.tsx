@@ -18,7 +18,7 @@ function summary({ level, solution }: ArchivedPuzzle) {
 }
 
 function ArchiveCard({ puzzle }: { puzzle: ArchivedPuzzle }) {
-  const playLink = `/?puzzle=${puzzle.id}`;
+  const playLink = `/play/?puzzle=${puzzle.id}`;
   return (
     <li className={styles.card}>
       <Link href={playLink} className={styles.preview} aria-label={`Play puzzle #${puzzle.id}`}>
@@ -47,7 +47,7 @@ export function ArchiveList() {
     <div className={styles.archive}>
       <header className={styles.header}>
         <h1 className={styles.title}>Puzzle Archive</h1>
-        <Link href="/" className={styles.muted}>
+        <Link href="/play/" className={styles.muted}>
           Daily puzzle
         </Link>
       </header>

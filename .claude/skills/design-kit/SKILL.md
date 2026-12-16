@@ -68,7 +68,7 @@ actions, and those of any partner class the kit leans on, is ready from the firs
 - Verify with a scratchpad script printing `actionAvailability` for each hero's actions, run via
   `NODE_ENV=development node --import ./scripts/typescript-hooks.mjs <script>.mts` (absolute imports need `.ts`);
   adjust the board until all are `ready`.
-- Shoot it with the visual-check skill, then give the user the `?scenario=<name>` link and a table of what each piece
+- Shoot it with the visual-check skill, then give the user the `/play/?scenario=<name>` link and a table of what each piece
   is for, plus any traps (e.g. a Fire Burst next to a hero). It need not be solvable.
 
 ## Reply style
