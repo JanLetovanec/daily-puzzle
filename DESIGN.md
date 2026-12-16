@@ -96,6 +96,8 @@ Targeting uses straight lines: rook (orthogonal) or queen (orthogonal + diagonal
 - **Attack**: any action that deals damage. All damage one action deals is one attack, however many hits: Holy doubles
   every hit and spends its Radiance once, and Retaliate checks once, at the end of the action (so an Ogre pushed away
   by the same action does not strike back).
+  Damage with no attacker (e.g. Fire Burst, Nocturnal) is not an attack: Brittle applies; Holy, Flaming Blade and
+  Retaliate do not.
 - **Connected**: linked through a chain of adjacent tiles holding the named token.
 - **Element**: any token of Earth, Ice, Fire or Storm. Bold keyword; each token icon in its details is tappable.
 - Attacks and pushes always need a visible target, on top of their other constraints, unless the action says otherwise
@@ -392,6 +394,29 @@ spotted before the action is not shot again unless it enters a tile.
 (never sideways; if that tile is blocked, nothing happens).  
 **Ends:** Never.
 
+#### Bat: Nocturnal (1 HP)
+
+**Effect:** While you have Darkness, you are not visible (**Tremor Sense** and **Scrying** still see you). Each time
+Radiance reaches you or your tile (also by entering a tile), take 3 damage for each Radiance left after alchemy.  
+**Ends:** Never.
+
+#### Shaman: Spirit Ward (2 HP)
+
+**Effect:** Other monsters adjacent to you are immune to damage.  
+**Ends:** When you have no Shields.
+
+#### Poison Toad: Spew (1 HP)
+
+**Effect:** At the end of each hero action, **Put** 1 Darkness on each tile without **Dark Ooze** that is adjacent
+to you or to a Dark Ooze tile; those tiles gain **Dark Ooze**. Costs you nothing: left alone, the ooze covers the
+board. Radiance pushes it back (Bless cleans a plus; extra Radiance on a tile holds the flood off for a while). Blessed Water on your tile disarms you; the ooze stays.  
+**Ends:** Never.
+
+### Backlog
+
+- **Slime**: when damaged and it survives, splits into a 1 HP copy on a free adjacent tile.
+- **Wisp**: when a hero gains Radiance in its sight, it teleports next to them.
+
 ## Win Condition
 
 All monsters are killed or unable to act (e.g. Stunned, Frozen) at the end of the round.
@@ -511,6 +536,12 @@ you stand in Fog); anything that needs a visible target can target it. One-way: 
 **Blinded** overrides it. Adjacent and Reachable still count from your own tile.  
 **Ends:** When you have no Ice (on you and your tile).
 
+#### Dark Ooze
+
+**Effect:** (Tile.) When a hero enters you, it takes 1 damage. A hero already standing here when the ooze
+arrives is unharmed.  
+**Ends:** When the tile has no Darkness.
+
 #### Tremor Sense
 
 **Effect:** Every tile in your row and column, and any unit on it, is visible to you; nothing blocks these lines
@@ -566,6 +597,8 @@ Pairs:
 - Later: statuses ending on non-token conditions (e.g. "next attack").
 - Later: Provoke and boxing monsters in as neutralisation.
 - Later: special days / challenge rule twists.
+- Shaman: no action puts Swords or Arrows on a monster or tile, so Spirit Ward is only beaten by killing the Shaman,
+  pushing monsters out of its aura, or Blessed Water. Stand Ground's Shield tiles can refuel it.
 - Rooted: the damage from trying to move it costs no Earth, so it is unlimited while Rooted lasts; revisit if too strong.
 - Later (special mechanics): tokens with innate effects (e.g. fire tile burns whoever enters).
 - Later (special mechanics): derived statuses (true while a token condition holds, e.g. Lit while it has Radiance).
@@ -680,11 +713,12 @@ Fighter actions:
 Monsters:
 
 - Facing: dropped; token trickery covers it.
-- Bat (Nocturnal: not visible unless it has Radiance): cut for now.
 - Imp Fire Burst scaling with consumed Fire: flat 3 damage instead.
 - Rat fleeing after each step: a plain Move next to it would always fail; it flees at the end of the action instead.
 - Ogre Stoneskin (attacks deal 1 less while it has Earth): pure wall, same job as Retaliate.
 - Imp Blink (swap with a surviving attack's attacker): hard to read.
+- Juggernaut (Blocking: each hit costs a Shield instead of HP): cut; armour, close to Ogre Stoneskin.
+- Mirror Knight (first attack each action hits the attacker instead): cut.
 
 Tokens:
 
