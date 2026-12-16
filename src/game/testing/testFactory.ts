@@ -93,6 +93,10 @@ export function wallAt(position: Position): TileStatus {
   return { position, status: "wall" };
 }
 
+export function oozeAt(position: Position): TileStatus {
+  return { position, status: "darkOoze" };
+}
+
 export function aPuzzle({
   heroes = [],
   monsters = [],

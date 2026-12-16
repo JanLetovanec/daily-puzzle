@@ -16,10 +16,20 @@ import {
   surroundingPositions,
   type Position,
 } from "./board";
-import { attack, finishAttacking, overwatch, slay, startAttacking, startWatching, stopWatching } from "./combat";
+import {
+  attack,
+  burnNocturnal,
+  finishAttacking,
+  overwatch,
+  slay,
+  startAttacking,
+  startWatching,
+  stopWatching,
+} from "./combat";
 import { canPay, payCost, tokensYouHave, type Cost, type Payment } from "./costs";
 import type { ActionId, Hero } from "./heroes";
 import { evade, push, pushAllAway, teleport, walkTo } from "./movement";
+import { spew } from "./ooze";
 import {
   findUnit,
   getHero,
@@ -159,6 +169,15 @@ function tremorTiles(state: PuzzleState, { column, row }: Position) {
   );
 }
 
+function isHiddenByNight(state: PuzzleState, position: Position) {
+  const monster = monsterAt(state, position);
+  return monster !== undefined && hasStatus(monster, "nocturnal") && tokensYouHave(state, monster, "darkness") > 0;
+}
+
+function eyesight(state: PuzzleState, origin: Position) {
+  return visibleTiles(state, origin).filter((position) => !isHiddenByNight(state, position));
+}
+
 function heroSight(state: PuzzleState, hero: Hero) {
   const sensed = hasStatus(hero, "tremorSense") ? tremorTiles(state, hero.position) : [];
   if (hasStatus(hero, "blinded")) {
@@ -167,7 +186,7 @@ function heroSight(state: PuzzleState, hero: Hero) {
   const scried = hasStatus(hero, "scrying")
     ? allPositions().filter((position) => tokensOn(state, position, "ice") > 0)
     : [];
-  return withoutRepeats([...visibleTiles(state, hero.position), ...scried, ...sensed]);
+  return withoutRepeats([...eyesight(state, hero.position), ...scried, ...sensed]);
 }
 
 function visibleHeroes(state: PuzzleState, hero: Hero, isEligible: (target: Hero) => boolean) {
@@ -188,6 +207,16 @@ function heroAt(state: PuzzleState, position: Position) {
 function giveTokens(state: PuzzleState, position: Position, type: TokenType, count: number) {
   const unit = unitAt(state, position);
   return unit ? gainTokens(state, unit.id, type, count) : putTokens(state, position, type, count);
+}
+
+function shine(state: PuzzleState, position: Position, place: (state: PuzzleState) => PuzzleState) {
+  const unit = unitAt(state, position);
+  if (!unit) {
+    return place(state);
+  }
+  const before = tokensYouHave(state, unit, "radiance");
+  const lit = endStatusesWithoutTokens(place(state));
+  return burnNocturnal(lit, unit.id, tokensYouHave(lit, getUnit(lit, unit.id), "radiance") - before);
 }
 
 function refreshAction(state: PuzzleState, heroId: string, actionId: ActionId): PuzzleState {
@@ -432,7 +461,11 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     resolve: (state, _heroId, target) =>
       [target, ...adjacentPositions(target)]
         .filter((position) => !isBoardWall(state, position))
-        .reduce((current, position) => giveTokens(current, position, "radiance", 1), state),
+        .reduce(
+          (current, position) =>
+            shine(current, position, (unlit) => giveTokens(unlit, position, "radiance", 1)),
+          state,
+        ),
   },
   haste: {
     cost: { type: "radiance", count: 1 },
@@ -459,7 +492,10 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
   holyFire: {
     targets: (state, hero) => heroSight(state, hero).filter((position) => hasToken(state, position, "fire")),
     resolve: (state, _heroId, target) =>
-      connectedTiles(state, target, "fire").reduce((current, position) => putTokens(current, position, "radiance", 1), state),
+      connectedTiles(state, target, "fire").reduce(
+        (current, position) => shine(current, position, (unlit) => putTokens(unlit, position, "radiance", 1)),
+        state,
+      ),
   },
   blessedWater: {
     targets: (state, hero) =>
@@ -649,11 +685,11 @@ export const ACTION_RULES: Record<ActionId, ActionRule> = {
     },
   },
   kindle: {
-    targets: (state, hero) => visibleTiles(state, hero.position).filter((position) => !samePosition(position, hero.position)),
+    targets: (state, hero) => eyesight(state, hero.position).filter((position) => !samePosition(position, hero.position)),
     resolve: (state, heroId, target) => {
       const { position } = getUnit(state, heroId);
       const direction = directionTo(position, target);
-      return visibleTiles(state, position)
+      return eyesight(state, position)
         .filter((tile) => !samePosition(tile, position) && samePosition(directionTo(position, tile), direction))
         .reduce((current, tile) => putTokens(current, tile, "fire", 1), state);
     },
@@ -967,7 +1003,7 @@ export function tryPerformAction(
   const paidState = rule.cost ? checkpoint(settled, { kind: "pay" }) : settled;
   const attacked = finishAttacking(rule.resolve(paidState, heroId, target, paid, choice), heroId);
   const resolved = overwatch(endStatusesWithoutTokens(attacked));
-  return stopWatching(overwatch(endStatusesWithoutTokens(evade(resolved, heroId))));
+  return stopWatching(overwatch(endStatusesWithoutTokens(spew(evade(resolved, heroId)))));
 }
 
 export function performActionSteps(

@@ -87,6 +87,21 @@
   pointer-events: none;
 }
 
+.darkOoze {
+  pointer-events: none;
+}
+
+.darkOozeSlime {
+  fill: #4b3f63;
+  opacity: 0.75;
+}
+
+.darkOozeBubble {
+  fill: #7d6a9e;
+  stroke: #2a2238;
+  stroke-width: 3;
+}
+
 .fogMist {
   fill: #b9b3c9;
 }

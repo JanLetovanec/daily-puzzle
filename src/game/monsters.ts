@@ -12,7 +12,7 @@ export type Monster = {
   statuses: StatusId[];
 };
 
-export type MonsterKind = "goblin" | "imp" | "ogre" | "rat";
+export type MonsterKind = "goblin" | "imp" | "ogre" | "rat" | "bat" | "shaman" | "toad";
 
 export type MonsterTemplate = { name: string; hp: number; gimmick: MonsterStatusId };
 
@@ -23,6 +23,9 @@ export const MONSTER_TEMPLATES: Record<MonsterKind, MonsterTemplate> = {
   goblin: { name: "Goblin", hp: 2, gimmick: "overwatch" },
   imp: { name: "Imp", hp: 1, gimmick: "fireBurst" },
   ogre: { name: "Ogre", hp: 3, gimmick: "retaliate" },
+  bat: { name: "Bat", hp: 1, gimmick: "nocturnal" },
+  shaman: { name: "Shaman", hp: 2, gimmick: "spiritWard" },
+  toad: { name: "Poison Toad", hp: 1, gimmick: "spew" },
 };
 
 export function isArmed({ kind, statuses }: Monster) {

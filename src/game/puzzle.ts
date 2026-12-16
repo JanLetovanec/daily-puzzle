@@ -8,7 +8,8 @@ export type TileTokens = { position: Position; tokens: Token[] };
 
 export type Failure =
   | { heroId: string; monsterName: string; gimmick: MonsterStatusId }
-  | { heroId: string; attackerId: string };
+  | { heroId: string; attackerId: string }
+  | { heroId: string; hazard: TileStatusId };
 
 export type PuzzleState = {
   heroes: Hero[];

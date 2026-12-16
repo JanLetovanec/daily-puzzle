@@ -11,7 +11,7 @@ import {
   type Failure,
   type PuzzleState,
 } from "./puzzle";
-import { endStatusesWithoutTokens, hasStatus, type MonsterStatusId } from "./statuses";
+import { endStatusesWithoutTokens, hasStatus, type MonsterStatusId, type TileStatusId } from "./statuses";
 import { checkpoint } from "./steps";
 import { TERMS } from "./terms";
 import { addCount, countOf } from "./tokens";
@@ -25,6 +25,7 @@ type StrikingGimmick = "retaliate" | "overwatch";
 const ONE_SHIELD: Cost = { type: "shield", count: 1 };
 const ALL_RADIANCE: Cost = { type: "radiance", count: "all" };
 const FIRE_BURST_DAMAGE = 3;
+const NOCTURNAL_BURN_PER_RADIANCE = 3;
 const STRIKE_COSTS: Record<StrikingGimmick, Cost> = {
   retaliate: { type: "sword", count: 1 },
   overwatch: { type: "arrow", count: 1 },
@@ -35,18 +36,24 @@ function isNextTo(position: Position) {
     adjacentPositions(position).some((neighbour) => samePosition(neighbour, unit.position));
 }
 
-function damageTaken(monster: Monster, amount: number) {
-  if (hasStatus(monster, "frozen")) {
+function isWarded(state: PuzzleState, monster: Monster) {
+  return state.monsters.some(
+    (shaman) => shaman.id !== monster.id && canReact(shaman, "spiritWard") && isNextTo(shaman.position)(monster),
+  );
+}
+
+function damageTaken(state: PuzzleState, monster: Monster, amount: number) {
+  if (hasStatus(monster, "frozen") || isWarded(state, monster)) {
     return 0;
   }
   return hasStatus(monster, "brittle") ? amount + 1 : amount;
 }
 
-function withSharedShocks(monsters: Monster[], hits: Hit[]): Hit[] {
-  const electrocuted = monsters.filter((monster) => hasStatus(monster, "electrocuted"));
+function withSharedShocks(state: PuzzleState, hits: Hit[]): Hit[] {
+  const electrocuted = state.monsters.filter((monster) => hasStatus(monster, "electrocuted"));
   const shocks = hits.flatMap(({ monsterId, amount }) => {
     const source = electrocuted.find(({ id }) => id === monsterId);
-    const shared = source ? damageTaken(source, amount) : 0;
+    const shared = source ? damageTaken(state, source, amount) : 0;
     return shared > 0
       ? electrocuted.filter(({ id }) => id !== monsterId).map(({ id }) => ({ monsterId: id, amount: shared }))
       : [];
@@ -54,23 +61,33 @@ function withSharedShocks(monsters: Monster[], hits: Hit[]): Hit[] {
   return [...hits, ...shocks];
 }
 
-function damageMonsters(state: PuzzleState, directHits: Hit[]): { state: PuzzleState; died: Monster[] } {
-  const hits = withSharedShocks(state.monsters, directHits);
+type Damaged = { state: PuzzleState; died: Monster[]; damagedIds: string[] };
+
+function damageMonsters(state: PuzzleState, directHits: Hit[]): Damaged {
+  const hits = withSharedShocks(state, directHits);
   const damageTo = (monster: Monster) =>
     hits
       .filter((hit) => hit.monsterId === monster.id)
-      .reduce((total, hit) => total + damageTaken(monster, hit.amount), 0);
+      .reduce((total, hit) => total + damageTaken(state, monster, hit.amount), 0);
   const hit = state.monsters.map((monster) => ({ ...monster, hp: monster.hp - damageTo(monster) }));
   return {
     state: { ...state, monsters: hit.filter((monster) => monster.hp > 0) },
     died: state.monsters.filter((monster) => damageTo(monster) >= monster.hp),
+    damagedIds: state.monsters.filter((monster) => damageTo(monster) > 0).map(({ id }) => id),
   };
 }
 
 export function harmedBy(state: PuzzleState, failure: Failure) {
-  return "gimmick" in failure
-    ? `${failure.monsterName}'s ${TERMS[failure.gimmick].name}`
-    : getHero(state, failure.attackerId).name;
+  if ("gimmick" in failure) {
+    return `${failure.monsterName}'s ${TERMS[failure.gimmick].name}`;
+  }
+  return "hazard" in failure ? TERMS[failure.hazard].name : getHero(state, failure.attackerId).name;
+}
+
+export function harmHeroByHazard(state: PuzzleState, heroId: string, hazard: TileStatusId): PuzzleState {
+  const { state: harmed, failed } = harmHero(state, heroId);
+  const struck = failed && !harmed.failure ? { ...harmed, failure: { heroId, hazard } } : harmed;
+  return checkpoint(struck, { kind: "effect" });
 }
 
 function failedBy(state: PuzzleState, heroId: string, monster: Monster, gimmick: MonsterStatusId): PuzzleState {
@@ -106,6 +123,13 @@ export function slay(state: PuzzleState, monsterId: string): PuzzleState {
   }
   const slain = { ...state, monsters: state.monsters.filter(({ id }) => id !== monsterId) };
   return fireBurst(checkpoint(slain, { kind: "attack" }), monster);
+}
+
+export function burnNocturnal(state: PuzzleState, monsterId: string, radiance: number): PuzzleState {
+  const monster = currentMonster(state, monsterId);
+  return monster && radiance > 0 && hasStatus(monster, "nocturnal")
+    ? damage(state, monsterId, radiance * NOCTURNAL_BURN_PER_RADIANCE)
+    : state;
 }
 
 export function damage(state: PuzzleState, monsterId: string, amount: number): PuzzleState {
@@ -237,15 +261,16 @@ export function attack(state: PuzzleState, attackerId: string, targetIds: string
     const extra = flamingBlade ? tokensYouHave(struck, monster, "fire") : 0;
     return { monsterId: monster.id, amount: (amount + extra) * (holy ? 2 : 1) };
   });
-  const { state: damaged, died } = damageMonsters(struck, hits);
+  const { state: damaged, died, damagedIds } = damageMonsters(struck, hits);
   const paid = holy && firstHit ? endStatusesWithoutTokens(payCost(damaged, attackerId, ALL_RADIANCE).state) : damaged;
-  const survivorIds = targets.filter((monster) => !died.includes(monster)).map(({ id }) => id);
+  const isHurtSurvivor = (monster: Monster) => damagedIds.includes(monster.id) && !died.includes(monster);
+  const survivorIds = targets.filter(isHurtSurvivor).map(({ id }) => id);
   const recorded = inAction ? recordHits(paid, holy, survivorIds) : paid;
   return struck.monsters.reduce((current, monster) => {
     if (died.includes(monster)) {
       return fireBurst(current, monster);
     }
-    return targets.includes(monster) && !inAction ? retaliate(current, monster.id, attackerId) : current;
+    return survivorIds.includes(monster.id) && !inAction ? retaliate(current, monster.id, attackerId) : current;
   }, targets.length > 0 ? checkpoint(recorded, { kind: "attack" }) : recorded);
 }
 

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-55 -55 110 110">
+  <path transform="rotate(-32 0 -24)" d="M 0 -24 C -9 -34 -9 -46 0 -55 C 9 -46 9 -34 0 -24 Z" fill="#d64545" stroke-width="4" />
+  <path transform="rotate(32 0 -24)" d="M 0 -24 C -9 -34 -9 -46 0 -55 C 9 -46 9 -34 0 -24 Z" fill="#2f7de1" stroke-width="4" />
+  <path transform="rotate(0 0 -24)" d="M 0 -24 C -9 -34 -9 -46 0 -55 C 9 -46 9 -34 0 -24 Z" fill="#f2c53d" stroke-width="4" />
+  <path d="M -32 -22 C -20 -30 20 -30 32 -22 L 32 8 C 32 32 16 48 0 50 C -16 48 -32 32 -32 8 Z" fill="#8a5a3b" />
+  <path d="M -24 -8 L -6 -4 L -10 4 L -22 2 Z M 24 -8 L 6 -4 L 10 4 L 22 2 Z" fill="#f2c53d" stroke="#1c1f23" stroke-width="3.5" stroke-linejoin="round" />
+  <path d="M -26 14 L -18 22 L -26 30 M 26 14 L 18 22 L 26 30" fill="none" stroke="#1c1f23" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M -26 14 L -18 22 L -26 30 M 26 14 L 18 22 L 26 30" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="-12" y="26" width="24" height="10" rx="2" fill="#1c1f23" stroke="none" />
+  <path d="M -6 26 L -6 36 M 0 26 L 0 36 M 6 26 L 6 36" stroke="#f4efe4" stroke-width="2.5" />
+</svg>

@@ -4,7 +4,7 @@ import { useId, useRef, type CSSProperties, type MouseEvent, type ReactNode } fr
 import { BOARD_COLUMNS, BOARD_ROWS, adjacentPositions, allPositions, samePosition, type Position } from "@/game/board";
 import type { Monster, MonsterKind } from "@/game/monsters";
 import { getUnit, tokensOnTile, unitAt, type PuzzleState } from "@/game/puzzle";
-import type { TileStatusId } from "@/game/statuses";
+import { tilesWithStatus } from "@/game/statuses";
 import type { StepCause } from "@/game/steps";
 import {
   SHAKE,
@@ -169,10 +169,6 @@ function BrickPattern({ id }: { id: string }) {
   );
 }
 
-function tilesWith(state: PuzzleState, wanted: TileStatusId) {
-  return state.tileStatuses.filter(({ status }) => status === wanted).map(({ position }) => position);
-}
-
 const FOG_WISPS = [
   { height: 0.3, indent: 0.1 },
   { height: 0.55, indent: 0.2 },
@@ -248,7 +244,32 @@ function WallGround({ position }: { position: Position }) {
   );
 }
 
-const GROUND_TEXTURES = { slippery: SlipperyGround, fog: FogGround, wall: WallGround };
+const OOZE_BUBBLES = [
+  { x: 0.28, y: 0.3, radius: 0.09 },
+  { x: 0.7, y: 0.42, radius: 0.12 },
+  { x: 0.38, y: 0.74, radius: 0.07 },
+];
+
+function DarkOozeGround({ position }: { position: Position }) {
+  const x = position.column * TILE_SIZE;
+  const y = position.row * TILE_SIZE;
+  return (
+    <g className={styles.darkOoze}>
+      <rect className={styles.darkOozeSlime} x={x} y={y} width={TILE_SIZE} height={TILE_SIZE} />
+      {OOZE_BUBBLES.map((bubble) => (
+        <circle
+          key={bubble.x}
+          className={styles.darkOozeBubble}
+          cx={x + bubble.x * TILE_SIZE}
+          cy={y + bubble.y * TILE_SIZE}
+          r={bubble.radius * TILE_SIZE}
+        />
+      ))}
+    </g>
+  );
+}
+
+const GROUND_TEXTURES = { slippery: SlipperyGround, fog: FogGround, wall: WallGround, darkOoze: DarkOozeGround };
 
 type GroundStatus = keyof typeof GROUND_TEXTURES;
 
@@ -355,7 +376,7 @@ export function Board({
             onContextMenu={rightClickHandler(position)}
           />
         ))}
-        {tilesWith(state, "hallowed").map((position) => (
+        {tilesWithStatus(state, "hallowed").map((position) => (
           <rect
             key={`hallowed-${tileKey(position)}`}
             className={styles.hallowed}
@@ -421,7 +442,7 @@ export function Board({
       {monsters.present.map((presence) => (
         <MonsterOnTile key={presence.key} presence={presence} cause={cause} onExited={monsters.finishLeaving} />
       ))}
-      {tilesWith(state, "fog").map((position) => (
+      {tilesWithStatus(state, "fog").map((position) => (
         <rect
           key={`haze-${tileKey(position)}`}
           className={styles.fogHaze}

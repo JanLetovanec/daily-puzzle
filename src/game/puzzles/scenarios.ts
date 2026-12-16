@@ -18,6 +18,20 @@ import {
 import { tokenTestPuzzle } from "./tokenTestPuzzle";
 
 const SCENARIOS: Record<string, PuzzleState> = {
+  batShamanToad: aPuzzle({
+    heroes: [
+      aPriest(at(1, 4), { radiance: 3 }),
+      aLithurge(at(0, 1), { earth: 3 }, ["tremorSense"]),
+      aFighter(at(3, 4), { sword: 2 }),
+    ],
+    monsters: [
+      { ...aMonster("bat", at(1, 1), 1, { darkness: 1 }, ["nocturnal"]), name: "Bat" },
+      { ...aMonster("ogre", at(3, 2), 3, { sword: 1 }, ["retaliate"]), name: "Ogre" },
+      { ...aMonster("shaman", at(4, 2), 2, { shield: 1 }, ["spiritWard"]), name: "Shaman" },
+      { ...aMonster("toad", at(4, 0), 1, {}, ["spew"]), name: "Poison Toad" },
+    ],
+    tiles: [aTile(at(2, 1), { radiance: 2 })],
+  }),
   blockedPound: aPuzzle({
     heroes: [aFighter(at(2, 3), { earth: 1, sword: 1, storm: 1 })],
     monsters: [aMonster("ogre", at(2, 4), 3), aMonster("rat", at(2, 5), 1)],

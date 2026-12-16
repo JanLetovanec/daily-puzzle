@@ -1,69 +1,30 @@
 {
-  "title": "Lithurge: Root vines + installed icons",
+  "title": "Installed: new monster statuses",
   "groups": [
     {
-      "name": "Root (spiky vine)",
-      "kind": "action",
-      "compare": [
-        "actions/pound.svg",
-        "statuses/rooted.svg",
-        "actions/stomp.svg"
-      ],
-      "variants": [
-        {
-          "key": "A",
-          "file": "rootVineA.svg",
-          "note": "Thorny vine climbing out of the ground: clear 'vine', less clear 'stuck'.",
-          "recommended": false
-        },
-        {
-          "key": "B",
-          "file": "rootVineB.svg",
-          "note": "Thorny vines lashing a boot down: says 'can't move', busiest.",
-          "recommended": true
-        },
-        {
-          "key": "C",
-          "file": "rootVineC.svg",
-          "note": "Thorny arch pinning an Earth token: snare-like, could read as a rainbow.",
-          "recommended": false
-        }
-      ]
-    },
-    {
-      "name": "Lithurge actions (installed)",
-      "kind": "action",
-      "compare": [
-        "actions/shapeEarth.svg",
-        "actions/ironSkin.svg",
-        "actions/excavate.svg",
-        "actions/stomp.svg",
-        "actions/petrify.svg",
-        "actions/tremorSense.svg",
-        "actions/pound.svg",
-        "actions/guard.svg"
-      ]
-    },
-    {
-      "name": "Lithurge statuses (installed)",
+      "name": "Monster statuses",
       "kind": "status",
       "compare": [
-        "statuses/wall.svg",
-        "statuses/rooted.svg",
-        "statuses/tremorSense.svg",
-        "statuses/frozen.svg",
-        "statuses/blinded.svg"
-      ]
+        "statuses/nocturnal.svg",
+        "statuses/spiritWard.svg",
+        "statuses/spew.svg",
+        "statuses/darkOoze.svg",
+        "statuses/retaliate.svg",
+        "statuses/fireBurst.svg",
+        "tokens/darkness.svg"
+      ],
+      "variants": []
     },
     {
-      "name": "Lithurge (installed)",
+      "name": "Monsters",
       "kind": "unit",
       "compare": [
-        "units/lithurge.svg",
-        "units/cryophant.svg",
-        "units/pyromancer.svg",
-        "units/tempestarius.svg"
-      ]
+        "units/bat.svg",
+        "units/shaman.svg",
+        "units/toad.svg",
+        "units/rat.svg"
+      ],
+      "variants": []
     }
   ]
 }

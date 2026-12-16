@@ -65,16 +65,20 @@ import windUp from "@/assets/actions/windUp.svg";
 import zap from "@/assets/actions/zap.svg";
 import blinded from "@/assets/statuses/blinded.svg";
 import brittle from "@/assets/statuses/brittle.svg";
+import darkOoze from "@/assets/statuses/darkOoze.svg";
 import electrocuted from "@/assets/statuses/electrocuted.svg";
 import evasive from "@/assets/statuses/evasive.svg";
 import fireBurst from "@/assets/statuses/fireBurst.svg";
 import fog from "@/assets/statuses/fog.svg";
 import frozen from "@/assets/statuses/frozen.svg";
+import nocturnal from "@/assets/statuses/nocturnal.svg";
 import overwatch from "@/assets/statuses/overwatch.svg";
 import retaliate from "@/assets/statuses/retaliate.svg";
 import rooted from "@/assets/statuses/rooted.svg";
 import scryingStatus from "@/assets/statuses/scrying.svg";
 import slippery from "@/assets/statuses/slippery.svg";
+import spew from "@/assets/statuses/spew.svg";
+import spiritWard from "@/assets/statuses/spiritWard.svg";
 import tremorSenseStatus from "@/assets/statuses/tremorSense.svg";
 import wall from "@/assets/statuses/wall.svg";
 import arrow from "@/assets/tokens/arrow.svg";
@@ -86,6 +90,7 @@ import radiance from "@/assets/tokens/radiance.svg";
 import shield from "@/assets/tokens/shield.svg";
 import storm from "@/assets/tokens/storm.svg";
 import sword from "@/assets/tokens/sword.svg";
+import bat from "@/assets/units/bat.svg";
 import cryophant from "@/assets/units/cryophant.svg";
 import goblin from "@/assets/units/goblin.svg";
 import helmet from "@/assets/units/helmet.svg";
@@ -96,7 +101,9 @@ import mitre from "@/assets/units/mitre.svg";
 import ogre from "@/assets/units/ogre.svg";
 import pyromancer from "@/assets/units/pyromancer.svg";
 import rat from "@/assets/units/rat.svg";
+import shaman from "@/assets/units/shaman.svg";
 import tempestarius from "@/assets/units/tempestarius.svg";
+import toad from "@/assets/units/toad.svg";
 
 type SvgIcon = FC<SVGProps<SVGSVGElement>>;
 
@@ -186,6 +193,9 @@ export const STATUS_ICONS: Record<StatusId, SvgIcon> = {
   overwatch,
   fireBurst,
   evasive,
+  nocturnal,
+  spiritWard,
+  spew,
   blinded,
   electrocuted,
   scrying: scryingStatus,
@@ -194,7 +204,13 @@ export const STATUS_ICONS: Record<StatusId, SvgIcon> = {
   rooted,
 };
 
-export const TILE_STATUS_ICONS: Record<TileStatusId, SvgIcon> = { hallowed: hallowedGround, fog, slippery, wall };
+export const TILE_STATUS_ICONS: Record<TileStatusId, SvgIcon> = {
+  hallowed: hallowedGround,
+  fog,
+  slippery,
+  wall,
+  darkOoze,
+};
 
 export const HERO_ICONS: Record<HeroClass, SvgIcon> = {
   Fighter: helmet,
@@ -206,4 +222,4 @@ export const HERO_ICONS: Record<HeroClass, SvgIcon> = {
   Lithurge: lithurge,
 };
 
-export const MONSTER_ICONS: Record<MonsterKind, SvgIcon> = { goblin, imp, ogre, rat };
+export const MONSTER_ICONS: Record<MonsterKind, SvgIcon> = { goblin, imp, ogre, rat, bat, shaman, toad };

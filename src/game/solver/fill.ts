@@ -17,6 +17,7 @@ import { tokenNeededFor } from "../statuses";
 import type { TokenType } from "../tokens";
 import {
   aRandomTokenType,
+  MONSTER_KINDS,
   editableMonsters,
   freePositions,
   isTaken,
@@ -133,7 +134,7 @@ const POLISH_FOCUS_CHANCE = 0.7;
 const MAX_FITTING_ROUNDS = 4;
 const KIT_TIME_LIMIT_MS = 20_000;
 const TOKEN_AMOUNTS = [1, 2, 3];
-const GIMMICK_TOKENS = Object.values(MONSTER_TEMPLATES).flatMap(({ gimmick }) => tokenNeededFor(gimmick) ?? []);
+const GIMMICK_TOKENS = MONSTER_KINDS.flatMap((kind) => tokenNeededFor(MONSTER_TEMPLATES[kind].gimmick) ?? []);
 
 function playRandomly(search: Search, start: PuzzleState, preferred: (Move | undefined)[]): SequenceRun {
   const { steps } = search;

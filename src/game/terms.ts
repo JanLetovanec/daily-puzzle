@@ -88,6 +88,27 @@ export const TERMS: Record<TermId, Term> = {
       "(never sideways; if that tile is blocked, nothing happens).",
     ends: "Never.",
   },
+  nocturnal: {
+    name: "Nocturnal",
+    effect:
+      "While you have {darkness}, you and your tile are not [[visible|visible]] ([[tremorSense|Tremor Sense]] and " +
+      "[[scrying|Scrying]] still see you). Each time {radiance} reaches you or your tile (also by entering a tile), " +
+      "take 3 damage for each {radiance} left after alchemy (not an attack).",
+    ends: "Never.",
+  },
+  spiritWard: {
+    name: "Spirit Ward",
+    effect: "Other monsters adjacent to you are immune to damage. [[frozen|Frozen]] stops it.",
+    ends: "When you have no {shield}.",
+  },
+  spew: {
+    name: "Spew",
+    effect:
+      "At the end of each hero's action, **put** 1 {darkness} on each tile without [[darkOoze|Dark Ooze]] that is " +
+      "adjacent to you or to a Dark Ooze tile (never a wall); those tiles gain Dark Ooze. Left alone, the ooze covers " +
+      "the board.",
+    ends: "Never.",
+  },
   blinded: {
     name: "Blinded",
     effect:
@@ -146,6 +167,11 @@ export const TERMS: Record<TermId, Term> = {
     effect:
       "This tile and any unit on it are not [[visible|visible]], and a unit on it sees only its own tile. " +
       "Units still walk through it.",
+    ends: "When the tile has no {darkness}.",
+  },
+  darkOoze: {
+    name: "Dark Ooze",
+    effect: "When a hero enters this tile, it takes 1 damage. A hero already here when the ooze arrives is unharmed.",
     ends: "When the tile has no {darkness}.",
   },
   wall: {

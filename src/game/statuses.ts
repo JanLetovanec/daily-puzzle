@@ -5,13 +5,20 @@ import { countOf, type TokenType } from "./tokens";
 
 export type HeroStatusId = "blocking" | "blockingArea" | "holy" | "flamingBlade" | "hasted" | "scrying" | "tremorSense";
 
-export type MonsterStatusId = "retaliate" | "overwatch" | "fireBurst" | "evasive";
+export type MonsterStatusId =
+  | "retaliate"
+  | "overwatch"
+  | "fireBurst"
+  | "evasive"
+  | "nocturnal"
+  | "spiritWard"
+  | "spew";
 
 export type ConditionId = "blinded" | "electrocuted" | "frozen" | "brittle" | "rooted";
 
 export type StatusId = HeroStatusId | MonsterStatusId | ConditionId;
 
-export type TileStatusId = "hallowed" | "fog" | "slippery" | "wall";
+export type TileStatusId = "hallowed" | "fog" | "slippery" | "wall" | "darkOoze";
 
 export type TileStatus = { position: Position; status: TileStatusId };
 
@@ -30,6 +37,9 @@ const MONSTER_ENDS_WITHOUT: Record<MonsterStatusId, TokenType | undefined> = {
   overwatch: "arrow",
   fireBurst: "fire",
   evasive: undefined,
+  nocturnal: undefined,
+  spiritWard: "shield",
+  spew: undefined,
 };
 
 const CONDITION_ENDS_WITHOUT: Record<ConditionId, TokenType> = {
@@ -51,6 +61,7 @@ const TILE_ENDS_WITHOUT: Record<TileStatusId, TokenType> = {
   fog: "darkness",
   slippery: "ice",
   wall: "earth",
+  darkOoze: "darkness",
 };
 
 export const HERO_STATUS_IDS = Object.keys(HERO_ENDS_WITHOUT) as HeroStatusId[];
@@ -75,6 +86,10 @@ export function gainStatus(state: PuzzleState, unitId: string, status: StatusId)
 
 export function loseStatus(state: PuzzleState, unitId: string, status: StatusId): PuzzleState {
   return updateStatuses(state, unitId, (statuses) => statuses.filter((kept) => kept !== status));
+}
+
+export function tilesWithStatus(state: PuzzleState, wanted: TileStatusId): Position[] {
+  return state.tileStatuses.filter(({ status }) => status === wanted).map(({ position }) => position);
 }
 
 export function tileStatusesAt(state: PuzzleState, position: Position): TileStatusId[] {

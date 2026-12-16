@@ -396,19 +396,20 @@ spotted before the action is not shot again unless it enters a tile.
 
 #### Bat: Nocturnal (1 HP)
 
-**Effect:** While you have Darkness, you are not visible (**Tremor Sense** and **Scrying** still see you). Each time
+**Effect:** While you have Darkness, you and your tile are not visible, though you still block lines of sight
+(**Tremor Sense** and **Scrying** still see you). Each time
 Radiance reaches you or your tile (also by entering a tile), take 3 damage for each Radiance left after alchemy.  
 **Ends:** Never.
 
 #### Shaman: Spirit Ward (2 HP)
 
-**Effect:** Other monsters adjacent to you are immune to damage.  
+**Effect:** Other monsters adjacent to you are immune to damage. **Frozen** stops it.  
 **Ends:** When you have no Shields.
 
 #### Poison Toad: Spew (1 HP)
 
 **Effect:** At the end of each hero action, **Put** 1 Darkness on each tile without **Dark Ooze** that is adjacent
-to you or to a Dark Ooze tile; those tiles gain **Dark Ooze**. Costs you nothing: left alone, the ooze covers the
+to you or to a Dark Ooze tile (never a Wall); those tiles gain **Dark Ooze**. Costs you nothing: left alone, the ooze covers the
 board. Radiance pushes it back (Bless cleans a plus; extra Radiance on a tile holds the flood off for a while). Blessed Water on your tile disarms you; the ooze stays.  
 **Ends:** Never.
 

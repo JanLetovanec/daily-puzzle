@@ -1,8 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { actionAvailability, performAction } from "./actions";
+import { actionAvailability, actionTargets, performAction } from "./actions";
 import { attack } from "./combat";
+import { push } from "./movement";
 import { findUnit, getHero, getUnit } from "./puzzle";
-import { aFighter, aMonster, aPriest, aPuzzle, aTile, anAlly, at, statusesOf, unitCounts } from "./testing/testFactory";
+import { tileStatusesAt } from "./statuses";
+import {
+  aFighter,
+  aLithurge,
+  aMonster,
+  aPriest,
+  aPuzzle,
+  aTile,
+  anAlly,
+  at,
+  oozeAt,
+  statusesOf,
+  tileCounts,
+  unitCounts,
+} from "./testing/testFactory";
 
 describe("Retaliate", () => {
   it("pays 1 Sword to strike back at an adjacent attacker it survives", () => {
@@ -300,6 +315,315 @@ describe("Evasive", () => {
 
     // Assert
     expect(getUnit(next, "rat")).toMatchObject({ hp: 1, position: at(2, 1) });
+  });
+});
+
+describe("Nocturnal", () => {
+  it("hides a Bat with Darkness and its tile from a hero's eyes", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aPriest(at(2, 4))],
+      monsters: [aMonster("bat", at(2, 2), 1, { darkness: 1 }, ["nocturnal"])],
+    });
+
+    // Act
+    const targets = actionTargets(state, getHero(state, "priest"), "bless");
+
+    // Assert
+    expect(targets).not.toContainEqual(at(2, 2));
+  });
+
+  it("is seen through by Tremor Sense", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aLithurge(at(2, 4), { earth: 1 }, ["tremorSense"])],
+      monsters: [aMonster("bat", at(2, 2), 1, { darkness: 1 }, ["nocturnal"])],
+    });
+
+    // Act
+    const targets = actionTargets(state, getHero(state, "lithurge"), "magicMissile");
+
+    // Assert
+    expect(targets).toContainEqual(at(2, 2));
+  });
+
+  it("only loses its Darkness to Radiance it cancels", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aPriest(at(2, 4))],
+      monsters: [aMonster("bat", at(2, 2), 1, { darkness: 1 }, ["nocturnal"])],
+    });
+
+    // Act
+    const next = performAction(state, "priest", "bless", at(2, 3));
+
+    // Assert
+    expect(getUnit(next, "bat")).toMatchObject({ hp: 1, tokens: [] });
+  });
+
+  it("takes 3 damage for each Radiance that survives alchemy", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aPriest(at(2, 4))],
+      monsters: [aMonster("bat", at(2, 2), 3, {}, ["nocturnal"])],
+    });
+
+    // Act
+    const next = performAction(state, "priest", "bless", at(2, 3));
+
+    // Assert
+    expect(findUnit(next, "bat")).toBeUndefined();
+  });
+
+  it("burns when pushed onto a tile with Radiance", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aFighter(at(2, 3))],
+      monsters: [aMonster("bat", at(2, 2), 3, {}, ["nocturnal"])],
+      tiles: [aTile(at(2, 1), { radiance: 1 })],
+    });
+
+    // Act
+    const { state: next } = push(state, "bat", at(0, -1), 1, "fighter");
+
+    // Assert
+    expect(findUnit(next, "bat")).toBeUndefined();
+  });
+
+  it("is saved from the burn by Frozen", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aPriest(at(2, 4))],
+      monsters: [aMonster("bat", at(2, 2), 1, { ice: 1 }, ["nocturnal", "frozen"])],
+    });
+
+    // Act
+    const next = performAction(state, "priest", "bless", at(2, 3));
+
+    // Assert
+    expect(getUnit(next, "bat")).toMatchObject({ hp: 1 });
+  });
+});
+
+describe("Spirit Ward", () => {
+  it("makes adjacent monsters immune to damage", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aFighter(at(2, 3))],
+      monsters: [aMonster("ogre", at(2, 2), 3), aMonster("shaman", at(2, 1), 2, { shield: 1 }, ["spiritWard"])],
+    });
+
+    // Act
+    const next = attack(state, "fighter", ["ogre"], 2);
+
+    // Assert
+    expect(getUnit(next, "ogre")).toMatchObject({ hp: 3 });
+  });
+
+  it("does not protect the Shaman itself", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aFighter(at(2, 2))],
+      monsters: [aMonster("shaman", at(2, 1), 2, { shield: 1 }, ["spiritWard"])],
+    });
+
+    // Act
+    const next = attack(state, "fighter", ["shaman"], 1);
+
+    // Assert
+    expect(getUnit(next, "shaman")).toMatchObject({ hp: 1 });
+  });
+
+  it("lets two Shamans protect each other", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aFighter(at(2, 3))],
+      monsters: [
+        aMonster("shaman", at(2, 2), 2, { shield: 1 }, ["spiritWard"]),
+        aMonster("other", at(3, 2), 2, { shield: 1 }, ["spiritWard"]),
+      ],
+    });
+
+    // Act
+    const next = attack(state, "fighter", ["shaman", "other"], 1);
+
+    // Assert
+    expect(next.monsters.map(({ hp }) => hp)).toEqual([2, 2]);
+  });
+
+  it("is stopped while the Shaman is Frozen", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aFighter(at(2, 3))],
+      monsters: [
+        aMonster("ogre", at(2, 2), 3),
+        aMonster("shaman", at(2, 1), 2, { shield: 1, ice: 1 }, ["spiritWard", "frozen"]),
+      ],
+    });
+
+    // Act
+    const next = attack(state, "fighter", ["ogre"], 1);
+
+    // Assert
+    expect(getUnit(next, "ogre")).toMatchObject({ hp: 2 });
+  });
+
+  it("keeps a warded Ogre from retaliating", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aFighter(at(2, 3))],
+      monsters: [
+        aMonster("ogre", at(2, 2), 3, { sword: 1 }, ["retaliate"]),
+        aMonster("shaman", at(2, 1), 2, { shield: 1 }, ["spiritWard"]),
+      ],
+    });
+
+    // Act
+    const next = attack(state, "fighter", ["ogre"], 1);
+
+    // Assert
+    expect(next.failure).toBeUndefined();
+  });
+
+  it("does nothing once the status has ended", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aFighter(at(2, 3))],
+      monsters: [aMonster("ogre", at(2, 2), 3), aMonster("shaman", at(2, 1), 2)],
+    });
+
+    // Act
+    const next = attack(state, "fighter", ["ogre"], 1);
+
+    // Assert
+    expect(getUnit(next, "ogre")).toMatchObject({ hp: 2 });
+  });
+});
+
+describe("Spew", () => {
+  it("floods the tiles around the Toad with Dark Ooze after a hero acts", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aFighter(at(0, 5))],
+      monsters: [aMonster("toad", at(2, 1), 1, {}, ["spew"])],
+    });
+
+    // Act
+    const next = performAction(state, "fighter", "windUp", at(0, 5));
+
+    // Assert
+    expect(tileCounts(next, at(2, 2))).toEqual({ darkness: 1 });
+    expect(tileStatusesAt(next, at(2, 2))).toEqual(["darkOoze"]);
+  });
+
+  it("advances the flood without deepening the old ooze", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aFighter(at(0, 5))],
+      monsters: [aMonster("toad", at(2, 1), 1, {}, ["spew"])],
+      tiles: [aTile(at(2, 2), { darkness: 1 })],
+      tileStatuses: [oozeAt(at(2, 2))],
+    });
+
+    // Act
+    const next = performAction(state, "fighter", "windUp", at(0, 5));
+
+    // Assert
+    expect(tileCounts(next, at(2, 2))).toEqual({ darkness: 1 });
+    expect(tileStatusesAt(next, at(2, 3))).toEqual(["darkOoze"]);
+  });
+
+  it("is held back by Radiance on a tile", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aFighter(at(0, 5))],
+      monsters: [aMonster("toad", at(2, 1), 1, {}, ["spew"])],
+      tiles: [aTile(at(2, 2), { radiance: 2 })],
+    });
+
+    // Act
+    const next = performAction(state, "fighter", "windUp", at(0, 5));
+
+    // Assert
+    expect(tileCounts(next, at(2, 2))).toEqual({ radiance: 1 });
+    expect(tileStatusesAt(next, at(2, 2))).toEqual([]);
+  });
+
+  it("leaves a hero standing where the ooze arrives unharmed", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aFighter(at(2, 2))],
+      monsters: [aMonster("toad", at(2, 1), 1, {}, ["spew"])],
+    });
+
+    // Act
+    const next = performAction(state, "fighter", "windUp", at(2, 2));
+
+    // Assert
+    expect(next.failure).toBeUndefined();
+  });
+
+  it("stops while the Toad is Frozen", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aFighter(at(0, 5))],
+      monsters: [aMonster("toad", at(2, 1), 1, { ice: 1 }, ["spew", "frozen"])],
+    });
+
+    // Act
+    const next = performAction(state, "fighter", "windUp", at(0, 5));
+
+    // Assert
+    expect(next.tileStatuses).toEqual([]);
+  });
+});
+
+describe("Dark Ooze", () => {
+  it("fails the puzzle when an unprotected hero enters it", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aFighter(at(2, 4))],
+      tiles: [aTile(at(2, 3), { darkness: 1 })],
+      tileStatuses: [oozeAt(at(2, 3))],
+    });
+
+    // Act
+    const next = performAction(state, "fighter", "move", at(2, 3));
+
+    // Assert
+    expect(next.failure).toEqual({ heroId: "fighter", hazard: "darkOoze" });
+  });
+
+  it("costs a Blocking hero 1 Shield", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aFighter(at(2, 4), { shield: 2 }, ["blocking"])],
+      tiles: [aTile(at(2, 3), { darkness: 1 })],
+      tileStatuses: [oozeAt(at(2, 3))],
+    });
+
+    // Act
+    const next = performAction(state, "fighter", "move", at(2, 3));
+
+    // Assert
+    expect(next.failure).toBeUndefined();
+    expect(unitCounts(next, "fighter")).toEqual({ shield: 1 });
+  });
+
+  it("is cleansed by a hero carrying Radiance into it", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aFighter(at(2, 4), { radiance: 1 })],
+      tiles: [aTile(at(2, 3), { darkness: 1 })],
+      tileStatuses: [oozeAt(at(2, 3))],
+    });
+
+    // Act
+    const next = performAction(state, "fighter", "move", at(2, 3));
+
+    // Assert
+    expect(next.failure).toBeUndefined();
+    expect(next.tileStatuses).toEqual([]);
   });
 });
 

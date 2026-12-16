@@ -1,6 +1,8 @@
 import { mixWithTile } from "./alchemy";
 import { adjacentPositions, directionTo, pathTo, samePosition, step, type Position } from "./board";
-import { attack, damage, overwatch } from "./combat";
+import { attack, burnNocturnal, damage, overwatch } from "./combat";
+import { tokensYouHave } from "./costs";
+import { wadeIntoOoze } from "./ooze";
 import {
   findUnit,
   getHero,
@@ -28,14 +30,27 @@ function placeUnit(state: PuzzleState, unitId: string, position: Position): Puzz
   return loseStatus(updateUnit(state, unitId, () => ({ position })), unitId, "blockingArea");
 }
 
-function reactToArrival(state: PuzzleState, unitId: string): PuzzleState {
+function radianceCarried(state: PuzzleState, unitId: string) {
+  return countOf(getUnit(state, unitId).tokens, "radiance");
+}
+
+function burnOnArrival(state: PuzzleState, unitId: string, carried: number): PuzzleState {
+  const unit = findUnit(state, unitId);
+  return unit ? burnNocturnal(state, unitId, tokensYouHave(state, unit, "radiance") - carried) : state;
+}
+
+function reactToArrival(state: PuzzleState, unitId: string, carried: number): PuzzleState {
   const unit = getUnit(state, unitId);
-  return isHero(unit) ? overwatch(state, unitId) : overwatch(hallowedStrike(state, unit.position));
+  if (isHero(unit)) {
+    return overwatch(wadeIntoOoze(state, unitId), unitId);
+  }
+  return overwatch(burnOnArrival(hallowedStrike(state, unit.position), unitId, carried));
 }
 
 function enterTile(state: PuzzleState, unitId: string, position: Position, cause: StepCause): PuzzleState {
+  const carried = radianceCarried(state, unitId);
   const moved = placeUnit(state, unitId, position);
-  return reactToArrival(checkpoint(endStatusesWithoutTokens(mixWithTile(moved, unitId)), cause), unitId);
+  return reactToArrival(checkpoint(endStatusesWithoutTokens(mixWithTile(moved, unitId)), cause), unitId, carried);
 }
 
 function hallowedStrike(state: PuzzleState, position: Position): PuzzleState {
@@ -187,6 +202,7 @@ export function pushAllAway(state: PuzzleState, pusherId: string, origin: Positi
   const shoves = around.map((unit) => ({ unit, next: step(unit.position, directionTo(origin, unit.position)) }));
   const crushedIds = shoves.filter(({ unit, next }) => isCrushed(state, unit, next)).map(({ unit }) => unit.id);
   const moving = shoves.filter(({ unit, next }) => !crushedIds.includes(unit.id) && isFree(state, next));
+  const carried = new Map(moving.map(({ unit }) => [unit.id, radianceCarried(state, unit.id)]));
   if (moving.length === 0) {
     return crush(state, pusherId, crushedIds);
   }
@@ -197,7 +213,7 @@ export function pushAllAway(state: PuzzleState, pusherId: string, origin: Positi
   const unitIds = moving.map(({ unit }) => unit.id);
   const shoved = checkpoint(endStatusesWithoutTokens(moved), { kind: "shove", unitIds });
   const arrived = unitIds.reduce(
-    (current, unitId) => (findUnit(current, unitId) ? reactToArrival(current, unitId) : current),
+    (current, unitId) => (findUnit(current, unitId) ? reactToArrival(current, unitId, carried.get(unitId) ?? 0) : current),
     shoved,
   );
   return crush(arrived, pusherId, crushedIds);

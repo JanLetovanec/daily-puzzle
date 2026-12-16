@@ -28,7 +28,8 @@ const MAX_SCENERY_MONSTERS = 2;
 const HERO_TOKEN_BUDGET = 1;
 const UNIT_TOKEN_CHANCE = 0.2;
 const NEARBY_RADIUS = 2;
-export const MONSTER_KINDS = Object.keys(MONSTER_TEMPLATES) as MonsterKind[];
+// The generator has no motifs for the Bat, Shaman or Poison Toad yet, so it only places the first four kinds.
+export const MONSTER_KINDS: MonsterKind[] = ["rat", "goblin", "imp", "ogre"];
 const TOKEN_TYPES = Object.keys(TOKEN_INFO) as TokenType[];
 
 export function isTaken(level: Level, position: Position) {
