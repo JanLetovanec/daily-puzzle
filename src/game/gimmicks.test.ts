@@ -501,7 +501,7 @@ describe("Spirit Ward", () => {
 });
 
 describe("Spew", () => {
-  it("floods the tiles around the Toad with Dark Ooze after a hero acts", () => {
+  it("darkens the tiles around the Toad after a hero acts", () => {
     // Arrange
     const state = aPuzzle({
       heroes: [aFighter(at(0, 5))],
@@ -513,7 +513,37 @@ describe("Spew", () => {
 
     // Assert
     expect(tileCounts(next, at(2, 2))).toEqual({ darkness: 1 });
+    expect(tileStatusesAt(next, at(2, 2))).toEqual([]);
+  });
+
+  it("floods a darkened tile around the Toad without adding Darkness", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aFighter(at(0, 5))],
+      monsters: [aMonster("toad", at(2, 1), 1, {}, ["spew"])],
+      tiles: [aTile(at(2, 2), { darkness: 1 })],
+    });
+
+    // Act
+    const next = performAction(state, "fighter", "windUp", at(0, 5));
+
+    // Assert
+    expect(tileCounts(next, at(2, 2))).toEqual({ darkness: 1 });
     expect(tileStatusesAt(next, at(2, 2))).toEqual(["darkOoze"]);
+  });
+
+  it("ignores the Darkness a unit carries", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aFighter(at(2, 2), { darkness: 1 })],
+      monsters: [aMonster("toad", at(2, 1), 1, {}, ["spew"])],
+    });
+
+    // Act
+    const next = performAction(state, "fighter", "windUp", at(2, 2));
+
+    // Assert
+    expect(tileStatusesAt(next, at(2, 2))).toEqual([]);
   });
 
   it("advances the flood without deepening the old ooze", () => {
@@ -530,7 +560,7 @@ describe("Spew", () => {
 
     // Assert
     expect(tileCounts(next, at(2, 2))).toEqual({ darkness: 1 });
-    expect(tileStatusesAt(next, at(2, 3))).toEqual(["darkOoze"]);
+    expect(tileCounts(next, at(2, 3))).toEqual({ darkness: 1 });
   });
 
   it("is held back by Radiance on a tile", () => {
@@ -554,12 +584,14 @@ describe("Spew", () => {
     const state = aPuzzle({
       heroes: [aFighter(at(2, 2))],
       monsters: [aMonster("toad", at(2, 1), 1, {}, ["spew"])],
+      tiles: [aTile(at(2, 2), { darkness: 1 })],
     });
 
     // Act
     const next = performAction(state, "fighter", "windUp", at(2, 2));
 
     // Assert
+    expect(tileStatusesAt(next, at(2, 2))).toEqual(["darkOoze"]);
     expect(next.failure).toBeUndefined();
   });
 

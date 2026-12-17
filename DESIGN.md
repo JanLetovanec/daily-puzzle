@@ -408,8 +408,10 @@ Radiance reaches you or your tile (also by entering a tile), take 3 damage for e
 
 #### Poison Toad: Spew (1 HP)
 
-**Effect:** At the end of each hero action, **Put** 1 Darkness on each tile without **Dark Ooze** that is adjacent
-to you or to a Dark Ooze tile (never a Wall); those tiles gain **Dark Ooze**. Costs you nothing: left alone, the ooze covers the
+**Effect:** At the end of each hero action, each tile without **Dark Ooze** that is adjacent to you or to a Dark Ooze
+tile (never a Wall) gains **Dark Ooze** if the tile has Darkness (its own, not its unit's); otherwise **Put** 1 Darkness
+on it. So the flood takes two actions per ring, a darkened tile shows where it goes next, and Darkness already on the
+board (Dust Bomb, Steam, Fog) floods as soon as the front reaches it. Costs you nothing: left alone, the ooze covers the
 board. Radiance pushes it back (Bless cleans a plus; extra Radiance on a tile holds the flood off for a while). Blessed Water on your tile disarms you; the ooze stays.  
 **Ends:** Never.
 
@@ -720,6 +722,9 @@ Monsters:
 - Imp Blink (swap with a surviving attack's attacker): hard to read.
 - Juggernaut (Blocking: each hit costs a Shield instead of HP): cut; armour, close to Ogre Stoneskin.
 - Mirror Knight (first attack each action hits the attacker instead): cut.
+- Toad Spew flooding a ring every action: a wipe rather than a clock, and a Blessed tile re-flooded in the same action.
+- Dark Ooze forming at 2 Darkness: a flooded tile would need 2 Radiance to clear; Spew turns a darkened tile instead.
+- Spew counting the unit's Darkness: a Rogue carrying Darkness would flood its own tile at once.
 
 Tokens:
 

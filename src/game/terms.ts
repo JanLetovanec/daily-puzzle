@@ -104,9 +104,9 @@ export const TERMS: Record<TermId, Term> = {
   spew: {
     name: "Spew",
     effect:
-      "At the end of each hero's action, **put** 1 {darkness} on each tile without [[darkOoze|Dark Ooze]] that is " +
-      "adjacent to you or to a Dark Ooze tile (never a wall); those tiles gain Dark Ooze. Left alone, the ooze covers " +
-      "the board.",
+      "At the end of each hero's action, each tile without [[darkOoze|Dark Ooze]] that is adjacent to you or to a " +
+      "Dark Ooze tile (never a wall) gains Dark Ooze if the tile has {darkness}; otherwise **put** 1 {darkness} on it. " +
+      "Left alone, the ooze covers the board.",
     ends: "Never.",
   },
   blinded: {

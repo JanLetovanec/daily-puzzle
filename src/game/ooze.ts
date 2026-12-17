@@ -1,12 +1,17 @@
 import { putTokens } from "./alchemy";
 import { adjacentPositions, samePosition, type Position } from "./board";
 import { harmHeroByHazard } from "./combat";
-import { getHero, isOpen, type PuzzleState } from "./puzzle";
+import { getHero, isOpen, tokensOnTile, type PuzzleState } from "./puzzle";
 import { endStatusesWithoutTokens, gainTileStatus, hasStatus, tileStatusesAt, tilesWithStatus } from "./statuses";
 import { checkpoint } from "./steps";
+import { countOf } from "./tokens";
 
 function isOozing(state: PuzzleState, position: Position) {
   return tileStatusesAt(state, position).includes("darkOoze");
+}
+
+function isDarkened(state: PuzzleState, position: Position) {
+  return countOf(tokensOnTile(state, position), "darkness") > 0;
 }
 
 function floodFront(state: PuzzleState, sources: Position[]) {
@@ -27,7 +32,10 @@ export function spew(state: PuzzleState): PuzzleState {
     return state;
   }
   const flooded = front.reduce(
-    (current, position) => gainTileStatus(putTokens(current, position, "darkness", 1), position, "darkOoze"),
+    (current, position) =>
+      isDarkened(current, position)
+        ? gainTileStatus(current, position, "darkOoze")
+        : putTokens(current, position, "darkness", 1),
     state,
   );
   return checkpoint(endStatusesWithoutTokens(flooded), { kind: "effect" });
