@@ -13,7 +13,12 @@ export type SequenceRun = { line: Move[]; outcome: SequenceOutcome; state: Puzzl
 
 export type ActionRef = { heroClass: HeroClass; actionId: ActionId };
 
-export type KitCheck = { action: ActionRef; needed: boolean | "outOfTime" | "notSearched"; lineWithout?: Move[] };
+export type KitCheck = {
+  action: ActionRef;
+  needed: boolean | "outOfTime" | "notSearched";
+  lineWithout?: Move[];
+  decoy?: true;
+};
 
 export type SequenceCheck = { start: PuzzleState; line?: Move[]; problem?: string; unneededSteps: number[] };
 
@@ -155,7 +160,7 @@ export function checkKit(level: Level, steps: SequenceStep[], line: Move[], dead
   const actions = kitActions(level);
   return actions.map((action, index) => {
     if (!isUsedBy(steps, action)) {
-      return { action, needed: false, lineWithout: line };
+      return { action, needed: false, lineWithout: line, decoy: true };
     }
     if (!searchesKit(steps)) {
       return { action, needed: "notSearched" };
@@ -188,6 +193,8 @@ export function verifySolution(level: Level, steps: SequenceStep[], timeLimitMs 
   const kit = checkKit(level, steps, sequence.line, startedAt + timeLimitMs * KIT_SHARE_OF_TIME);
   const otherLines = otherWinningLines(sequence.start, sequence.line, startedAt + timeLimitMs);
   const passed =
-    problems.length === 0 && sequence.unneededSteps.length === 0 && kit.every(({ needed }) => needed !== false);
+    problems.length === 0 &&
+    sequence.unneededSteps.length === 0 &&
+    kit.every(({ needed, decoy }) => needed !== false || decoy);
   return { ...sequence, levelProblems: problems, kit, otherLines, interest: interestOf(level, sequence.line), passed };
 }

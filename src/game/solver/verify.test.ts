@@ -42,6 +42,24 @@ describe("verifySolution", () => {
     expect(verification.kit.map(({ needed }) => needed)).toEqual([false, true]);
   });
 
+  it("passes with a decoy action the solution does not use", () => {
+    // Arrange
+    const level = aLevel({
+      heroes: [
+        withActions(aPlacedHero("Priest", at(2, 4)), ["diagonalMove"]),
+        withActions(aPlacedHero("Fighter", at(2, 5)), ["charge", "guard"]),
+      ],
+      monsters: [aPlacedMonster("goblin", at(2, 1), { arrow: 1 }, 1)],
+    });
+
+    // Act
+    const verification = verifySolution(level, steppingAside);
+
+    // Assert
+    expect(verification.passed).toBe(true);
+    expect(verification.kit.map(({ decoy }) => decoy)).toEqual([undefined, undefined, true]);
+  });
+
   it("explains why the sequence cannot be played", () => {
     // Arrange
     const level = aLevel({

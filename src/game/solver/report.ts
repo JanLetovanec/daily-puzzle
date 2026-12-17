@@ -28,15 +28,18 @@ function otherLinesReport({ otherLines, start }: Verification, line: Move[]): st
 }
 
 function kitReport({ kit, start }: Verification): string[] {
-  const allNeeded = kit.every(({ needed }) => needed === true);
+  const allNeeded = kit.every(({ needed, decoy }) => needed === true || decoy);
   const notSearched = kit.some(({ needed }) => needed === "notSearched");
   return [
-    ...(allNeeded ? ["✓ Every action is needed: there is no win without any one of them."] : []),
+    ...(allNeeded ? ["✓ Every used action is needed: there is no win without any one of them."] : []),
     ...(notSearched
       ? [`· Over ${KIT_SEARCH_MAX_STEPS} steps, only the step check covers the actions; no search for wins without each.`]
       : []),
-    ...kit.flatMap(({ action, needed, lineWithout }) => {
+    ...kit.flatMap(({ action, needed, lineWithout, decoy }) => {
       const name = `${action.heroClass} ${actionName(action, action.actionId)}`;
+      if (decoy) {
+        return [`· Decoy: ${name} is in the kit but not in the solution.`];
+      }
       if (needed === false && lineWithout) {
         return [`✗ ${name} is not needed: ${describeLine(start, lineWithout)}`];
       }

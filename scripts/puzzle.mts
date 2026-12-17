@@ -6,7 +6,16 @@ import { Worker } from "node:worker_threads";
 import { addDraft } from "../src/features/puzzleDrafts/draftsFile";
 import { BOARD_COLUMNS, BOARD_ROWS, type Position } from "../src/game/board";
 import { HERO_TEMPLATES, type HeroClass } from "../src/game/heroes";
-import { emptyLevel, hasWall, heroAt, levelJson, parseLevel, placedMonsterAt, type Level } from "../src/game/level";
+import {
+  emptyLevel,
+  hasWall,
+  heroAt,
+  levelJson,
+  levelProblems,
+  parseLevel,
+  placedMonsterAt,
+  type Level,
+} from "../src/game/level";
 import { MONSTER_TEMPLATES } from "../src/game/monsters";
 import { tokensOnTile } from "../src/game/puzzle";
 import type { Generator } from "../src/game/puzzles/archive";
@@ -14,16 +23,16 @@ import { addToArchive } from "../src/game/puzzles/archiveFile";
 import { commonestRejections, fillLevel, fillOptionsFor } from "../src/game/solver/fill";
 import { GENERATOR_HERO_CLASSES, generateSequences } from "../src/game/solver/generate";
 import { describeInterest, interestOf } from "../src/game/solver/interest";
-import { actionName } from "../src/game/solver/moves";
+import { actionName, describeLine } from "../src/game/solver/moves";
 import { verificationReport } from "../src/game/solver/report";
 import { describeSequence, describeStep, heroesIn, parseSequence, type SequenceStep } from "../src/game/solver/sequence";
-import { verifySolution } from "../src/game/solver/verify";
+import { checkSequence, verifySolution } from "../src/game/solver/verify";
 import type { Token } from "../src/game/tokens";
 import type { HarvestJob, HarvestResult } from "./harvestWorker.mts";
 import type { MotifJob, MotifResult } from "./motifWorker.mts";
 
 const LEVELS_DIRECTORY = path.join(process.cwd(), "src", "game", "puzzles", "levels");
-const FLAGS = new Set(["save", "force", "fill", "archive", "draft", "directions", "pad"]);
+const FLAGS = new Set(["save", "force", "fill", "archive", "draft", "directions", "pad", "expect-fail"]);
 const SHOWN_REJECTIONS = 6;
 const HARVEST_SEQUENCES = 1000;
 const BENCH_SETS = 4;
@@ -34,7 +43,9 @@ const MOTIF_TRIES = 1000;
 const USAGE = `Usage:
   npm run puzzle [-- --count <n>] [--steps <n | min-max>] [--heroes Fighter,Priest] [--time <seconds per sequence>]
                  [--seed <n>] [--draft]
-  npm run puzzle -- check <date | level.json> "<sequence>" [--time <seconds>] [--archive] [--draft]
+  npm run puzzle -- check <date | level.json> "<sequence>" [--time <seconds>] [--archive]
+                          [--draft [--approach "<text>"] [--spoilers "<text> | <text>"]]
+  npm run puzzle -- check <date | level.json> "<sequence>" --expect-fail
   npm run puzzle -- fill "<sequence>" [--from <date | level.json>] [--date <yyyy-mm-dd>] [--seed <n>]
                          [--pad [--heroes Fighter,Priest]] [--min-steps <n>] [--time <seconds>]
                          [--save] [--force] [--archive] [--draft]
@@ -55,7 +66,10 @@ that turn out not to matter and may add up to 3 steps, never ending below the as
 with the sequence's heroes. --min-steps accepts a shorter solution, down to that many steps, when the full length is not found.
 --archive adds every puzzle that passes to src/game/puzzles/archive.json, with its solution and generator.
 --draft adds every puzzle that passes to puzzle-drafts/drafts.json, shown by the /puzzle-drafts page
-with how it was made and its spoilers; delete that file to start a new round.
+with how it was made and its spoilers; delete that file to start a new round. For check, --approach describes how it
+was made (the level file by default) and --spoilers adds spoilers, separated by "|".
+check --expect-fail passes when no play of the sequence wins (a false line), and says where the closest play breaks.
+Kit actions the solution does not use are reported as decoys; they do not fail the check.
 With no command it fills random sequences (10 steps, a party of 2-3 heroes, 60s each) on every core, padding like generate, and
 archives every puzzle that passes until it has --count of them (5 by default).
 bench fills the same sequences every run, so variants of the filler can be compared: 4 sets (seeds 5000, 6000, 7000,
@@ -214,7 +228,31 @@ async function check({ positional, options }: Arguments) {
   const level = await loadLevel(reference);
   const steps = parseSequence(sequenceWords.join(" "));
   printBoard(level);
-  return verifyAndReport(level, steps, options, { generator: "Hand-made", how: reference });
+  if (options.has("expect-fail")) {
+    return expectFailure(level, steps, options);
+  }
+  const how = options.get("approach") ?? reference;
+  const spoilers = options.get("spoilers")?.split("|").map((spoiler) => spoiler.trim());
+  return verifyAndReport(level, steps, options, { generator: "Hand-made", how, spoilers });
+}
+
+function expectFailure(level: Level, steps: SequenceStep[], options: Map<string, string>) {
+  if (options.has("draft") || options.has("archive")) {
+    throw new Error("--expect-fail checks a false line; it cannot be drafted or archived.");
+  }
+  const { start, line, problem } = checkSequence(level, steps);
+  const problems = levelProblems(level);
+  for (const levelProblem of problems) {
+    console.log(`✗ Level: ${levelProblem}`);
+  }
+  if (line) {
+    console.log(`✗ The sequence wins, but it should fail: ${describeLine(start, line)}`);
+  } else {
+    console.log(`✓ It fails as expected. ${problem}`);
+  }
+  const passed = !line && problems.length === 0;
+  console.log(passed ? "\nPASSED" : "\nFAILED");
+  return passed;
 }
 
 async function save(level: Level, force: boolean) {
