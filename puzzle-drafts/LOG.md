@@ -36,8 +36,20 @@
 - Effects used: one Hallowed tile reused, Charge for its push, Stomp push, Rat herded by a Priest move, a still-glowing Priest after Hallowed Ground
 - Verdict:
 
+## 7 - Ooze Tide
+- Heroes / monsters: Rogue (Skulk, Sneak, Backstab; 4 Darkness), Priest (Move, Pray, Bless), Fighter (Move, Sweep, Charge; 1 Sword) / 2 Poison Toads, Shaman
+- Twist: moving the Priest into place early fails because it spends one of the first three actions, so the Fighter's Move or the Rogue's Sneak comes a turn late and steps into ooze. Real line: Fighter Move and two Skulks, the Rogue Sneaks onto the darkened tile beside the Shaman in its one-turn window and Backstabs with the front's Darkness, the Fighter Sweeps the near Toad, the Priest Prays and wades into ooze, Bless clears the Charge lane, Charge kills the unwarded Toad.
+- Effects used: the two-step flood as a clock, a darkened tile as Sneak target and Backstab fuel, Radiance for wading, Bless reopening a lane (first puzzle under the new Spew rule)
+- Verdict:
+
 ## (abandoned) - Ooze Tide
 - Heroes / monsters: Rogue, Priest / Poison Toad, Shaman
 - Twist: Rogue waits for the ooze to fuel Backstab; Radiance lets heroes wade through ooze.
-- Why abandoned: ooze re-floods every action and eats 1 Radiance from anyone standing next to it, and Bless-cleared tiles re-flood in the same action, so the wading plan never held. Revisit with a ranged Toad kill or a freeze.
+- Why abandoned (superseded by #7 after the Spew rework): ooze re-floods every action and eats 1 Radiance from anyone standing next to it, and Bless-cleared tiles re-flood in the same action, so the wading plan never held. Revisit with a ranged Toad kill or a freeze.
+- Verdict:
+
+## 8 - Relay (24 steps)
+- Heroes / monsters: Tempestarius (Closed Circuit, Teleport, Absorb, Tailwind, Magic Missile, Strong Wind), Rogue (Flank, Skulk, Blind; 2 Darkness, a 4-tile Darkness trail), Priest (Bless, Move, Pray, Haste), Fighter (Wind Up, Smite, Charge, Move, Zap, Sweep) / Goblin, Imp, 2 Ogres, 2 Rats, Bat
+- Twist: built for length (user asked for the longest possible puzzle, max 4 heroes). Bless before Blind gets the Fighter shot; Haste before Zap fails (hidden Bat blocks the Priest's view until the Imp blows), and one Tailwind alone leaves no Storm for Haste after Zap. Real line: Flank, 5 Skulks, Teleport along the circuit to see and Strong Wind the far Ogre into the blast, two Storm to the Fighter, Blind, Bless, Holy Charge, Zap, Pray, Haste the Charge, Sweep.
+- Effects used: Tailwind's Haste stretching the Fighter's Move, paying from the circuit tile breaks it, Teleport along own Storm, Imp blast clearing a sightline, Rat herded onto a Charge lane, corner Rat blocking the cheap Charge + Sweep Goblin kill. Shortest solution not proven (brute force reaches only depth 8); Charge+Sweep and double-Charge shortcuts checked and fail.
 - Verdict:
