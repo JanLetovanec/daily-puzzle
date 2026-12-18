@@ -579,7 +579,7 @@ describe("Spew", () => {
     expect(tileStatusesAt(next, at(2, 2))).toEqual([]);
   });
 
-  it("leaves a hero standing where the ooze arrives unharmed", () => {
+  it("harms a hero standing where the ooze arrives", () => {
     // Arrange
     const state = aPuzzle({
       heroes: [aFighter(at(2, 2))],
@@ -592,6 +592,22 @@ describe("Spew", () => {
 
     // Assert
     expect(tileStatusesAt(next, at(2, 2))).toEqual(["darkOoze"]);
+    expect(next.failure).toEqual({ heroId: "fighter", hazard: "darkOoze" });
+  });
+
+  it("leaves a hero standing in old ooze unharmed", () => {
+    // Arrange
+    const state = aPuzzle({
+      heroes: [aFighter(at(2, 2))],
+      monsters: [aMonster("toad", at(2, 1), 1, {}, ["spew"])],
+      tiles: [aTile(at(2, 2), { darkness: 1 })],
+      tileStatuses: [oozeAt(at(2, 2))],
+    });
+
+    // Act
+    const next = performAction(state, "fighter", "windUp", at(2, 2));
+
+    // Assert
     expect(next.failure).toBeUndefined();
   });
 

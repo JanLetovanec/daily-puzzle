@@ -38,7 +38,10 @@ export function spew(state: PuzzleState): PuzzleState {
         : putTokens(current, position, "darkness", 1),
     state,
   );
-  return checkpoint(endStatusesWithoutTokens(flooded), { kind: "effect" });
+  const settled = checkpoint(endStatusesWithoutTokens(flooded), { kind: "effect" });
+  return settled.heroes
+    .filter((hero) => isOozing(settled, hero.position) && !isOozing(state, hero.position))
+    .reduce((current, hero) => harmHeroByHazard(current, hero.id, "darkOoze"), settled);
 }
 
 export function wadeIntoOoze(state: PuzzleState, heroId: string): PuzzleState {

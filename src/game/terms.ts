@@ -171,7 +171,7 @@ export const TERMS: Record<TermId, Term> = {
   },
   darkOoze: {
     name: "Dark Ooze",
-    effect: "When a hero enters this tile, it takes 1 damage. A hero already here when the ooze arrives is unharmed.",
+    effect: "When a hero enters this tile, or the ooze arrives under a hero, it takes 1 damage.",
     ends: "When the tile has no {darkness}.",
   },
   wall: {
