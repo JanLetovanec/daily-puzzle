@@ -1,4 +1,863 @@
 {
   "title": "Puzzle drafts",
-  "drafts": []
+  "drafts": [
+    {
+      "key": "1",
+      "approach": "Hand-made · Back Alley: the Rogue's only road to the Shaman runs through the Pyromancer's fire lane, so the fire has to wait",
+      "interest": "Interest -9: 0 alchemy, 0 floor tokens used, 0 gimmicks disarmed, 9 hero starting tokens",
+      "spoilers": [
+        "Getting the Goblin's Fire ready first parks the Pyromancer on 3,3, in the Rogue's only corridor; the way round by column 4 is two Skulks longer and leaves no Darkness to Backstab the Shaman",
+        "9 Darkness buys exactly 7 Skulks to 2,2 with 2 left for the Backstab; the refreshed Skulk then steps to 1,2 so the Fighter on 1,0 is directly beyond the Ogre for Flank",
+        "Sweep only after the Flank: with the Ogre alive the Sweep makes it Retaliate. Kindle, Walk, Spread Fire and Magic Missile put 3 Fire on the Goblin once the Rogue is through"
+      ],
+      "solution": "Rogue Skulk, Rogue Skulk, Rogue Skulk, Rogue Skulk, Rogue Skulk, Rogue Skulk, Rogue Skulk, Rogue Backstab, Rogue Skulk, Fighter Move, Rogue Flank, Fighter Wind Up, Fighter Sweep, Pyromancer Kindle north, Pyromancer Elemental Walk, Pyromancer Magic Missile, Pyromancer Spread Fire, Pyromancer Scorch",
+      "level": {
+        "date": "2026-12-20",
+        "heroes": [
+          {
+            "heroClass": "Rogue",
+            "position": {
+              "column": 0,
+              "row": 5
+            },
+            "tokens": [
+              {
+                "type": "darkness",
+                "count": 9
+              }
+            ],
+            "statuses": [],
+            "actions": [
+              "skulk",
+              "backstab",
+              "flank"
+            ]
+          },
+          {
+            "heroClass": "Fighter",
+            "position": {
+              "column": 3,
+              "row": 0
+            },
+            "tokens": [],
+            "statuses": [],
+            "actions": [
+              "move",
+              "windUp",
+              "sweep"
+            ]
+          },
+          {
+            "heroClass": "Pyromancer",
+            "position": {
+              "column": 3,
+              "row": 5
+            },
+            "tokens": [],
+            "statuses": [],
+            "actions": [
+              "kindle",
+              "elementalWalk",
+              "spreadFire",
+              "magicMissile",
+              "scorch"
+            ]
+          }
+        ],
+        "monsters": [
+          {
+            "kind": "shaman",
+            "position": {
+              "column": 2,
+              "row": 1
+            },
+            "hp": 2,
+            "tokens": [
+              {
+                "type": "shield",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "ogre",
+            "position": {
+              "column": 1,
+              "row": 1
+            },
+            "hp": 3,
+            "tokens": [
+              {
+                "type": "sword",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 3,
+              "row": 1
+            },
+            "hp": 2,
+            "tokens": [
+              {
+                "type": "arrow",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "rat",
+            "position": {
+              "column": 0,
+              "row": 0
+            },
+            "hp": 1,
+            "tokens": []
+          }
+        ],
+        "tiles": [],
+        "walls": [
+          {
+            "column": 0,
+            "row": 3
+          },
+          {
+            "column": 1,
+            "row": 3
+          },
+          {
+            "column": 2,
+            "row": 3
+          }
+        ],
+        "fog": []
+      }
+    },
+    {
+      "key": "2",
+      "approach": "Hand-made · Thin Ice: the Charge shoves a Goblin onto icy ground to be Frozen, then one Holy Sweep breaks a Brittle Ogre, an Imp, a Bat and a disarmed Goblin",
+      "interest": "Interest 5: 0 alchemy, 1 floor tokens used, 1 gimmicks disarmed, 0 hero starting tokens",
+      "spoilers": [
+        "Bless from 3,4 straight away gets the Priest shot by the Goblin at 4,4; walking on to 4,3 instead leaves it next to the Imp's blast. Blessed Water on 4,4's lit, icy tile disarms that Goblin first",
+        "The Cryophant's Ice is exact: Chill the Ogre's icy tile to get 1 back for Embrittle, then Frost Walk and Absorb the trail to pay Magic Missile (the third Ice on the Goblin shoved onto 3,5) and Flash Freeze",
+        "Charge the near Goblin for its push, onto 3,5; from 3,3 one Holy Sweep deals 3 to the Brittle Ogre and kills the Imp, the Bat and the far Goblin"
+      ],
+      "solution": "Cryophant Chill, Cryophant Embrittle, Cryophant Frost Walk, Cryophant Absorb, Fighter Move, Fighter Wind Up, Fighter Charge, Priest Move, Cryophant Magic Missile, Cryophant Flash Freeze, Priest Blessed Water, Priest Bless, Fighter Smite, Fighter Sweep",
+      "level": {
+        "date": "2026-12-20",
+        "heroes": [
+          {
+            "heroClass": "Cryophant",
+            "position": {
+              "column": 0,
+              "row": 3
+            },
+            "tokens": [],
+            "statuses": [],
+            "actions": [
+              "chill",
+              "embrittle",
+              "frostWalk",
+              "absorb",
+              "magicMissile",
+              "flashFreeze"
+            ]
+          },
+          {
+            "heroClass": "Fighter",
+            "position": {
+              "column": 1,
+              "row": 1
+            },
+            "tokens": [],
+            "statuses": [],
+            "actions": [
+              "charge",
+              "windUp",
+              "smite",
+              "sweep",
+              "move"
+            ]
+          },
+          {
+            "heroClass": "Priest",
+            "position": {
+              "column": 2,
+              "row": 5
+            },
+            "tokens": [],
+            "statuses": [],
+            "actions": [
+              "diagonalMove",
+              "bless",
+              "blessedWater"
+            ]
+          }
+        ],
+        "monsters": [
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 3,
+              "row": 4
+            },
+            "hp": 2,
+            "tokens": [
+              {
+                "type": "arrow",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "ogre",
+            "position": {
+              "column": 2,
+              "row": 3
+            },
+            "hp": 3,
+            "tokens": [
+              {
+                "type": "sword",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "imp",
+            "position": {
+              "column": 4,
+              "row": 2
+            },
+            "hp": 1,
+            "tokens": [
+              {
+                "type": "fire",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "bat",
+            "position": {
+              "column": 2,
+              "row": 4
+            },
+            "hp": 1,
+            "tokens": [
+              {
+                "type": "darkness",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 4,
+              "row": 4
+            },
+            "hp": 2,
+            "tokens": [
+              {
+                "type": "arrow",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "tiles": [
+          {
+            "position": {
+              "column": 2,
+              "row": 3
+            },
+            "tokens": [
+              {
+                "type": "ice",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 3,
+              "row": 5
+            },
+            "tokens": [
+              {
+                "type": "ice",
+                "count": 2
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 4,
+              "row": 4
+            },
+            "tokens": [
+              {
+                "type": "ice",
+                "count": 1
+              },
+              {
+                "type": "radiance",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "walls": [
+          {
+            "column": 1,
+            "row": 4
+          }
+        ],
+        "fog": []
+      }
+    },
+    {
+      "key": "3",
+      "approach": "Hand-made · Bulwark: an earthen wall shields the radiant Priest, and the Rogue stabs the Imp point-blank in borrowed Iron Skin",
+      "interest": "Interest -1: 2 alchemy, 0 floor tokens used, 0 gimmicks disarmed, 7 hero starting tokens",
+      "spoilers": [
+        "The Lithurge playing its kit first fails: Absorb takes the Stomp's Earth off 4,4, so Hallowed Ground has no tile and the Rat can't be killed. Absorb only after the Hallowed Ground is down",
+        "Hallowed Ground can only be cast from 4,3, in the Goblin's column: Shape Earth a wall at 4,2 before the Priest Prays there, and the Rogue's first Skulk to 2,4 scares the Rat onto the Hallowed tile",
+        "The Lithurge can only reach the Rogue along column 4, through the Priest and the wall: walk the Rogue round to 4,1, Tremor Sense to see it, Iron Skin it, then Dust Bomb pays the Iron Skin Earth (un-rooting it) and darkens 3,1 for the Sneak; the Imp's blast kills the Ogre and Goblin and only costs the Rogue its Shield"
+      ],
+      "solution": "Lithurge Excavate, Lithurge Shape Earth, Lithurge Stomp, Priest Move, Priest Pray, Priest Hallowed Ground, Rogue Skulk, Rogue Skulk, Rogue Skulk, Rogue Skulk, Rogue Skulk, Rogue Skulk, Lithurge Absorb, Lithurge Tremor Sense, Lithurge Iron Skin, Rogue Dust Bomb, Rogue Sneak, Rogue Backstab",
+      "level": {
+        "date": "2026-12-20",
+        "heroes": [
+          {
+            "heroClass": "Lithurge",
+            "position": {
+              "column": 4,
+              "row": 5
+            },
+            "tokens": [],
+            "statuses": [],
+            "actions": [
+              "excavate",
+              "shapeEarth",
+              "stomp",
+              "absorb",
+              "tremorSense",
+              "ironSkin"
+            ]
+          },
+          {
+            "heroClass": "Priest",
+            "position": {
+              "column": 2,
+              "row": 1
+            },
+            "tokens": [],
+            "statuses": [],
+            "actions": [
+              "diagonalMove",
+              "pray",
+              "hallowedGround"
+            ]
+          },
+          {
+            "heroClass": "Rogue",
+            "position": {
+              "column": 1,
+              "row": 4
+            },
+            "tokens": [
+              {
+                "type": "darkness",
+                "count": 7
+              }
+            ],
+            "statuses": [],
+            "actions": [
+              "skulk",
+              "dustBomb",
+              "sneak",
+              "backstab"
+            ]
+          }
+        ],
+        "monsters": [
+          {
+            "kind": "ogre",
+            "position": {
+              "column": 2,
+              "row": 0
+            },
+            "hp": 3,
+            "tokens": [
+              {
+                "type": "sword",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "imp",
+            "position": {
+              "column": 3,
+              "row": 0
+            },
+            "hp": 1,
+            "tokens": [
+              {
+                "type": "fire",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 4,
+              "row": 0
+            },
+            "hp": 2,
+            "tokens": [
+              {
+                "type": "arrow",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "rat",
+            "position": {
+              "column": 3,
+              "row": 4
+            },
+            "hp": 1,
+            "tokens": []
+          }
+        ],
+        "tiles": [],
+        "walls": [
+          {
+            "column": 3,
+            "row": 5
+          },
+          {
+            "column": 1,
+            "row": 3
+          },
+          {
+            "column": 3,
+            "row": 3
+          }
+        ],
+        "fog": []
+      }
+    },
+    {
+      "key": "4",
+      "approach": "Hand-made · Overload: two refreshes in a row - the Tempestarius Overcharges itself to kill a Goblin and get its Teleport back, so it can Tailwind the Fighter, whose Storm lets the Priest's Haste give back Charge",
+      "interest": "Interest 7: 0 alchemy, 1 floor tokens used, 2 gimmicks disarmed, 1 hero starting tokens",
+      "spoilers": [
+        "Tailwind the Fighter straight after the first Teleport and the Absorb comes up one Storm short, so the Overcharge can't reach 3 and the Goblin by the Priest's path lives (the Priest is shot when it Prays)",
+        "Spend the Ice on Magic Missile before the Absorb: the Absorb picks up the Fire on 4,4, and Ice and Fire would cancel on the Tempestarius. Absorbing exactly 3 Storm on 4,4 lets the self-Overcharge kill the Goblin on 3,5 and refresh Teleport; hop onto the fresh Storm ring at 3,4 to Tailwind the Fighter",
+        "Electrocuted Ogres share damage, so one Holy Zap from 1,2 kills both - but Smite only after the second Charge (any attack spends Holy), and Bless 2,3 so the plus catches the Fighter on 1,3 before it steps to 1,2"
+      ],
+      "solution": "Fighter Charge west, Tempestarius Closed Circuit, Tempestarius Magic Missile, Tempestarius Electrocute, Tempestarius Teleport, Tempestarius Absorb, Tempestarius Overcharge, Tempestarius Teleport, Tempestarius Tailwind, Priest Move, Priest Pray, Priest Haste, Fighter Charge, Priest Bless, Fighter Move, Fighter Wind Up, Fighter Smite, Fighter Zap",
+      "level": {
+        "date": "2026-12-20",
+        "heroes": [
+          {
+            "heroClass": "Tempestarius",
+            "position": {
+              "column": 4,
+              "row": 1
+            },
+            "tokens": [
+              {
+                "type": "ice",
+                "count": 1
+              }
+            ],
+            "statuses": [],
+            "actions": [
+              "closedCircuit",
+              "magicMissile",
+              "electrocute",
+              "teleport",
+              "absorb",
+              "overcharge",
+              "tailwind"
+            ]
+          },
+          {
+            "heroClass": "Fighter",
+            "position": {
+              "column": 3,
+              "row": 4
+            },
+            "tokens": [],
+            "statuses": [],
+            "actions": [
+              "charge",
+              "move",
+              "windUp",
+              "smite",
+              "zap"
+            ]
+          },
+          {
+            "heroClass": "Priest",
+            "position": {
+              "column": 0,
+              "row": 2
+            },
+            "tokens": [],
+            "statuses": [],
+            "actions": [
+              "pray",
+              "diagonalMove",
+              "haste",
+              "bless"
+            ]
+          }
+        ],
+        "monsters": [
+          {
+            "kind": "ogre",
+            "position": {
+              "column": 1,
+              "row": 1
+            },
+            "hp": 3,
+            "tokens": [
+              {
+                "type": "sword",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "ogre",
+            "position": {
+              "column": 3,
+              "row": 1
+            },
+            "hp": 3,
+            "tokens": [
+              {
+                "type": "sword",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 0,
+              "row": 4
+            },
+            "hp": 1,
+            "tokens": [
+              {
+                "type": "arrow",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 1,
+              "row": 2
+            },
+            "hp": 1,
+            "tokens": [
+              {
+                "type": "arrow",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 3,
+              "row": 5
+            },
+            "hp": 1,
+            "tokens": [
+              {
+                "type": "arrow",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "tiles": [
+          {
+            "position": {
+              "column": 0,
+              "row": 1
+            },
+            "tokens": [
+              {
+                "type": "earth",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 4,
+              "row": 4
+            },
+            "tokens": [
+              {
+                "type": "fire",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "walls": [],
+        "fog": []
+      }
+    },
+    {
+      "key": "5",
+      "approach": "Hand-made · Wildfire: one Fireball on the Imp ends it, but the fire has to be built up, carried and spent in exactly the right places first",
+      "interest": "Interest 10: 0 alchemy, 5 floor tokens used, 0 gimmicks disarmed, 0 hero starting tokens",
+      "spoilers": [
+        "Kindle straight away and the line stops at the hidden Bat on 2,3, so the Shaman never gets enough Fire to Scorch; the Fighter must Elemental Blade on the brazier and Sweep the Bat first",
+        "The Fighter's Charge crosses the Ice on 3,2, so tile Fire can't keep Flaming Blade alive: Fan the Flames goes on the Pyromancer's own tile (to afford Scorch and Fireball) and Magic Missile puts Fire on the Fighter itself",
+        "The Shaman wards both Ogres: Scorch it first, then the Flaming Blade Charge kills the small Ogre against the wall, Tempestarius Teleports along its circuit to Strong Wind the big Ogre next to the Imp, and the Pyromancer Absorbs the leftovers for a Fireball that sets off the Imp"
+      ],
+      "solution": "Pyromancer Blast Off east, Tempestarius Closed Circuit, Fighter Move north, Fighter Elemental Blade, Fighter Sweep, Pyromancer Kindle north, Tempestarius Tailwind, Pyromancer Elemental Walk north, Pyromancer Spread Fire, Pyromancer Fan the Flames, Pyromancer Magic Missile, Pyromancer Scorch, Fighter Flaming Slash, Fighter Charge north, Tempestarius Teleport, Tempestarius Strong Wind, Pyromancer Absorb, Pyromancer Fireball",
+      "level": {
+        "date": "2026-12-20",
+        "heroes": [
+          {
+            "heroClass": "Pyromancer",
+            "position": {
+              "column": 0,
+              "row": 5
+            },
+            "tokens": [],
+            "statuses": [],
+            "actions": [
+              "blastOff",
+              "kindle",
+              "elementalWalk",
+              "spreadFire",
+              "magicMissile",
+              "fanTheFlames",
+              "scorch",
+              "fireball",
+              "absorb"
+            ]
+          },
+          {
+            "heroClass": "Fighter",
+            "position": {
+              "column": 3,
+              "row": 5
+            },
+            "tokens": [],
+            "statuses": [],
+            "actions": [
+              "elementalBlade",
+              "move",
+              "sweep",
+              "flamingSlash",
+              "charge"
+            ]
+          },
+          {
+            "heroClass": "Tempestarius",
+            "position": {
+              "column": 4,
+              "row": 5
+            },
+            "tokens": [],
+            "statuses": [],
+            "actions": [
+              "closedCircuit",
+              "tailwind",
+              "teleport",
+              "strongWind"
+            ]
+          }
+        ],
+        "monsters": [
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 0,
+              "row": 0
+            },
+            "hp": 2,
+            "tokens": [
+              {
+                "type": "arrow",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "imp",
+            "position": {
+              "column": 1,
+              "row": 0
+            },
+            "hp": 1,
+            "tokens": [
+              {
+                "type": "fire",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "ogre",
+            "position": {
+              "column": 1,
+              "row": 2
+            },
+            "hp": 3,
+            "tokens": [
+              {
+                "type": "sword",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "shaman",
+            "position": {
+              "column": 2,
+              "row": 1
+            },
+            "hp": 2,
+            "tokens": [
+              {
+                "type": "shield",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "bat",
+            "position": {
+              "column": 2,
+              "row": 3
+            },
+            "hp": 1,
+            "tokens": [
+              {
+                "type": "darkness",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "ogre",
+            "position": {
+              "column": 3,
+              "row": 1
+            },
+            "hp": 2,
+            "tokens": [
+              {
+                "type": "sword",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "tiles": [
+          {
+            "position": {
+              "column": 4,
+              "row": 0
+            },
+            "tokens": [
+              {
+                "type": "earth",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 0,
+              "row": 5
+            },
+            "tokens": [
+              {
+                "type": "fire",
+                "count": 2
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 3,
+              "row": 3
+            },
+            "tokens": [
+              {
+                "type": "fire",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 2,
+              "row": 1
+            },
+            "tokens": [
+              {
+                "type": "fire",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 3,
+              "row": 1
+            },
+            "tokens": [
+              {
+                "type": "fire",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "position": {
+              "column": 3,
+              "row": 2
+            },
+            "tokens": [
+              {
+                "type": "ice",
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "walls": [
+          {
+            "column": 3,
+            "row": 0
+          }
+        ],
+        "fog": []
+      }
+    }
+  ]
 }
