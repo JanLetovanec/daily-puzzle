@@ -53,3 +53,9 @@
 - Twist: built for length (user asked for the longest possible puzzle, max 4 heroes). Bless before Blind gets the Fighter shot; Haste before Zap fails (hidden Bat blocks the Priest's view until the Imp blows), and one Tailwind alone leaves no Storm for Haste after Zap. Real line: Flank, 5 Skulks, Teleport along the circuit to see and Strong Wind the far Ogre into the blast, two Storm to the Fighter, Blind, Bless, Holy Charge, Zap, Pray, Haste the Charge, Sweep.
 - Effects used: Tailwind's Haste stretching the Fighter's Move, paying from the circuit tile breaks it, Teleport along own Storm, Imp blast clearing a sightline, Rat herded onto a Charge lane, corner Rat blocking the cheap Charge + Sweep Goblin kill. Shortest solution not proven (brute force reaches only depth 8); Charge+Sweep and double-Charge shortcuts checked and fail.
 - Verdict:
+
+## 9 - Shepherd
+- Heroes / monsters: Fighter (Wind Up, Smite, Charge, Move, Sweep), Priest (Move, Bless), Rogue (Skulk, Blind; 3 Darkness) / Goblin, Ogre, Imp, hidden Bat, Rat
+- Twist: Rogue's whole route first, then the Priest, fails on the very last step: the Rat sits on 2,2 and the Fighter's Move scares it out of the Sweep. Real line: the Priest's Move and Bless herd the Rat to 2,2 while the Rogue is away; the Rogue's return Skulk herds it to 1,2; Holy Charge lands on 4,1, the Move reaches 2,1, one Sweep kills Imp, Bat and Rat and the Imp's blast kills the Ogre.
+- Effects used: Rat herded twice (by a Bless, then by a Skulk), the Rogue as a temporary wall in the Goblin's column, Skulk refreshes budgeted around Blind, Charge as positioning for the Move, Imp blast against the Ogre, hidden Bat blocking the Goblin's row. Made as hard as possible: unique set of moves (127 orderings), random-play odds 10^-8.6 vs 10^-6.9 for the hardest archived puzzle.
+- Verdict:

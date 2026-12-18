@@ -33,6 +33,4 @@ if (lines[0]) {
     state = applyMove(state, move);
   }
   console.log(`winnable/legal along line 1: ${widths.join(" ")}  log10 odds: ${odds.toFixed(2)}`);
-  const firstGood = legalMoves(start).filter((m) => canWin(applyMove(start, m), Date.now() + 5000) !== false);
-  console.log(`winning first moves: ${firstGood.map((m) => describeMove(start, m)).join("; ")}`);
 }

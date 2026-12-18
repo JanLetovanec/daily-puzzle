@@ -242,6 +242,139 @@
         ],
         "fog": []
       }
+    },
+    {
+      "key": "9",
+      "approach": "Hand-made · Shepherd: one Sweep for the Imp, Bat and Rat, so the Rat must be herded twice and the Rogue must step out of the lane it guards",
+      "interest": "Interest 0: 1 alchemy, 0 floor tokens used, 0 gimmicks disarmed, 3 hero starting tokens",
+      "spoilers": [
+        "Bless before the Rogue stands in the Goblin's column (or has Blinded it) gets the Fighter shot; with 3 Darkness the Rogue can Skulk twice, Blind, and still Skulk back out of the Charge lane",
+        "Finish the Rogue's route before the Priest acts and the Rat ends on 2,2, where the Fighter's Move to 2,1 scares it out of the Sweep. The Rat must flee from the Priest's Bless while the Rogue is away, then from the Rogue's return Skulk to 1,2",
+        "The Holy Charge lands on 4,1 so the Move reaches 2,1; one Sweep there kills the Imp, the hidden Bat and the Rat, and the Imp's blast takes the Ogre"
+      ],
+      "solution": "Fighter Wind Up, Priest Move, Rogue Skulk, Rogue Skulk, Priest Bless, Fighter Smite, Rogue Blind, Rogue Skulk, Fighter Charge, Fighter Move, Fighter Sweep",
+      "level": {
+        "date": "2026-12-20",
+        "heroes": [
+          {
+            "heroClass": "Fighter",
+            "position": {
+              "column": 4,
+              "row": 5
+            },
+            "tokens": [],
+            "statuses": [],
+            "actions": [
+              "windUp",
+              "smite",
+              "charge",
+              "sweep",
+              "move"
+            ]
+          },
+          {
+            "heroClass": "Priest",
+            "position": {
+              "column": 0,
+              "row": 2
+            },
+            "tokens": [],
+            "statuses": [],
+            "actions": [
+              "bless",
+              "diagonalMove"
+            ]
+          },
+          {
+            "heroClass": "Rogue",
+            "position": {
+              "column": 2,
+              "row": 2
+            },
+            "tokens": [
+              {
+                "type": "darkness",
+                "count": 3
+              }
+            ],
+            "statuses": [],
+            "actions": [
+              "blind",
+              "skulk"
+            ]
+          }
+        ],
+        "monsters": [
+          {
+            "kind": "ogre",
+            "position": {
+              "column": 0,
+              "row": 0
+            },
+            "hp": 3,
+            "tokens": [
+              {
+                "type": "sword",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "imp",
+            "position": {
+              "column": 1,
+              "row": 0
+            },
+            "hp": 1,
+            "tokens": [
+              {
+                "type": "fire",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "bat",
+            "position": {
+              "column": 3,
+              "row": 0
+            },
+            "hp": 1,
+            "tokens": [
+              {
+                "type": "darkness",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "goblin",
+            "position": {
+              "column": 4,
+              "row": 0
+            },
+            "hp": 2,
+            "tokens": [
+              {
+                "type": "arrow",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "kind": "rat",
+            "position": {
+              "column": 2,
+              "row": 3
+            },
+            "hp": 1,
+            "tokens": []
+          }
+        ],
+        "tiles": [],
+        "walls": [],
+        "fog": []
+      }
     }
   ]
 }
