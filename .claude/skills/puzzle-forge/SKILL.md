@@ -82,6 +82,12 @@ One entry per drafted puzzle (and per abandoned twist):
 When the user pastes a /puzzle-drafts review, fill in each Verdict (good/bad + their comment). Use bad verdicts to
 steer the next round away from what they disliked.
 
+## Moving drafts to the archive
+
+When the user asks to archive drafts, rerun each one's passing check with `--archive --name "<title>"`, the short
+title from its approach and log entry (e.g. "Shepherd"); add `--label hard` when it was made as a hard puzzle. Run them
+one at a time (they write the same file), then remove them from `puzzle-drafts/drafts.json`.
+
 ## Report
 
 Per puzzle: title, heroes, one-line twist (spoiler-light). Then point the user at `/puzzle-drafts`.

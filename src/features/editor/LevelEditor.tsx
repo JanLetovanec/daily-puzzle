@@ -15,7 +15,7 @@ import {
 import { Board } from "@/features/puzzle/Board";
 import type { Detail } from "@/features/puzzle/RuleDetails";
 import { PuzzleBoard } from "@/features/puzzle/PuzzleBoard";
-import type { ArchivedPuzzle } from "@/game/puzzles/archive";
+import { shortTitle, type ArchivedPuzzle } from "@/game/puzzles/archive";
 import { parseSequence } from "@/game/solver/sequence";
 import { DetailsBox, EditPanel } from "./EditPanel";
 import { SolutionWorkspace, type NoticeTone, type SolverState } from "./SolutionWorkspace";
@@ -188,7 +188,7 @@ export function LevelEditor() {
               <optgroup label="Archive">
                 {archive.map((archived) => (
                   <option key={archived.id} value={`${ARCHIVE_OPTION_PREFIX}${archived.id}`}>
-                    #{archived.id} · {archived.solution}
+                    {shortTitle(archived)} · {archived.solution}
                   </option>
                 ))}
               </optgroup>

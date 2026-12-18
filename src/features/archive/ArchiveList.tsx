@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { puzzleFromLevel } from "@/game/level";
 import { MONSTER_TEMPLATES } from "@/game/monsters";
-import type { ArchivedPuzzle } from "@/game/puzzles/archive";
+import { shortTitle, type ArchivedPuzzle } from "@/game/puzzles/archive";
 import { ARCHIVE } from "@/game/puzzles/archivedPuzzles";
 import { parseSequence } from "@/game/solver/sequence";
 import { Board } from "@/features/puzzle/Board";
@@ -19,14 +19,16 @@ function summary({ level, solution }: ArchivedPuzzle) {
 
 function ArchiveCard({ puzzle }: { puzzle: ArchivedPuzzle }) {
   const playLink = `/play/?puzzle=${puzzle.id}`;
+  const title = puzzle.name ?? `Puzzle #${puzzle.id}`;
   return (
     <li className={styles.card}>
-      <Link href={playLink} className={styles.preview} aria-label={`Play puzzle #${puzzle.id}`}>
+      <Link href={playLink} className={styles.preview} aria-label={`Play ${shortTitle(puzzle)}`}>
         <Board state={puzzleFromLevel(puzzle.level)} onTileClick={ignoreTileClick} />
       </Link>
       <div className={styles.details}>
         <h2 className={styles.cardTitle}>
-          <Link href={playLink}>Puzzle #{puzzle.id}</Link>
+          <Link href={playLink}>{title}</Link>
+          {puzzle.label && <span className={styles.label}>{puzzle.label}</span>}
         </h2>
         <p>{summary(puzzle)}</p>
         <p className={styles.muted}>

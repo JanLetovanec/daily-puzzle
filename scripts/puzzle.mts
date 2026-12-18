@@ -5,7 +5,7 @@ import { BOARD_COLUMNS, BOARD_ROWS, type Position } from "../src/game/board";
 import { hasWall, heroAt, levelProblems, parseLevel, placedMonsterAt, puzzleFromLevel, type Level } from "../src/game/level";
 import { MONSTER_TEMPLATES } from "../src/game/monsters";
 import { tokensOnTile } from "../src/game/puzzle";
-import type { Generator } from "../src/game/puzzles/archive";
+import { ARCHIVE_LABELS, isArchiveLabel, type ArchiveLabel, type Generator } from "../src/game/puzzles/archive";
 import { addToArchive, readArchive } from "../src/game/puzzles/archiveFile";
 import { describeDifficulty, difficultyOf } from "../src/game/solver/difficulty";
 import { describeInterest } from "../src/game/solver/interest";
@@ -21,7 +21,7 @@ const FLAGS = new Set(["archive", "draft", "expect-fail"]);
 const LINE_SEARCH_MS = 60_000;
 
 const USAGE = `Usage:
-  npm run puzzle -- check <date | level.json> "<sequence>" [--time <seconds>] [--archive]
+  npm run puzzle -- check <date | level.json> "<sequence>" [--time <seconds>] [--archive [--name "<name>"] [--label hard]]
                           [--draft [--approach "<text>"] [--spoilers "<text> | <text>"]]
   npm run puzzle -- check <date | level.json> "<sequence>" --expect-fail
   npm run puzzle -- score <date | level.json> ["<sequence>"] [--time <seconds per move>]
@@ -29,7 +29,7 @@ const USAGE = `Usage:
 
 A sequence is "<hero> <action> [direction]" steps separated by commas,
 e.g. "Priest move northwest, Fighter charge north".
---archive adds a puzzle that passes to src/game/puzzles/archive.json, with its solution.
+--archive adds a puzzle that passes to src/game/puzzles/archive.json, with its solution; --name names it (unnamed puzzles show their number) and --label tags it (hard).
 --draft adds a puzzle that passes to puzzle-drafts/drafts.json, shown by the /puzzle-drafts page with how it was made
 and its spoilers; delete that file to start a new round. --approach describes how it was made (the level file by
 default) and --spoilers adds spoilers, separated by "|".
@@ -133,8 +133,27 @@ function printBoard(level: Level) {
   console.log();
 }
 
-async function archive(level: Level, steps: SequenceStep[], generator: Generator) {
-  const entry = { addedOn: today(), generator, solution: describeSequence(steps), level };
+function nameOption(options: Map<string, string>) {
+  const name = options.get("name")?.trim();
+  return name ? { name } : {};
+}
+
+function labelOption(options: Map<string, string>) {
+  const label = options.get("label");
+  if (label === undefined) {
+    return {};
+  }
+  if (!isArchiveLabel(label)) {
+    throw new Error(`--label must be one of ${ARCHIVE_LABELS.join(", ")}, not "${label}".`);
+  }
+  return { label };
+}
+
+type ArchiveTags = { name?: string; label?: ArchiveLabel };
+
+async function archive(level: Level, steps: SequenceStep[], generator: Generator, { name, label }: ArchiveTags) {
+  const tags = { ...(name && { name }), addedOn: today(), generator, ...(label && { label }) };
+  const entry = { ...tags, solution: describeSequence(steps), level };
   const { puzzle, isNew } = await addToArchive(entry);
   return isNew ? `archived as #${puzzle.id}` : `already archived as #${puzzle.id}`;
 }
@@ -154,7 +173,7 @@ async function verifyAndReport(level: Level, steps: SequenceStep[], options: Map
   }
   console.log(verification.passed ? "\nPASSED" : "\nFAILED");
   if (options.has("archive")) {
-    console.log(verification.passed ? `\n${await archive(level, steps, made.generator)}.` : "\nNot archived: it did not pass.");
+    console.log(verification.passed ? `\n${await archive(level, steps, made.generator, { ...nameOption(options), ...labelOption(options) })}.` : "\nNot archived: it did not pass.");
   }
   if (options.has("draft")) {
     const interest = verification.interest && describeInterest(verification.interest);

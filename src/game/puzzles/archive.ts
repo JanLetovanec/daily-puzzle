@@ -5,7 +5,19 @@ export const GENERATORS = ["Random sequence", "Given sequence", "Overwatch line 
 
 export type Generator = (typeof GENERATORS)[number];
 
-export type ArchivedPuzzle = { id: string; addedOn: string; generator: Generator; solution: string; level: Level };
+export const ARCHIVE_LABELS = ["hard"] as const;
+
+export type ArchiveLabel = (typeof ARCHIVE_LABELS)[number];
+
+export type ArchivedPuzzle = {
+  id: string;
+  name?: string;
+  addedOn: string;
+  generator: Generator;
+  label?: ArchiveLabel;
+  solution: string;
+  level: Level;
+};
 
 export type ArchiveAddition = { archive: ArchivedPuzzle[]; puzzle: ArchivedPuzzle; isNew: boolean };
 
@@ -33,6 +45,25 @@ function generatorAt(record: Record<string, unknown>, index: number) {
   return generator;
 }
 
+export function isArchiveLabel(value: string): value is ArchiveLabel {
+  return ARCHIVE_LABELS.some((label) => label === value);
+}
+
+function nameAt(record: Record<string, unknown>, index: number) {
+  return record.name === undefined ? {} : { name: textAt(record, "name", index) };
+}
+
+function labelAt(record: Record<string, unknown>, index: number) {
+  if (record.label === undefined) {
+    return {};
+  }
+  const label = textAt(record, "label", index);
+  if (!isArchiveLabel(label)) {
+    throw new Error(`Archive entry ${index + 1}: "label" must be one of ${ARCHIVE_LABELS.join(", ")}.`);
+  }
+  return { label };
+}
+
 function parseEntry(value: unknown, index: number): ArchivedPuzzle {
   if (!isRecord(value)) {
     throw new Error(`Archive entry ${index + 1} must be an object.`);
@@ -41,8 +72,10 @@ function parseEntry(value: unknown, index: number): ArchivedPuzzle {
   parseSequence(solution);
   return {
     id: textAt(value, "id", index),
+    ...nameAt(value, index),
     addedOn: textAt(value, "addedOn", index),
     generator: generatorAt(value, index),
+    ...labelAt(value, index),
     solution,
     level: levelFromValue(value.level),
   };
@@ -69,6 +102,10 @@ export function withArchived(archive: ArchivedPuzzle[], entry: Omit<ArchivedPuzz
   const id = String(Math.max(0, ...archive.map((puzzle) => Number(puzzle.id) || 0)) + 1);
   const puzzle = { id, ...entry };
   return { archive: [...archive, puzzle], puzzle, isNew: true };
+}
+
+export function shortTitle({ id, name }: ArchivedPuzzle) {
+  return name ?? `#${id}`;
 }
 
 export function archiveText(archive: ArchivedPuzzle[]) {

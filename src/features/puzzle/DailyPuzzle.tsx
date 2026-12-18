@@ -30,8 +30,8 @@ export function DailyPuzzle({ children }: { children: ReactNode }) {
         <h1 className={styles.title}>
           <Link href="/archive/" className={styles.archiveLink}>
             Archive
-          </Link>{" "}
-          #{archived.id}
+          </Link>
+          {archived.name ? ` · ${archived.name}` : ` #${archived.id}`}
         </h1>
       </PuzzleBoard>
     );

@@ -4666,6 +4666,7 @@
   },
   {
     "id": "32",
+    "name": "Chain Lightning",
     "addedOn": "2026-12-18",
     "generator": "Hand-made",
     "solution": "Tempestarius Elemental Walk west, Tempestarius Closed Circuit, Tempestarius Magic Missile, Tempestarius Electrocute, Fighter Move north, Priest Move southwest, Priest Bless, Fighter Wind Up, Fighter Smite, Fighter Charge east",
@@ -4778,6 +4779,7 @@
   },
   {
     "id": "33",
+    "name": "Night Cover",
     "addedOn": "2026-12-18",
     "generator": "Hand-made",
     "solution": "Priest Move northwest, Priest Bless, Pyromancer Kindle north, Priest Holy Fire, Pyromancer Elemental Walk west, Pyromancer Searing Flame, Fighter Move west, Fighter Wind Up, Fighter Smite, Fighter Charge west",
@@ -4890,6 +4892,7 @@
   },
   {
     "id": "34",
+    "name": "Shaman First",
     "addedOn": "2026-12-18",
     "generator": "Hand-made",
     "solution": "Priest Pray, Priest Hallowed Ground, Lithurge Elemental Walk north, Lithurge Stomp, Fighter Charge north, Fighter Move east, Fighter Wind Up, Fighter Sweep, Priest Move southeast",
@@ -5021,6 +5024,518 @@
       "walls": [
         {
           "column": 3,
+          "row": 3
+        }
+      ],
+      "fog": []
+    }
+  },
+  {
+    "id": "35",
+    "name": "Relay",
+    "addedOn": "2026-12-18",
+    "generator": "Hand-made",
+    "label": "hard",
+    "solution": "Tempestarius Closed Circuit, Rogue Flank, Rogue Skulk north, Rogue Skulk north, Rogue Skulk north, Rogue Skulk north, Rogue Skulk north, Tempestarius Teleport, Tempestarius Absorb, Tempestarius Tailwind, Tempestarius Magic Missile, Tempestarius Strong Wind, Rogue Blind, Priest Bless, Priest Move southwest, Fighter Wind Up, Fighter Smite, Fighter Charge north, Fighter Move west, Fighter Zap, Priest Pray, Priest Haste, Fighter Charge west, Fighter Sweep",
+    "level": {
+      "date": "2026-12-19",
+      "heroes": [
+        {
+          "heroClass": "Tempestarius",
+          "position": {
+            "column": 1,
+            "row": 5
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "closedCircuit",
+            "teleport",
+            "absorb",
+            "tailwind",
+            "strongWind",
+            "magicMissile"
+          ]
+        },
+        {
+          "heroClass": "Rogue",
+          "position": {
+            "column": 3,
+            "row": 5
+          },
+          "tokens": [
+            {
+              "type": "darkness",
+              "count": 2
+            }
+          ],
+          "statuses": [],
+          "actions": [
+            "skulk",
+            "blind",
+            "flank"
+          ]
+        },
+        {
+          "heroClass": "Priest",
+          "position": {
+            "column": 4,
+            "row": 2
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "diagonalMove",
+            "bless",
+            "pray",
+            "haste"
+          ]
+        },
+        {
+          "heroClass": "Fighter",
+          "position": {
+            "column": 4,
+            "row": 5
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "windUp",
+            "smite",
+            "charge",
+            "move",
+            "zap",
+            "sweep"
+          ]
+        }
+      ],
+      "monsters": [
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 4,
+            "row": 0
+          },
+          "hp": 2,
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "rat",
+          "position": {
+            "column": 1,
+            "row": 1
+          },
+          "hp": 1,
+          "tokens": []
+        },
+        {
+          "kind": "imp",
+          "position": {
+            "column": 1,
+            "row": 2
+          },
+          "hp": 1,
+          "tokens": [
+            {
+              "type": "fire",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "ogre",
+          "position": {
+            "column": 2,
+            "row": 3
+          },
+          "hp": 3,
+          "tokens": [
+            {
+              "type": "sword",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "rat",
+          "position": {
+            "column": 0,
+            "row": 0
+          },
+          "hp": 1,
+          "tokens": []
+        },
+        {
+          "kind": "bat",
+          "position": {
+            "column": 2,
+            "row": 2
+          },
+          "hp": 1,
+          "tokens": [
+            {
+              "type": "darkness",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "ogre",
+          "position": {
+            "column": 2,
+            "row": 5
+          },
+          "hp": 3,
+          "tokens": [
+            {
+              "type": "sword",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "position": {
+            "column": 1,
+            "row": 0
+          },
+          "tokens": [
+            {
+              "type": "earth",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 4
+          },
+          "tokens": [
+            {
+              "type": "darkness",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "darkness",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 2
+          },
+          "tokens": [
+            {
+              "type": "darkness",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 1
+          },
+          "tokens": [
+            {
+              "type": "darkness",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "walls": [
+        {
+          "column": 2,
+          "row": 0
+        }
+      ],
+      "fog": []
+    }
+  },
+  {
+    "id": "36",
+    "name": "Shepherd",
+    "addedOn": "2026-12-18",
+    "generator": "Hand-made",
+    "label": "hard",
+    "solution": "Fighter Wind Up, Priest Move, Rogue Skulk, Rogue Skulk, Priest Bless, Fighter Smite, Rogue Blind, Rogue Skulk, Fighter Charge, Fighter Move, Fighter Sweep",
+    "level": {
+      "date": "2026-12-20",
+      "heroes": [
+        {
+          "heroClass": "Fighter",
+          "position": {
+            "column": 4,
+            "row": 5
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "windUp",
+            "smite",
+            "charge",
+            "sweep",
+            "move"
+          ]
+        },
+        {
+          "heroClass": "Priest",
+          "position": {
+            "column": 0,
+            "row": 2
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "bless",
+            "diagonalMove"
+          ]
+        },
+        {
+          "heroClass": "Rogue",
+          "position": {
+            "column": 2,
+            "row": 2
+          },
+          "tokens": [
+            {
+              "type": "darkness",
+              "count": 3
+            }
+          ],
+          "statuses": [],
+          "actions": [
+            "blind",
+            "skulk"
+          ]
+        }
+      ],
+      "monsters": [
+        {
+          "kind": "ogre",
+          "position": {
+            "column": 0,
+            "row": 0
+          },
+          "hp": 3,
+          "tokens": [
+            {
+              "type": "sword",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "imp",
+          "position": {
+            "column": 1,
+            "row": 0
+          },
+          "hp": 1,
+          "tokens": [
+            {
+              "type": "fire",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "bat",
+          "position": {
+            "column": 3,
+            "row": 0
+          },
+          "hp": 1,
+          "tokens": [
+            {
+              "type": "darkness",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 4,
+            "row": 0
+          },
+          "hp": 2,
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "rat",
+          "position": {
+            "column": 2,
+            "row": 3
+          },
+          "hp": 1,
+          "tokens": []
+        }
+      ],
+      "tiles": [],
+      "walls": [],
+      "fog": []
+    }
+  },
+  {
+    "id": "37",
+    "name": "Cold Fuse",
+    "addedOn": "2026-12-18",
+    "generator": "Hand-made",
+    "label": "hard",
+    "solution": "Cryophant Frost Walk, Cryophant Absorb, Cryophant Magic Missile, Cryophant Chill, Cryophant Flash Freeze, Lithurge Excavate, Lithurge Tremor Sense, Tempestarius Closed Circuit, Lithurge Magic Missile, Tempestarius Teleport, Tempestarius Strong Wind, Lithurge Petrify",
+    "level": {
+      "date": "2026-12-20",
+      "heroes": [
+        {
+          "heroClass": "Cryophant",
+          "position": {
+            "column": 4,
+            "row": 2
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "frostWalk",
+            "absorb",
+            "magicMissile",
+            "chill",
+            "flashFreeze"
+          ]
+        },
+        {
+          "heroClass": "Lithurge",
+          "position": {
+            "column": 2,
+            "row": 5
+          },
+          "tokens": [
+            {
+              "type": "earth",
+              "count": 1
+            }
+          ],
+          "statuses": [],
+          "actions": [
+            "excavate",
+            "magicMissile",
+            "petrify",
+            "tremorSense"
+          ]
+        },
+        {
+          "heroClass": "Tempestarius",
+          "position": {
+            "column": 0,
+            "row": 5
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "closedCircuit",
+            "teleport",
+            "strongWind"
+          ]
+        }
+      ],
+      "monsters": [
+        {
+          "kind": "imp",
+          "position": {
+            "column": 2,
+            "row": 2
+          },
+          "hp": 1,
+          "tokens": [
+            {
+              "type": "fire",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "ogre",
+          "position": {
+            "column": 2,
+            "row": 1
+          },
+          "hp": 3,
+          "tokens": [
+            {
+              "type": "sword",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 1,
+            "row": 1
+          },
+          "hp": 2,
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "shaman",
+          "position": {
+            "column": 2,
+            "row": 0
+          },
+          "hp": 2,
+          "tokens": [
+            {
+              "type": "shield",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "rat",
+          "position": {
+            "column": 2,
+            "row": 4
+          },
+          "hp": 1,
+          "tokens": []
+        }
+      ],
+      "tiles": [],
+      "walls": [
+        {
+          "column": 3,
+          "row": 5
+        },
+        {
+          "column": 1,
           "row": 3
         }
       ],

@@ -3,7 +3,7 @@ import { levelProblems } from "../level";
 import { checkSequence } from "../solver/verify";
 import { parseSequence } from "../solver/sequence";
 import { aLevel, aPlacedHero, aPlacedMonster, at, withActions } from "../testing/testFactory";
-import { parseArchive, withArchived, type ArchivedPuzzle } from "./archive";
+import { parseArchive, shortTitle, withArchived, type ArchivedPuzzle } from "./archive";
 import { ARCHIVE } from "./archivedPuzzles";
 
 const level = aLevel({
@@ -63,6 +63,50 @@ describe("parseArchive", () => {
 
     // Assert
     expect(parse).toThrow(/"generator" must be one of/);
+  });
+
+  it("keeps a puzzle's name", () => {
+    // Arrange
+    const archived = [{ id: "1", name: "Shepherd", ...entry }];
+
+    // Act
+    const [puzzle] = parseArchive(archived);
+
+    // Assert
+    expect(shortTitle(puzzle)).toBe("Shepherd");
+  });
+
+  it("titles a puzzle without a name by its number", () => {
+    // Arrange
+    const archived = [{ id: "7", ...entry }];
+
+    // Act
+    const [puzzle] = parseArchive(archived);
+
+    // Assert
+    expect(shortTitle(puzzle)).toBe("#7");
+  });
+
+  it("keeps a known label", () => {
+    // Arrange
+    const archived = [{ id: "1", ...entry, label: "hard" }];
+
+    // Act
+    const [puzzle] = parseArchive(archived);
+
+    // Assert
+    expect(puzzle.label).toBe("hard");
+  });
+
+  it("refuses a label it does not know", () => {
+    // Arrange
+    const archived = [{ id: "1", ...entry, label: "spicy" }];
+
+    // Act
+    const parse = () => parseArchive(archived);
+
+    // Assert
+    expect(parse).toThrow(/"label" must be one of hard/);
   });
 });
 

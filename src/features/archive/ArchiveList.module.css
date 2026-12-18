@@ -66,6 +66,18 @@
   color: inherit;
 }
 
+.label {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(220, 70, 60, 0.18);
+  color: #e0574d;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+
 .solution summary {
   color: var(--muted);
   cursor: pointer;
