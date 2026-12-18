@@ -541,8 +541,7 @@ you stand in Fog); anything that needs a visible target can target it. One-way: 
 
 #### Dark Ooze
 
-**Effect:** (Tile.) When a hero enters you, it takes 1 damage. A hero already standing here when the ooze
-arrives is unharmed.  
+**Effect:** (Tile.) When a hero enters you, or you form under a hero, it takes 1 damage.  
 **Ends:** When the tile has no Darkness.
 
 #### Tremor Sense

@@ -198,7 +198,8 @@
           "column": 4,
           "row": 0
         }
-      ]
+      ],
+      "fog": []
     }
   },
   {
@@ -417,7 +418,8 @@
           "column": 1,
           "row": 0
         }
-      ]
+      ],
+      "fog": []
     }
   },
   {
@@ -560,7 +562,8 @@
           "column": 4,
           "row": 1
         }
-      ]
+      ],
+      "fog": []
     }
   },
   {
@@ -774,7 +777,8 @@
           "column": 0,
           "row": 3
         }
-      ]
+      ],
+      "fog": []
     }
   },
   {
@@ -954,7 +958,8 @@
           "column": 1,
           "row": 2
         }
-      ]
+      ],
+      "fog": []
     }
   },
   {
@@ -1113,7 +1118,8 @@
           ]
         }
       ],
-      "walls": []
+      "walls": [],
+      "fog": []
     }
   },
   {
@@ -1283,7 +1289,8 @@
           "column": 2,
           "row": 5
         }
-      ]
+      ],
+      "fog": []
     }
   },
   {
@@ -1485,7 +1492,8 @@
           "column": 0,
           "row": 1
         }
-      ]
+      ],
+      "fog": []
     }
   },
   {
@@ -1674,7 +1682,8 @@
           "column": 1,
           "row": 4
         }
-      ]
+      ],
+      "fog": []
     }
   },
   {
@@ -1880,7 +1889,8 @@
           "column": 2,
           "row": 5
         }
-      ]
+      ],
+      "fog": []
     }
   },
   {
@@ -2073,7 +2083,8 @@
           "column": 2,
           "row": 0
         }
-      ]
+      ],
+      "fog": []
     }
   },
   {
@@ -2220,7 +2231,8 @@
           "column": 3,
           "row": 2
         }
-      ]
+      ],
+      "fog": []
     }
   },
   {
@@ -2382,7 +2394,8 @@
           "column": 0,
           "row": 3
         }
-      ]
+      ],
+      "fog": []
     }
   },
   {
@@ -2567,7 +2580,8 @@
           "column": 0,
           "row": 2
         }
-      ]
+      ],
+      "fog": []
     }
   },
   {
@@ -2727,7 +2741,8 @@
           "column": 2,
           "row": 3
         }
-      ]
+      ],
+      "fog": []
     }
   },
   {
@@ -2888,7 +2903,8 @@
           "column": 0,
           "row": 0
         }
-      ]
+      ],
+      "fog": []
     }
   },
   {
@@ -3057,7 +3073,8 @@
           ]
         }
       ],
-      "walls": []
+      "walls": [],
+      "fog": []
     }
   },
   {
@@ -3263,7 +3280,8 @@
           "column": 0,
           "row": 0
         }
-      ]
+      ],
+      "fog": []
     }
   },
   {
@@ -3423,7 +3441,8 @@
           ]
         }
       ],
-      "walls": []
+      "walls": [],
+      "fog": []
     }
   },
   {
@@ -3610,7 +3629,8 @@
           "column": 4,
           "row": 4
         }
-      ]
+      ],
+      "fog": []
     }
   },
   {
@@ -3795,7 +3815,8 @@
           "column": 2,
           "row": 2
         }
-      ]
+      ],
+      "fog": []
     }
   },
   {
@@ -3966,7 +3987,8 @@
           "column": 3,
           "row": 0
         }
-      ]
+      ],
+      "fog": []
     }
   },
   {
@@ -4168,7 +4190,8 @@
           ]
         }
       ],
-      "walls": []
+      "walls": [],
+      "fog": []
     }
   },
   {
@@ -4326,7 +4349,8 @@
           "column": 4,
           "row": 5
         }
-      ]
+      ],
+      "fog": []
     }
   },
   {
@@ -4482,7 +4506,8 @@
           ]
         }
       ],
-      "walls": []
+      "walls": [],
+      "fog": []
     }
   },
   {
@@ -4635,7 +4660,371 @@
           ]
         }
       ],
-      "walls": []
+      "walls": [],
+      "fog": []
+    }
+  },
+  {
+    "id": "32",
+    "addedOn": "2026-12-18",
+    "generator": "Hand-made",
+    "solution": "Tempestarius Elemental Walk west, Tempestarius Closed Circuit, Tempestarius Magic Missile, Tempestarius Electrocute, Fighter Move north, Priest Move southwest, Priest Bless, Fighter Wind Up, Fighter Smite, Fighter Charge east",
+    "level": {
+      "date": "2026-12-18",
+      "heroes": [
+        {
+          "heroClass": "Fighter",
+          "position": {
+            "column": 0,
+            "row": 5
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "move",
+            "windUp",
+            "smite",
+            "charge"
+          ]
+        },
+        {
+          "heroClass": "Priest",
+          "position": {
+            "column": 4,
+            "row": 1
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "diagonalMove",
+            "bless"
+          ]
+        },
+        {
+          "heroClass": "Tempestarius",
+          "position": {
+            "column": 4,
+            "row": 4
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "elementalWalk",
+            "closedCircuit",
+            "magicMissile",
+            "electrocute"
+          ]
+        }
+      ],
+      "monsters": [
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 2,
+            "row": 1
+          },
+          "hp": 2,
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 2,
+            "row": 3
+          },
+          "hp": 2,
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "position": {
+            "column": 2,
+            "row": 0
+          },
+          "tokens": [
+            {
+              "type": "earth",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 3,
+            "row": 4
+          },
+          "tokens": [
+            {
+              "type": "ice",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "walls": [],
+      "fog": []
+    }
+  },
+  {
+    "id": "33",
+    "addedOn": "2026-12-18",
+    "generator": "Hand-made",
+    "solution": "Priest Move northwest, Priest Bless, Pyromancer Kindle north, Priest Holy Fire, Pyromancer Elemental Walk west, Pyromancer Searing Flame, Fighter Move west, Fighter Wind Up, Fighter Smite, Fighter Charge west",
+    "level": {
+      "date": "2026-12-18",
+      "heroes": [
+        {
+          "heroClass": "Priest",
+          "position": {
+            "column": 4,
+            "row": 3
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "diagonalMove",
+            "bless",
+            "holyFire"
+          ]
+        },
+        {
+          "heroClass": "Pyromancer",
+          "position": {
+            "column": 2,
+            "row": 4
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "elementalWalk",
+            "kindle",
+            "searingFlame"
+          ]
+        },
+        {
+          "heroClass": "Fighter",
+          "position": {
+            "column": 4,
+            "row": 2
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "move",
+            "windUp",
+            "smite",
+            "charge"
+          ]
+        }
+      ],
+      "monsters": [
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 0,
+            "row": 2
+          },
+          "hp": 3,
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "bat",
+          "position": {
+            "column": 2,
+            "row": 2
+          },
+          "hp": 1,
+          "tokens": [
+            {
+              "type": "darkness",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "position": {
+            "column": 0,
+            "row": 2
+          },
+          "tokens": [
+            {
+              "type": "fire",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 1,
+            "row": 2
+          },
+          "tokens": [
+            {
+              "type": "fire",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "walls": [],
+      "fog": []
+    }
+  },
+  {
+    "id": "34",
+    "addedOn": "2026-12-18",
+    "generator": "Hand-made",
+    "solution": "Priest Pray, Priest Hallowed Ground, Lithurge Elemental Walk north, Lithurge Stomp, Fighter Charge north, Fighter Move east, Fighter Wind Up, Fighter Sweep, Priest Move southeast",
+    "level": {
+      "date": "2026-12-18",
+      "heroes": [
+        {
+          "heroClass": "Priest",
+          "position": {
+            "column": 2,
+            "row": 0
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "diagonalMove",
+            "pray",
+            "hallowedGround"
+          ]
+        },
+        {
+          "heroClass": "Lithurge",
+          "position": {
+            "column": 0,
+            "row": 4
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "elementalWalk",
+            "stomp"
+          ]
+        },
+        {
+          "heroClass": "Fighter",
+          "position": {
+            "column": 2,
+            "row": 5
+          },
+          "tokens": [],
+          "statuses": [],
+          "actions": [
+            "charge",
+            "move",
+            "windUp",
+            "sweep"
+          ]
+        }
+      ],
+      "monsters": [
+        {
+          "kind": "shaman",
+          "position": {
+            "column": 1,
+            "row": 2
+          },
+          "hp": 2,
+          "tokens": [
+            {
+              "type": "shield",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "ogre",
+          "position": {
+            "column": 2,
+            "row": 3
+          },
+          "hp": 3,
+          "tokens": [
+            {
+              "type": "sword",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "rat",
+          "position": {
+            "column": 3,
+            "row": 2
+          },
+          "hp": 1,
+          "tokens": []
+        },
+        {
+          "kind": "goblin",
+          "position": {
+            "column": 4,
+            "row": 5
+          },
+          "hp": 1,
+          "tokens": [
+            {
+              "type": "arrow",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "tiles": [
+        {
+          "position": {
+            "column": 2,
+            "row": 2
+          },
+          "tokens": [
+            {
+              "type": "earth",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "position": {
+            "column": 0,
+            "row": 3
+          },
+          "tokens": [
+            {
+              "type": "earth",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "walls": [
+        {
+          "column": 3,
+          "row": 3
+        }
+      ],
+      "fog": []
     }
   }
 ]
