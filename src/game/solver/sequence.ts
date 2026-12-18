@@ -3,11 +3,9 @@ import { samePosition, step, type Position } from "../board";
 import { HERO_TEMPLATES, type ActionId, type HeroClass } from "../heroes";
 import type { PuzzleState } from "../puzzle";
 import { TOKEN_INFO } from "../tokens";
-import { actionName, movesOnto, tryMove, type Move } from "./moves";
+import { actionName, movesOnto, type Move } from "./moves";
 
-export type StepRole = { name: string; fits?: (before: PuzzleState, move: Move, after: PuzzleState) => boolean };
-
-export type SequenceStep = { heroClass: HeroClass; actionId: ActionId; direction?: Position; role?: StepRole };
+export type SequenceStep = { heroClass: HeroClass; actionId: ActionId; direction?: Position };
 
 const COMPASS: Record<string, Position> = {
   north: { column: 0, row: -1 },
@@ -93,10 +91,6 @@ export function describeSequence(steps: SequenceStep[]) {
   return steps.map(describeStep).join(", ");
 }
 
-export function heroesIn(steps: SequenceStep[]): HeroClass[] {
-  return [...new Set(steps.map(({ heroClass }) => heroClass))];
-}
-
 export function isInDirection(origin: Position, target: Position, direction: Position) {
   const distance = Math.max(Math.abs(target.column - origin.column), Math.abs(target.row - origin.row));
   return distance > 0 && samePosition(step(origin, direction, distance), target);
@@ -116,50 +110,10 @@ export function stepMoves(state: PuzzleState, { heroClass, actionId, direction }
     .flatMap((target) => movesOnto(state, hero, actionId, target));
 }
 
-export function isPinned({ role }: SequenceStep) {
-  return role !== undefined;
-}
-
-export function roleMoves(state: PuzzleState, sequenceStep: SequenceStep): Move[] {
-  const moves = stepMoves(state, sequenceStep);
-  const fits = sequenceStep.role?.fits;
-  if (!fits) {
-    return moves;
-  }
-  return moves.filter((move) => {
-    const after = tryMove(state, move);
-    return after !== undefined && fits(state, move, after);
-  });
-}
-
-function refreshesALaterRepeat(state: PuzzleState, steps: SequenceStep[], index: number, { target, choice }: Move) {
-  const refreshed = state.heroes.find(({ position }) => samePosition(position, target));
-  const nextHaste = steps.findIndex(({ actionId }, at) => at > index && actionId === "haste");
-  return steps
-    .slice(index + 1, nextHaste === -1 ? undefined : nextHaste)
-    .some(({ heroClass, actionId }) => heroClass === refreshed?.heroClass && actionId === choice);
-}
-
-export function sequenceMoves(state: PuzzleState, steps: SequenceStep[], index: number): Move[] {
-  const moves = roleMoves(state, steps[index]);
-  const refreshing = moves.filter((move) => refreshesALaterRepeat(state, steps, index, move));
-  return refreshing.length > 0 ? refreshing : moves;
-}
-
-export function playedAsStep(state: PuzzleState, { heroClass, actionId, direction }: SequenceStep, move: Move) {
-  const hero = state.heroes.find((candidate) => candidate.id === move.heroId);
-  const isAsStep =
-    hero?.heroClass === heroClass &&
-    move.actionId === actionId &&
-    hero.actions.some(({ id }) => id === actionId) &&
-    (!direction || isInDirection(hero.position, move.target, direction));
-  return isAsStep ? tryMove(state, move) : undefined;
-}
-
-export type StepStuck = Availability | "noHero" | "lacksAction" | "noFittingMove";
+export type StepStuck = Availability | "noHero" | "lacksAction";
 
 export function howStepIsStuck(state: PuzzleState, sequenceStep: SequenceStep): StepStuck {
-  const { heroClass, actionId, role } = sequenceStep;
+  const { heroClass, actionId } = sequenceStep;
   const hero = state.heroes.find((candidate) => candidate.heroClass === heroClass);
   if (!hero) {
     return "noHero";
@@ -167,8 +121,7 @@ export function howStepIsStuck(state: PuzzleState, sequenceStep: SequenceStep): 
   if (!hero.actions.some(({ id }) => id === actionId)) {
     return "lacksAction";
   }
-  const availability = actionAvailability(state, hero, actionId);
-  return availability === "ready" && role && stepMoves(state, sequenceStep).length > 0 ? "noFittingMove" : availability;
+  return actionAvailability(state, hero, actionId);
 }
 
 export function describeStuck(stuck: StepStuck, { heroClass, actionId, direction }: SequenceStep) {
@@ -176,7 +129,6 @@ export function describeStuck(stuck: StepStuck, { heroClass, actionId, direction
   const reasons: Record<StepStuck, string> = {
     noHero: `there is no ${heroClass}`,
     lacksAction: `the ${heroClass} does not have ${actionName({ heroClass }, actionId)} in this level`,
-    noFittingMove: "no move fits its role",
     ready: `it has no target ${direction ? directionName(direction) : ""}`.trim(),
     failed: "the puzzle has already failed",
     frozen: "the hero is Frozen",
@@ -189,7 +141,5 @@ export function describeStuck(stuck: StepStuck, { heroClass, actionId, direction
 }
 
 export function whyStepIsStuck(state: PuzzleState, sequenceStep: SequenceStep) {
-  const stuck = howStepIsStuck(state, sequenceStep);
-  const reason = describeStuck(stuck, sequenceStep);
-  return stuck === "noFittingMove" ? `${reason} (${sequenceStep.role?.name})` : reason;
+  return describeStuck(howStepIsStuck(state, sequenceStep), sequenceStep);
 }

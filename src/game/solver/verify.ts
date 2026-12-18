@@ -131,10 +131,6 @@ function withoutStep(steps: SequenceStep[], index: number) {
   return steps.filter((_, kept) => kept !== index);
 }
 
-export function lineWithoutStep(level: Level, steps: SequenceStep[], index: number) {
-  return findSequenceLine(puzzleFromLevel(level), withoutStep(steps, index), ["won", "wonEarly"]);
-}
-
 function kitActions(level: Level): ActionRef[] {
   return level.heroes.flatMap(({ heroClass, actions }) => actions.map((actionId) => ({ heroClass, actionId })));
 }

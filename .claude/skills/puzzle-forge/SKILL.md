@@ -1,6 +1,6 @@
 ---
 name: puzzle-forge
-description: Design daily puzzles by hand (as the LLM, not the code generator) - pick a twist, build a 5x6 board around it, prove it with `npm run puzzle -- check`, and add only passing boards to the /puzzle-drafts sheet. Use when the user asks for new puzzles/drafts, "make me N puzzles", pastes a /puzzle-drafts review, or invokes /puzzle-forge. Argument - how many puzzles (default 1), optionally a theme or combo to use.
+description: Design daily puzzles by hand - pick a twist, build a 5x6 board around it, prove it with `npm run puzzle -- check`, rate it with `npm run puzzle -- score`, and add only passing boards to the /puzzle-drafts sheet. Use when the user asks for new puzzles/drafts, "make me N puzzles", pastes a /puzzle-drafts review, or invokes /puzzle-forge. Argument - how many puzzles (default 1), optionally a theme or combo to use.
 ---
 
 # Puzzle Forge
@@ -55,9 +55,13 @@ text), `src/game/monsters.ts` (gimmicks), and `puzzle-drafts/LOG.md` (what was m
    It PASSES when no play of the sequence wins and says where the closest play breaks; confirm that is the reason
    you intended. If it wins, the twist is broken - change the board, not the reasoning.
 5. **Look for shortcuts** (best effort): skim `check`'s other winning lines; block a cheaper, twist-free one if seen.
-6. **Draft it**: rerun the passing check with `--draft --approach "<title>: <one-line twist>"
-   --spoilers "<false line and why it fails> | <the key insight>"`.
-7. **Log it** (see below).
+6. **Score it**: `timeout 300 npm run puzzle -- score <level.json> "<sequence>"`. It counts every winning line and
+   their distinct sets of moves (1 = a unique solution up to order), and gives log10 of the odds that random legal moves
+   win (lower is harder). `npm run puzzle -- score archive` scores the archive for comparison. When asked for a hard
+   puzzle, iterate on the board until the score beats the archive's hardest.
+7. **Draft it**: rerun the passing check with `--draft --approach "<title>: <one-line twist>"
+   --spoilers "<false line and why it fails> | <the key insight>"`. `check` already prefixes "Hand-made · ".
+8. **Log it** (see below), with the score.
 
 A `timeout` (exit 124) proves nothing: treat it as a failure and simplify the board or line.
 

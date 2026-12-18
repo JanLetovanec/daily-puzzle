@@ -43,10 +43,6 @@ export function isWon(state: PuzzleState) {
   return !state.failure && state.monsters.every((monster) => hasStatus(monster, "frozen"));
 }
 
-export function sameMove(first: Move, second: Move) {
-  return moveKey(first) === moveKey(second);
-}
-
 export function moveKey({ heroId, actionId, target, choice }: Move) {
   return `${heroId}:${actionId}@${target.column},${target.row}${choice ? `:${choiceKey(choice)}` : ""}`;
 }

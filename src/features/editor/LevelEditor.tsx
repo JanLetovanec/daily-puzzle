@@ -18,15 +18,15 @@ import { PuzzleBoard } from "@/features/puzzle/PuzzleBoard";
 import type { ArchivedPuzzle } from "@/game/puzzles/archive";
 import { parseSequence } from "@/game/solver/sequence";
 import { DetailsBox, EditPanel } from "./EditPanel";
-import { GenerateWorkspace, type NoticeTone, type SolverState } from "./GenerateWorkspace";
+import { SolutionWorkspace, type NoticeTone, type SolverState } from "./SolutionWorkspace";
 import { loadLevels, saveLevel } from "./levelFiles";
 import styles from "./LevelEditor.module.css";
 import { Palette, type Tool } from "./Palette";
 import { loadArchive } from "./solverRequests";
 
-type Mode = "edit" | "generate" | "play";
+type Mode = "edit" | "solution" | "play";
 
-const MODE_LABELS: Record<Mode, string> = { edit: "Edit", generate: "Generate", play: "Play-test" };
+const MODE_LABELS: Record<Mode, string> = { edit: "Edit", solution: "Solution", play: "Play-test" };
 
 const ARCHIVE_OPTION_PREFIX = "archive:";
 
@@ -143,12 +143,6 @@ export function LevelEditor() {
   const load = (value: string) =>
     value.startsWith(ARCHIVE_OPTION_PREFIX) ? loadArchived(value.slice(ARCHIVE_OPTION_PREFIX.length)) : loadSaved(value);
 
-  const openGeneratedLevel = (generated: Level) => {
-    setLevel(generated);
-    setLoadedDate(undefined);
-    setSelectedTile(undefined);
-  };
-
   return (
     <div className={styles.editor}>
       <header className={styles.toolbar}>
@@ -239,12 +233,11 @@ export function LevelEditor() {
         </div>
       )}
 
-      {mode === "generate" && (
-        <GenerateWorkspace
+      {mode === "solution" && (
+        <SolutionWorkspace
           level={level}
           solver={solver}
           onSolverChange={setSolver}
-          onLevelGenerated={openGeneratedLevel}
           onArchived={refreshArchive}
           onNotice={(tone, text) => setNotice({ tone, text })}
         />

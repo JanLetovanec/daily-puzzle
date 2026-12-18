@@ -1,5 +1,4 @@
 import { performActionSteps } from "../actions";
-import { samePosition, type Position } from "../board";
 import { puzzleFromLevel, type Level } from "../level";
 import { isArmed } from "../monsters";
 import { tokensOnTile, type PuzzleState } from "../puzzle";
@@ -89,9 +88,3 @@ export function describeInterest({ score, alchemy, floorTokensUsed, gimmicksDisa
   );
 }
 
-export function solutionTiles(level: Level, line: Move[]): Position[] {
-  const visited = solutionStates(level, line).flatMap(({ heroes, monsters }) =>
-    [...heroes, ...monsters].map(({ position }) => position),
-  );
-  return visited.filter((position, index) => visited.findIndex((other) => samePosition(other, position)) === index);
-}
